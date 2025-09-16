@@ -1,0 +1,59 @@
+module "vpc" {
+  source = "../modules/vpc"
+  environment = var.environment
+  vpc_name = var.vpc_name
+  vpc_cidr_block = var.vpc_cidr_block
+  availability_zone1 = var.availability_zone1
+  availability_zone2 = var.availability_zone2
+
+  public_subnet1_cidr = var.public_subnet1_cidr
+  public_subnet2_cidr = var.public_subnet2_cidr
+  private_subnet1_cidr = var.private_subnet1_cidr
+  private_subnet2_cidr = var.private_subnet2_cidr
+}
+
+module "ec2_instances" {
+ source = "../modules/ec2"
+
+ instances = {
+   frontend1 = {
+     instance_type = "t3.micro"
+     subnet_id     = module.vpc.public_subnet_ids[0]
+     ami_id        = "ami-df5de72bdb3b"
+     tags = {
+       env  = "dev"
+       role = "web"
+     }
+   }
+
+   frontend2 = {
+     instance_type = "t3.micro"
+     subnet_id     = module.vpc.public_subnet_ids[1]
+     ami_id        = "ami-df5de72bdb3b"
+     tags = {
+       env  = "dev"
+       role = "web"
+     }
+   }
+  
+   backend1 = {
+     instance_type = "t3.micro"
+     subnet_id     = module.vpc.private_subnet_ids[0]
+     ami_id        = "ami-df5de72bdb3b"
+     tags = {
+       env  = "dev"
+       role = "web"
+     }
+   }
+
+   backend2 = {
+     instance_type = "t3.micro"
+     subnet_id     = module.vpc.private_subnet_ids[1]
+     ami_id        = "ami-df5de72bdb3b"
+     tags = {
+       env  = "dev"
+       role = "web"
+     }
+   }
+ }
+}

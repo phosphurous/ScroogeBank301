@@ -1,0 +1,20 @@
+region                = "us-east-1"
+
+vpc_cidr_block        = "10.0.0.0/16"
+
+# Public subnets
+public_subnet1_cidr   = "10.0.1.0/24"
+public_subnet2_cidr   = "10.0.2.0/24"
+
+# Private subnets
+private_subnet1_cidr  = "10.0.101.0/24"
+private_subnet2_cidr  = "10.0.102.0/24"
+
+availability_zone1    = "us-east-1a"
+availability_zone2    = "us-east-1b"
+vpc_name              = "production-vpc"
+environment           = "production"
+
+# user_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/user-service:latest-v8"
+# product_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/product-service:latest-v7"
+

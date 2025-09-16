@@ -1,0 +1,13 @@
+resource "aws_instance" "this" {
+ for_each      = var.instances
+ ami           = each.value.ami_id
+ instance_type = each.value.instance_type
+ subnet_id     = each.value.subnet_id
+
+ tags = merge(
+   {
+     Name = each.key
+   },
+   each.value.tags
+ )
+}

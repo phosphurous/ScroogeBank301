@@ -1,0 +1,45 @@
+variable "vpc_name" {
+  description = "Name of the VPC"
+  type        = string
+}
+
+variable "environment" {
+  description = "Deployment environment"
+  type        = string
+}
+
+variable "availability_zone1" {
+  description = "First availability zone"
+  type        = string
+}
+
+variable "availability_zone2" {
+  description = "Second availability zone"
+  type        = string
+}
+
+
+variable "vpc_cidr_block" {
+  description = "CIDR block for the VPC"
+  type        = string
+}
+
+variable "public_subnet1_cidr" {
+  description = "CIDR block for the first public subnet"
+  type        = string
+}
+
+variable "public_subnet2_cidr" {
+  description = "CIDR block for the second public subnet"
+  type        = string
+}
+
+variable "private_subnet1_cidr" {
+  description = "CIDR block for the 1st private subnet"
+  type        = string
+}
+
+variable "private_subnet2_cidr" {
+  description = "CIDR block for the 2nd public subnet"
+  type        = string
+}

@@ -1,0 +1,13 @@
+services:
+  localstack:
+    image: localstack/localstack-pro:latest
+    ports:
+      - "4566:4566"
+    environment:
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
+      - SERVICES=s3,sqs,lambda,apigateway,apigatewayv2,cloudformation,cloudwatch,dynamodb,ec2,es,elasticache,firehose,iam,kinesis,lambda,rds,redshift,route53,s3,secretsmanager,ses,sns,sqs,ssm,stepfunctions,sts
+      - DEBUG=1
+    volumes:
+      - "./localstack:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock" 
+

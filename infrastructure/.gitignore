@@ -1,0 +1,15 @@
+# Ignore state files and crash logs
+*.tfstate
+*.tfstate.backup
+.crash.log
+
+# Ignore CLI configuration files
+.terraform/
+.terraform.lock.hcl.md5
+
+# Optional: if you write Terraform plan output to a file
+*.tfplan
+
+
+.env
+localstack/*
