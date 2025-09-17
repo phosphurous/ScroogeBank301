@@ -78,7 +78,7 @@ export default function ClientsPage() {
           <Input
             name="search"
             placeholder="Search"
-            className="border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-theme-500 w-full"
+            className="border border-gray-300 bg-white rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-theme-500 w-full"
           />
           <Button text="+ Create Client" />
         </div>
