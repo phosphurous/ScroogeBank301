@@ -2,8 +2,9 @@ import Button from "../components/Button";
 import Card from "../components/Card";
 import { Space, Table, type TableProps } from "antd";
 import { Input } from "@headlessui/react";
+import { Link } from "react-router-dom";
 
-interface Client {
+export interface Client {
   clientId: string;
   firstName: string;
   lastName: string;
@@ -33,6 +34,20 @@ const data: Client[] = [
     country: "USA",
     postalCode: "12345",
   },
+  {
+    clientId: "2",
+    firstName: "Jane",
+    lastName: "Smith",
+    dateOfBirth: new Date("1985-05-15"),
+    gender: "Female",
+    emailAddress: "jane@example.com",
+    phoneNumber: "123-456-7890",
+    address: "123 Main St",
+    city: "Anytown",
+    state: "CA",
+    country: "USA",
+    postalCode: "12345",
+  }
 ];
 
 const columns: TableProps<Client>["columns"] = [
@@ -71,16 +86,18 @@ export default function ClientsPage() {
   return (
     <div className="grid grid-cols-6 mt-12">
       <div className="col-start-2 col-span-4 flex flex-col items-center gap-4">
-        <p className="poppins-semibold text-3xl text-center w-full">
-          Clients
-        </p>
+        <p className="poppins-semibold text-3xl text-center w-full">Clients</p>
         <div className="flex flex-row gap-4 w-full">
           <Input
             name="search"
             placeholder="Search"
             className="border border-gray-300 bg-white rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-theme-500 w-full"
           />
-          <Button text="+ Create Client" />
+          <Button>
+            <Link to="/clients/create">
+              <p>+ Create Client</p>
+            </Link>
+          </Button>
         </div>
         <Card className="w-full">
           <Table dataSource={data} columns={columns} className="w-full" />

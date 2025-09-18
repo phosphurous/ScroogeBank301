@@ -1,0 +1,163 @@
+import Button from "../components/Button";
+import Card from "../components/Card";
+import { Select, Form, Input, Space, DatePicker, Breadcrumb } from "antd";
+import type { Client } from "./Clients";
+import {
+  lengthRule,
+  onlyLettersAndSpacesRule,
+  requiredRule,
+  validateDateRule,
+  validateEmailRule,
+  validateNumberRule,
+} from "../utils/helper";
+import { Link } from "react-router-dom";
+
+const { Option } = Select;
+
+const layout = {
+  labelCol: { span: 8 },
+  wrapperCol: { span: 8 },
+};
+
+const tailLayout = {
+  wrapperCol: { offset: 8, span: 16 },
+};
+const prefixSelector = (
+  <Form.Item name="prefix" noStyle>
+    <Select style={{ width: 90 }}>
+      <Option value="65">+65</Option>
+      <Option value="1">+1 </Option>
+      <Option value="44">+44</Option>
+      <Option value="61">+61</Option>
+      <Option value="91">+91</Option>
+      <Option value="81">+81</Option>
+      <Option value="49">+49</Option>
+      <Option value="33">+33</Option>
+      <Option value="86">+86</Option>
+    </Select>
+  </Form.Item>
+);
+
+export default function CreateClientPage() {
+  return (
+    <Form {...layout}>
+      <div className="grid grid-cols-12">
+        <div className="col-start-2 col-span-10 my-8">
+          <Breadcrumb
+            items={[
+              {
+                title: <a href="/clients">Clients</a>,
+              },
+              {
+                title: "Create Client",
+              },
+            ]}
+          />
+        </div>
+        <div className="col-start-3 col-span-8 flex flex-col items-center gap-4">
+          <p className="poppins-semibold text-3xl text-center w-full">
+            Create Client
+          </p>
+          <Card className="w-full">
+            <Form.Item<Client>
+              label="First Name"
+              name="firstName"
+              rules={[
+                requiredRule,
+                ...lengthRule(2, 50),
+                onlyLettersAndSpacesRule,
+              ]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item<Client>
+              label="Last Name"
+              name="lastName"
+              rules={[
+                requiredRule,
+                ...lengthRule(2, 50),
+                onlyLettersAndSpacesRule,
+              ]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item<Client>
+              label="Date of Birth"
+              name="dateOfBirth"
+              rules={[requiredRule, validateDateRule]}
+            >
+              <DatePicker className="w-full" />
+            </Form.Item>
+            <Form.Item
+              name="phone"
+              label="Phone Number"
+              rules={[requiredRule, validateNumberRule]}
+            >
+              <Input addonBefore={prefixSelector} className="w-full" />
+            </Form.Item>
+            <Form.Item name="gender" label="Gender" rules={[requiredRule]}>
+              <Select>
+                <Option value="Male">Male</Option>
+                <Option value="Female">Female</Option>
+                <Option value="Non-binary">Non-binary</Option>
+                <Option value="Prefer not to say">Prefer not to say</Option>
+              </Select>
+            </Form.Item>
+            <Form.Item<Client>
+              label="Email Address"
+              name="emailAddress"
+              rules={[requiredRule, validateEmailRule]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item<Client>
+              label="Address"
+              name="address"
+              rules={[requiredRule, ...lengthRule(5, 100)]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item<Client>
+              label="City"
+              name="city"
+              rules={[requiredRule, ...lengthRule(2, 50)]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item<Client>
+              label="State"
+              name="state"
+              rules={[requiredRule, ...lengthRule(2, 50)]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item<Client>
+              label="Country"
+              name="country"
+              rules={[requiredRule, ...lengthRule(2, 50)]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item<Client>
+              label="Postal Code"
+              name="postalCode"
+              rules={[requiredRule, validateNumberRule, ...lengthRule(4, 10)]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item {...tailLayout} style={{ marginBottom: 0 }}>
+              <Space>
+                <Button type="secondary">
+                  <Link to="/clients">
+                    <p>Cancel</p>
+                  </Link>
+                </Button>
+                <Button htmlType="submit">Submit</Button>
+              </Space>
+            </Form.Item>
+          </Card>
+        </div>
+      </div>
+    </Form>
+  );
+}

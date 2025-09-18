@@ -8,17 +8,9 @@ import {
   MenuItems,
 } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
+import { classNames } from "../utils/helper";
 
-const navigation = [
-  { name: "Dashboard", href: "#", current: true },
-  { name: "Team", href: "#", current: false },
-  { name: "Projects", href: "#", current: false },
-  { name: "Calendar", href: "#", current: false },
-];
-
-function classNames(...classes: Array<string>) {
-  return classes.filter(Boolean).join(" ");
-}
+const navigation = [{ name: "Manage Users", href: "/users", current: false }];
 
 export default function Navbar() {
   return (
@@ -41,9 +33,8 @@ export default function Navbar() {
             </DisclosureButton>
           </div>
           <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
-            <div className="flex flex-row">
-              <p className="poppins-semibold text-xl">Scrooge</p>
-            </div>
+            <p className="poppins-semibold text-xl">Scrooge</p>
+
             <div className="hidden sm:ml-6 sm:block">
               <div className="flex space-x-4">
                 {navigation.map((item) => (
@@ -53,9 +44,9 @@ export default function Navbar() {
                     aria-current={item.current ? "page" : undefined}
                     className={classNames(
                       item.current
-                        ? "bg-gray-900 text-white"
-                        : "text-gray-300 hover:bg-white/5 hover:text-white",
-                      "rounded-md px-3 py-2 text-sm font-medium"
+                        ? "bg-theme-500 text-white"
+                        : "text-theme-500 hover:text-theme-800 cursor-pointer",
+                      "block rounded-md px-3 py-2 text-sm font-medium"
                     )}
                   >
                     {item.name}
@@ -121,8 +112,8 @@ export default function Navbar() {
               aria-current={item.current ? "page" : undefined}
               className={classNames(
                 item.current
-                  ? "bg-gray-900 text-white"
-                  : "text-gray-300 hover:bg-white/5 hover:text-white",
+                  ? "bg-theme-500 text-white"
+                  : "text-theme-500 hover:text-theme-800 cursor-pointer",
                 "block rounded-md px-3 py-2 text-base font-medium"
               )}
             >
