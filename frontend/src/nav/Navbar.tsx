@@ -9,6 +9,7 @@ import {
 } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { classNames } from "../utils/helper";
+import { Link } from "react-router-dom";
 
 const navigation = [{ name: "Manage Users", href: "/users", current: false }];
 
@@ -33,7 +34,7 @@ export default function Navbar() {
             </DisclosureButton>
           </div>
           <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
-            <p className="poppins-semibold text-xl">Scrooge</p>
+            <p className="poppins-semibold text-xl"><Link to="/">Scrooge</Link></p>
 
             <div className="hidden sm:ml-6 sm:block">
               <div className="flex space-x-4">

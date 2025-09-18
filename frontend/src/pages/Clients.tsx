@@ -2,7 +2,7 @@ import Button from "../components/Button";
 import Card from "../components/Card";
 import { Space, Table, type TableProps } from "antd";
 import { Input } from "@headlessui/react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export interface Client {
   clientId: string;
@@ -47,7 +47,7 @@ const data: Client[] = [
     state: "CA",
     country: "USA",
     postalCode: "12345",
-  }
+  },
 ];
 
 const columns: TableProps<Client>["columns"] = [
@@ -82,7 +82,10 @@ const columns: TableProps<Client>["columns"] = [
     ),
   },
 ];
+
 export default function ClientsPage() {
+  const navigate = useNavigate();
+
   return (
     <div className="grid grid-cols-6 mt-12">
       <div className="col-start-2 col-span-4 flex flex-col items-center gap-4">
@@ -100,7 +103,15 @@ export default function ClientsPage() {
           </Button>
         </div>
         <Card className="w-full">
-          <Table dataSource={data} columns={columns} className="w-full" />
+          <Table
+            dataSource={data}
+            columns={columns}
+            className="w-full"
+            onRow={(record) => ({
+              onClick: () => navigate(`/clients/${record.clientId}`),
+              style: { cursor: "pointer" },
+            })}
+          />
         </Card>
       </div>
     </div>
