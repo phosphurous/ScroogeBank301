@@ -1,6 +1,6 @@
 import Button from "../components/Button";
 import Card from "../components/Card";
-import { Space, Table, type TableProps } from "antd";
+import { Popconfirm, Space, Table, type TableProps } from "antd";
 import { Input } from "@headlessui/react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -74,10 +74,26 @@ const columns: TableProps<Client>["columns"] = [
   {
     title: "Action",
     key: "action",
-    render: () => (
+    render: (record) => (
       <Space size="middle">
-        <a>Edit</a>
-        <a>Delete</a>
+        <Link
+          to={`/clients/${record.clientId}/edit`}
+          onClick={(e) => e.stopPropagation()} // Prevent row click
+        >
+          Edit
+        </Link>
+        <Popconfirm
+          title="Delete Client"
+          description="Are you sure you want to delete this client?"
+          okText="Yes"
+          cancelText="No"
+        >
+          <a
+            onClick={(e) => e.stopPropagation()} // Prevent row click
+          >
+            Delete
+          </a>
+        </Popconfirm>
       </Space>
     ),
   },

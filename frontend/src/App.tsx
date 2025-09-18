@@ -13,6 +13,7 @@ import {
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query'
+import EditClientPage from "./pages/EditClient";
 
 const queryClient = new QueryClient()
 
@@ -34,6 +35,7 @@ function App() {
           <Route path="/auth" element={<Auth />} />
           <Route path="/clients" element={<ClientsPage />} />
           <Route path="/clients/:clientId" element={<ClientPage />} />
+          <Route path="/clients/:clientId/edit" element={<EditClientPage />} />
           <Route path="/clients/create" element={<CreateClientPage />} />
           <Route path="/users" element={<UsersPage />} />
           <Route path="*" element={<PageNotFound />} />
