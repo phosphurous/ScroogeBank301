@@ -7,6 +7,7 @@ import Navbar from "./nav/Navbar";
 import CreateClientPage from "./pages/CreateClient";
 import ClientPage from "./pages/Client";
 import UsersPage from "./pages/Users";
+import Chatbot from "./components/Chatbot";
 
 import {
   QueryClient,
@@ -37,6 +38,7 @@ function App() {
           <Route path="/users" element={<UsersPage />} />
           <Route path="*" element={<PageNotFound />} />
         </Routes>
+        <Chatbot />
       </div>
     </QueryClientProvider>
   );
