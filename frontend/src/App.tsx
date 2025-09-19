@@ -14,12 +14,14 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query'
 import EditClientPage from "./pages/EditClient";
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 
 const queryClient = new QueryClient()
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <ReactQueryDevtools />
       <div className="w-screen h-dvh">
         <Navbar />
         <Routes>
