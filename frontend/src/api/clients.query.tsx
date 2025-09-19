@@ -16,7 +16,6 @@ export function getClientById(clientId: string) {
     queryKey: ["client", clientId],
     queryFn: async () => {
       const response = await clientService.get(`/clients/${clientId}`);
-      console.log(response.data)
       return response.data;
     },
     enabled: !!clientId,

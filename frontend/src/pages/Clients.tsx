@@ -3,6 +3,7 @@ import Card from "../components/Card";
 import { Popconfirm, Space, Table, type TableProps } from "antd";
 import { Input } from "@headlessui/react";
 import { Link, useNavigate } from "react-router-dom";
+import { getClients } from "../api/clients.query";
 
 export interface Client {
   clientId: string;
@@ -10,45 +11,14 @@ export interface Client {
   lastName: string;
   dateOfBirth: Date;
   gender: string;
-  emailAddress: string;
-  phoneNumber: string;
+  email: string;
+  phoneNo: string;
   address: string;
   city: string;
   state: string;
   country: string;
   postalCode: string;
 }
-
-const data: Client[] = [
-  {
-    clientId: "1",
-    firstName: "John",
-    lastName: "Doe",
-    dateOfBirth: new Date("1990-01-01"),
-    gender: "Male",
-    emailAddress: "john@example.com",
-    phoneNumber: "123-456-7890",
-    address: "123 Main St",
-    city: "Anytown",
-    state: "CA",
-    country: "USA",
-    postalCode: "12345",
-  },
-  {
-    clientId: "2",
-    firstName: "Jane",
-    lastName: "Smith",
-    dateOfBirth: new Date("1985-05-15"),
-    gender: "Female",
-    emailAddress: "jane@example.com",
-    phoneNumber: "123-456-7890",
-    address: "123 Main St",
-    city: "Anytown",
-    state: "CA",
-    country: "USA",
-    postalCode: "12345",
-  },
-];
 
 const columns: TableProps<Client>["columns"] = [
   {
@@ -63,13 +33,13 @@ const columns: TableProps<Client>["columns"] = [
   },
   {
     title: "Email Address",
-    dataIndex: "emailAddress",
-    key: "emailAddress",
+    dataIndex: "email",
+    key: "email",
   },
   {
     title: "Phone Number",
-    dataIndex: "phoneNumber",
-    key: "phoneNumber",
+    dataIndex: "phoneNo",
+    key: "phoneNo",
   },
   {
     title: "Action",
@@ -102,6 +72,8 @@ const columns: TableProps<Client>["columns"] = [
 export default function ClientsPage() {
   const navigate = useNavigate();
 
+  const { data, isPending } = getClients();
+
   return (
     <div className="grid grid-cols-6 mt-12">
       <div className="col-start-2 col-span-4 flex flex-col items-center gap-4">
@@ -127,6 +99,7 @@ export default function ClientsPage() {
               onClick: () => navigate(`/clients/${record.clientId}`),
               style: { cursor: "pointer" },
             })}
+            loading={isPending}
           />
         </Card>
       </div>

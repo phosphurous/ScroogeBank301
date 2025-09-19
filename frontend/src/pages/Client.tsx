@@ -28,7 +28,7 @@ export default function ClientPage() {
               title: <a href="/clients">Clients</a>,
             },
             {
-              title: "Client X",
+              title: `${data.firstName} ${data.lastName}`,
             },
           ]}
         />
