@@ -37,6 +37,9 @@ public class Transaction {
      // COMPLETED / PENDING / FAILED
     private TransactionStatus status;
 
+    public Transaction() {
+    }
+
     public Transaction(String id, String clientId, TransactionType transaction, BigDecimal amount, LocalDate date,
         TransactionStatus status) {
       this.id = id;

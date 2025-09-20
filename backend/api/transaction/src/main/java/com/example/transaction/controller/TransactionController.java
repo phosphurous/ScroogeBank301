@@ -1,0 +1,77 @@
+package com.example.transaction.controller;
+
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.transaction.model.Transaction;
+import com.example.transaction.respository.TransactionRepository;
+
+@RestController
+@RequestMapping("/transactions")
+public class TransactionController {
+
+    private final TransactionRepository repository;
+
+    public TransactionController(TransactionRepository repository) {
+        this.repository = repository;
+    }
+
+    // GET all transactions
+    @GetMapping
+    public List<Transaction> getAll() {
+        return repository.findAll();
+    }
+
+    // GET by client ID
+    @GetMapping("/client/{clientId}")
+    public List<Transaction> getByClient(@PathVariable String clientId) {
+        return repository.findByClientId(clientId);
+    }
+
+    // GET by transaction ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Transaction> getById(@PathVariable String id) {
+        return repository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // POST new transaction
+    @PostMapping
+    public Transaction create(@RequestBody Transaction transaction) {
+        return repository.save(transaction);
+    }
+
+    // PUT update transaction
+    @PutMapping("/{id}")
+    public ResponseEntity<Transaction> update(@PathVariable String id, @RequestBody Transaction transaction) {
+        return repository.findById(id)
+                .map(existing -> {
+                    existing.setClientId(transaction.getClientId());
+                    existing.setTransaction(transaction.getTransaction());
+                    existing.setAmount(transaction.getAmount());
+                    existing.setDate(transaction.getDate());
+                    existing.setStatus(transaction.getStatus());
+                    repository.save(existing);
+                    return ResponseEntity.ok(existing);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // DELETE transaction
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        if (!repository.existsById(id)) return ResponseEntity.notFound().build();
+        repository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+}

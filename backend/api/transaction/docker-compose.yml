@@ -1,19 +1,22 @@
 version: '3.9'
 services:
   db:
-    image: mysql:8.0
-    container_name: mysql-db
+    image: postgres:15
+    container_name: postgres-db
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: transactions
-      MYSQL_USER: user
-      MYSQL_PASSWORD: password
+      POSTGRES_DB: itsa_transactions
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      TZ: Asia/Singapore
     ports:
-      - "3306:3306"
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-uroot", "-proot"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       retries: 5
+    
 
   app:
     build: .
@@ -22,10 +25,15 @@ services:
       db:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/transactions?useSSL=false&serverTimezone=Asia/Singapore
-      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/itsa_transactions
+      SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: password
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_SHOW_SQL: "true"
+      SERVER_PORT: 8081
+
     ports:
-      - "8080:8080"
+      - "8081:8081"
+
+volumes:
+  pgdata:
