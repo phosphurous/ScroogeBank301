@@ -1,5 +1,3 @@
-use std::{env};
-
 use actix_cors::Cors;
 use actix_web::{ get, App, HttpResponse, HttpServer, Responder, http::header };
 

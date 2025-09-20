@@ -2,13 +2,14 @@ use actix_web::{post, web, HttpResponse };
 use crate::{
     error::ServiceError,
     models::{
-        response::ResponseBody, user::SignUpForm
+        response::ResponseBody, user::{SignUpForm, UserConfig}
     },
     services::user_service,
 };
 
 
 pub fn admin_scope() -> actix_web::Scope {
+    // TODO AUTH MIDDLEWARE ONLY ALLOWED BY SUPERUSER / ADMIN
     web::scope("/admin")
         .service(create_user)
         .service(disable_user)
@@ -25,6 +26,7 @@ pub fn unauthenticated_scope() -> actix_web::Scope {
 async fn create_user(
     signup_form: Result<web::Json<SignUpForm>, actix_web::Error>
 ) -> Result<HttpResponse, ServiceError> {
+
     let signup_form = signup_form.map_err(|err| {
         ServiceError::BadRequest {
             error_message: format!("Invalid or missing input: {}", err),
@@ -35,17 +37,19 @@ async fn create_user(
         Err(message) => Err(ServiceError::BadRequest { error_message: (message) }),
     }
 }
+
 #[post("/disable")]
 async fn disable_user(
-    signup_form: Result<web::Json<SignUpForm>, actix_web::Error>
+    user_config: Result<web::Json<UserConfig>, actix_web::Error>
 ) -> Result<HttpResponse, ServiceError> {
-    let signup_form = signup_form.map_err(|err| {
+
+    let user_config = user_config.map_err(|err| {
         ServiceError::BadRequest {
             error_message: format!("Invalid or missing input: {}", err),
         }
     })?;
-    match user_service::create_user(signup_form.into_inner()) {
-        Ok(user) => Ok(HttpResponse::Ok().json(ResponseBody::new("user created", user))),
+    match user_service::disable_user(user_config.into_inner()) {
+        Ok(user) => Ok(HttpResponse::Ok().json(ResponseBody::new("user disabled", {}))),
         Err(message) => Err(ServiceError::BadRequest { error_message: (message) }),
     }
 }
