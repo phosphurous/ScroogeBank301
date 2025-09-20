@@ -33,4 +33,7 @@ jobs:
           pip install pytest paramiko
 
       - name: Run tests
-        run: pytest sftp-test.py
+        run: pytest backend/sftp-server/tests/sftp-test.py
+      
+      - name: Clean up after tests
+        run: sudo chown -R runner:runner .
