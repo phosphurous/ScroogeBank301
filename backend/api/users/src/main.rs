@@ -1,23 +1,27 @@
+use std::{env};
+
 use actix_cors::Cors;
-use actix_web::{get, post, web, App, HttpResponse, HttpServer, Responder, http::header };
+use actix_web::{ get, App, HttpResponse, HttpServer, Responder, http::header };
 
-#[get("/")]
-async fn hello() -> impl Responder {
-    HttpResponse::Ok().body("Hello world!")
+
+
+mod config;
+mod routes;
+mod models;
+mod services;
+mod error;
+
+#[get("/api/users/health")]
+async fn health() -> impl Responder {
+    HttpResponse::Ok().body("healthy")
 }
 
-#[post("/echo")]
-async fn echo(req_body: String) -> impl Responder {
-    HttpResponse::Ok().body(req_body)
-}
-
-async fn manual_hello() -> impl Responder {
-    HttpResponse::Ok().body("Hey there from the backend!")
-}
 
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
+    config::init::init_env();
+
     HttpServer::new(|| {
         let cors = Cors::default()
         // dev
@@ -32,9 +36,8 @@ async fn main() -> std::io::Result<()> {
         
         App::new()
             .wrap(cors)
-            .service(hello)
-            .service(echo)
-            .route("/hey", web::get().to(manual_hello))
+            .service(health)
+            .configure(config::init::init_services)
     })
     .bind(("0.0.0.0", 8080))?
     .run()
