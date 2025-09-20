@@ -57,3 +57,8 @@ module "ec2_instances" {
    }
  }
 }
+
+
+module "cognito" {
+  source = "../modules/cognito"
+}
