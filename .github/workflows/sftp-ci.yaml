@@ -13,17 +13,19 @@ jobs:
           - 2222:22
         options: --name sftp-test
 
+        
+        
     steps:
-      - name: Copy test file into container
-        run: |
-          docker cp backend/sftp-server/sftp-data/testfile.csv sftp-test:/home/demo/download/testfile.csv
-      
       - uses: actions/checkout@v3
-
+      
       - name: Create test file
         run: |
           mkdir -p sftp-data
           echo "hello from sftp" > backend/sftp-server/sftp-data/testfile.csv
+
+      - name: Copy test file into container
+        run: |
+          docker cp backend/sftp-server/sftp-data/testfile.csv sftp-test:/home/demo/upload/testfile.csv
 
       - name: Set up Python
         uses: actions/setup-python@v4
