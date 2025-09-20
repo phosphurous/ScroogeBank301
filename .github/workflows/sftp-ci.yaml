@@ -5,39 +5,10 @@ on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
-
-    services:
-      sftp:
-        image: atmoz/sftp
-        ports:
-          - 2222:22
-        options: --name sftp-test
-
-        
-        
     steps:
-      - uses: actions/checkout@v3
-      
-      - name: Create test file
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Start SFTP and Run Tests
         run: |
-          mkdir -p sftp-data
-          echo "hello from sftp" > backend/sftp-server/sftp-data/testfile.csv
-
-      - name: Copy test file into container
-        run: |
-          docker cp backend/sftp-server/sftp-data/testfile.csv sftp-test:/home/demo/upload/testfile.csv
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: 3.10
-
-      - name: Install test dependencies
-        run: |
-          pip install pytest paramiko
-
-      - name: Run tests
-        run: pytest backend/sftp-server/tests/sftp-test.py
-      
-      - name: Clean up after tests
-        run: sudo chown -R runner:runner .
+            docker-compose -f ./backend/sftp-server/docker-compose.yaml -f ./backend/sftp-server/ci/compose.test.yaml up --build --exit-code-from sftp-test

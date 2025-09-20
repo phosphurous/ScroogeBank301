@@ -1,0 +1,10 @@
+services:
+  # This service sets up the SFTP server
+  sftp-test:
+    build:
+      context: ./backend/sftp-server
+      dockerfile: ci/Dockerfile.test
+    container_name: sftp-test-runner
+    depends_on:
+      - sftp
+    command: pytest

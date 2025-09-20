@@ -1,0 +1,6 @@
+FROM python:3.13-slim
+WORKDIR /usr/src/app
+COPY ci/requirements.test.txt ./
+RUN pip install --no-cache-dir -r requirements.test.txt
+COPY tests/test_sftp.py .
+CMD ["pytest"]
