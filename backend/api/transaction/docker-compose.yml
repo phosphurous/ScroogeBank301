@@ -19,7 +19,9 @@ services:
     
 
   app:
-    build: .
+    build: 
+      context: .
+      dockerfile: Dockerfile 
     container_name: transaction-service
     depends_on:
       db:
@@ -28,12 +30,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/itsa_transactions
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: password
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_JPA_SHOW_SQL: "true"
-      SERVER_PORT: 8081
 
     ports:
-      - "8081:8081"
+      - "8080:8080"
 
 volumes:
   pgdata:

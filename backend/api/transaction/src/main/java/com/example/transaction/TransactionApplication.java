@@ -9,9 +9,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class TransactionApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(TransactionApplication.class, args);
-
 		TimeZone.setDefault(TimeZone.getTimeZone("Asia/Singapore"));
+		
 		SpringApplication.run(TransactionApplication.class, args);
 	}
 

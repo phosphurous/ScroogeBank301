@@ -1,0 +1,1 @@
+Run ./mvnw clean package -DskipTests
