@@ -2,5 +2,7 @@ FROM python:3.13-slim
 WORKDIR /usr/src/app
 COPY ci/requirements.test.txt ./
 RUN pip install --no-cache-dir -r requirements.test.txt
+COPY ci/wait-for-it.sh ./
+RUN chmod +x wait-for-it.sh
 COPY tests/test_sftp.py .
-CMD ["pytest"]
+CMD ["./wait-for-it.sh", "sftp:22", "--", "python", "-m", "pytest"]
