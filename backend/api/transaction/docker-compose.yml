@@ -4,10 +4,10 @@ services:
     image: postgres:15
     container_name: postgres-db
     environment:
-      POSTGRES_DB: itsa_transactions
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-      TZ: Asia/Singapore
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ}
     ports:
       - "5432:5432"
     volumes:
@@ -27,9 +27,19 @@ services:
       db:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/itsa_transactions
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: password
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO}
+      SPRING_JPA_SHOW_SQL: ${SPRING_JPA_SHOW_SQL}
+
+      SFTP_HOST: ${SFTP_HOST}
+      SFTP_PORT: ${SFTP_PORT}
+      SFTP_USER: ${SFTP_USER}
+      SFTP_PASSWORD: ${SFTP_PASSWORD}
+      SFTP_REMOTE_DIRECTORY: ${SFTP_REMOTE_DIRECTORY}
+      SFTP_LOCAL_DIRECTORY: ${SFTP_LOCAL_DIRECTORY}
+      SFTP_FILENAME: ${SFTP_FILENAME}
 
     ports:
       - "8080:8080"
