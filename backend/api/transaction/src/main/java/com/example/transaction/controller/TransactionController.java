@@ -14,15 +14,25 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.transaction.model.Transaction;
 import com.example.transaction.respository.TransactionRepository;
+import com.example.transaction.service.TransactionService;
 
 @RestController
 @RequestMapping("/transactions")
 public class TransactionController {
 
     private final TransactionRepository repository;
+    private final TransactionService transactionService;
 
-    public TransactionController(TransactionRepository repository) {
+    public TransactionController(TransactionRepository repository, TransactionService transactionService) {
         this.repository = repository;
+        this.transactionService = transactionService;
+    }
+
+    // FOR SFTP 
+    @GetMapping("/sync")
+    public String syncTransactions() {
+        transactionService.syncTransactionsFromSftp();
+        return "SFTP sync completed!";
     }
 
     // GET all transactions

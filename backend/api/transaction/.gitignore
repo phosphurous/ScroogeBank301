@@ -33,4 +33,4 @@ build/
 .vscode/
 
 #misc files
-OGpom.xml
+.env
