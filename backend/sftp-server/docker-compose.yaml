@@ -1,0 +1,10 @@
+services:
+  sftp:
+    image: atmoz/sftp
+    container_name: sftp-server
+    ports:
+      - "2222:22"
+    volumes:
+      - ./sftp-data:/home/demo/upload
+      - ./keys/authorized_keys:/home/demo/.ssh/authorized_keys:ro
+    command: demo:password:1000:1000:upload
