@@ -1,8 +1,11 @@
 docker build -t user-service . 
 docker run -p 8080:8080 user-service
-docker run -p 8080:8080 -e TEST_ENV_VAR='test_env_var' user-service 
+docker run -p 8080:8080 \ 
+    -e DEPLOY_ENV=local \
+    -e LOCALSTACK_COGNITO_ENDPOINT=http://localhost:4566 \
+    -e PRODUCTION_COGNITO_ENDPOINT=https://cognito-idp.us-east-1.amazonaws.com user-service
 
-
+docker compose up --build
 
 http://localhost:8080
 

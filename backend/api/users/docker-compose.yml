@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  user-service:
+    build:
+      context: .
+      dockerfile: dockerfile
+    container_name: user-service
+    ports:
+      - "8080:8080" # Adjust based on your app
+    volumes:
+      - .:/app  # Optional: mount code for live reload
+    environment:
+    - DEPLOY_ENV=local 
+    - LOCALSTACK_COGNITO_ENDPOINT=http://localhost:4566 
+    - PRODUCTION_COGNITO_ENDPOINT=https://cognito-idp.us-east-1.amazonaws.com

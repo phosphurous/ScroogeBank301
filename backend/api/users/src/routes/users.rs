@@ -4,7 +4,7 @@ use crate::{
     models::{
         response::ResponseBody, user::{SignUpForm, UserConfig}
     },
-    services::user_service,
+    services::user_service
 };
 
 

@@ -8,6 +8,7 @@ mod routes;
 mod models;
 mod services;
 mod error;
+mod utils;
 
 #[get("/api/users/health")]
 async fn health() -> impl Responder {
@@ -18,9 +19,9 @@ async fn health() -> impl Responder {
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    config::init::init_env();
+    let app_config = std::sync::Arc::new(config::init::init_env());
 
-    HttpServer::new(|| {
+    HttpServer::new(move || {
         let cors = Cors::default()
         // dev
             .allowed_origin("http://localhost:5173")
@@ -34,6 +35,7 @@ async fn main() -> std::io::Result<()> {
         
         App::new()
             .wrap(cors)
+            .app_data(app_config.clone()) // ✅ pass AppConfig to app
             .service(health)
             .configure(config::init::init_services)
     })

@@ -1,9 +1,12 @@
-use crate::models::user::{SignUpForm, User, UserConfig, UserConfigStatus};
+use crate::{
+    utils::aws::init::get_cognito_client,
+    models::user::{SignUpForm, User, UserConfig, UserConfigStatus}
+};
 
 
 pub fn create_user(sign_up_form: SignUpForm) -> Result<User, String>{
     let email = sign_up_form.email;
-
+    
     // remove
     let user = User{email: email.clone()};
 
