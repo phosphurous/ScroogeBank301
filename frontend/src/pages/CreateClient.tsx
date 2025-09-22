@@ -105,7 +105,7 @@ export default function CreateClientPage() {
             </Form.Item>
             <Form.Item<Client>
               label="Email Address"
-              name="emailAddress"
+              name="email"
               rules={[requiredRule, validateEmailRule]}
             >
               <Input />
