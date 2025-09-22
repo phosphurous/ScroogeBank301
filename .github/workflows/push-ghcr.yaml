@@ -29,8 +29,8 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -f backend/api/users/dockerfile -t ghcr.io/${{ github.repository_owner }}/G4T2-user-service:latest backend/api/users/
+          docker build -f backend/api/users/dockerfile -t ghcr.io/${{ github.repository_owner }}/g4t2-user-service:latest backend/api/users/
 
       - name: Push Docker image
         run: |
-          docker push ghcr.io/${{ github.repository_owner }}/G4T2-user-service:latest
+          docker push ghcr.io/${{ github.repository_owner }}/g4t2-user-service:latest
