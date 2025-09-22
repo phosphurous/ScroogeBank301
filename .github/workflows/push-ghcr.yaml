@@ -2,7 +2,7 @@ name: Build and Push Docker image to GHCR (Org)
 
 on:
   push:
-    branches: [ main, backend/test/workflow ]
+    branches: [ backend/test/workflow ]
     # paths:
     #   - 'backend/api/users/**'
   workflow_dispatch:
@@ -29,8 +29,8 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build -f backend/api/users/dockerfile -t ghcr.io/${{ github.repository_owner }}/user-service:latest backend/api/users/
+          docker build -f backend/api/users/dockerfile -t ghcr.io/${{ github.repository_owner }}/G4T2-user-service:latest backend/api/users/
 
       - name: Push Docker image
         run: |
-          docker push ghcr.io/${{ github.repository_owner }}/user-service:latest
+          docker push ghcr.io/${{ github.repository_owner }}/G4T2-user-service:latest
