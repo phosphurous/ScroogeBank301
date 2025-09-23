@@ -6,5 +6,6 @@ services:
       dockerfile: ci/Dockerfile.test
     container_name: sftp-test-runner
     depends_on:
-      - sftp
+      sftp:
+        condition: service_healthy
     command: pytest

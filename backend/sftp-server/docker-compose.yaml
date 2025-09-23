@@ -8,3 +8,8 @@ services:
       - ./sftp-data:/home/demo/upload
       - ./keys/authorized_keys:/home/demo/.ssh/authorized_keys:ro
     command: demo:password:1000:1000:upload
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "22"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
