@@ -47,6 +47,12 @@ public class TransactionController {
         return repository.findByClientId(clientId);
     }
 
+    //Get Client By AccountID
+       @GetMapping("/client/{clientId}/account/{accountId}")
+    public List<Transaction> getByClientAccount(@PathVariable String clientId, @PathVariable String accountId) {
+        return repository.findByClientIdAndAccountId(clientId, accountId);
+    }
+
     // GET by transaction ID
     @GetMapping("/{id}")
     public ResponseEntity<Transaction> getById(@PathVariable String id) {
