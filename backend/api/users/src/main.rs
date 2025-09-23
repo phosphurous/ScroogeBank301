@@ -1,6 +1,5 @@
 use actix_cors::Cors;
-use actix_web::{ get, App, HttpResponse, HttpServer, Responder, http::header };
-
+use actix_web::{ web, get, App, HttpResponse, HttpServer, Responder, http::header, middleware::Logger };
 
 
 mod config;
@@ -19,7 +18,10 @@ async fn health() -> impl Responder {
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    let app_config = std::sync::Arc::new(config::init::init_env());
+    let app_config = config::init::init_env();
+    let updated_app_config = config::init::inject_aws_clients(app_config).await;
+    let shared_app_config = web::Data::new(updated_app_config);
+    env_logger::init();
 
     HttpServer::new(move || {
         let cors = Cors::default()
@@ -34,8 +36,9 @@ async fn main() -> std::io::Result<()> {
 
         
         App::new()
+            .wrap(Logger::default())
             .wrap(cors)
-            .app_data(app_config.clone()) // ✅ pass AppConfig to app
+            .app_data(shared_app_config.clone())
             .service(health)
             .configure(config::init::init_services)
     })

@@ -21,7 +21,7 @@ impl ResolveEndpoint for StageResolver {
     }
 }
 
-pub async fn get_cognito_client(app_config:AppConfig) -> Client {
+pub async fn get_cognito_client(app_config:&AppConfig) -> Client {
     let region_provider = RegionProviderChain::default_provider().or_else("us-east-1");
     let shared_config = aws_config::defaults(BehaviorVersion::latest()).region(region_provider).load().await;
     

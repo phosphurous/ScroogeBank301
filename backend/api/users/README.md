@@ -1,3 +1,7 @@
+$env:RUST_LOG="actix_web=debug,actix_server=debug,your_crate_name=debug"; cargo run
+
+
+
 docker build -t user-service . 
 docker run -p 8080:8080 user-service
 docker run -p 8080:8080 \ 
