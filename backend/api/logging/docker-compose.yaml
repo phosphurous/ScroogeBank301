@@ -1,0 +1,9 @@
+services:
+  logging-service:
+    build: .
+    container_name: logging_service
+    environment:
+      - EMAIL_USER=${EMAIL_USER}
+      - EMAIL_PASSWORD=${EMAIL_PASSWORD}
+    volumes:
+      - .:/app
