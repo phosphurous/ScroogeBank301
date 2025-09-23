@@ -92,7 +92,7 @@ public class TransactionService {
               // trans_id
               cols[0],
               // client_id
-              cols[1], 
+              cols[1],
               // transaction D/W
               TransactionType.valueOf(cols[2]),
               // amount
@@ -100,7 +100,9 @@ public class TransactionService {
               // date
               LocalDate.parse(cols[4]), 
               //status
-              TransactionStatus.valueOf(cols[5].toUpperCase())
+              TransactionStatus.valueOf(cols[5].toUpperCase()),
+              //account ID
+              cols[6]
           );
           transactionRepository.save(tx);
           System.out.println("Saved transaction: " + tx.getId() + " | client: " + tx.getClientId());

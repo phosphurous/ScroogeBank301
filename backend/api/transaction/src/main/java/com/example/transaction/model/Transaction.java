@@ -37,17 +37,21 @@ public class Transaction {
      // COMPLETED / PENDING / FAILED
     private TransactionStatus status;
 
+    @Column(name = "account_id", nullable = false, length = 10)
+    private String accountId;
+
     public Transaction() {
     }
 
     public Transaction(String id, String clientId, TransactionType transaction, BigDecimal amount, LocalDate date,
-        TransactionStatus status) {
+        TransactionStatus status, String accountId) {
       this.id = id;
       this.clientId = clientId;
       this.transaction = transaction;
       this.amount = amount;
       this.date = date;
       this.status = status;
+      this.accountId = accountId;
     }
 
     public String getId() {
@@ -85,6 +89,16 @@ public class Transaction {
     public LocalDate getDate() {
       return date;
     }
+
+    public String getAccountId() {
+      return accountId;
+    }
+
+
+    public void setAccountId(String accountId) {
+      this.accountId = accountId;
+    }
+
 
     public void setDate(LocalDate date) {
       this.date = date;
