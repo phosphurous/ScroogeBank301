@@ -4,26 +4,47 @@ import ClientsPage from "./pages/Clients";
 import BackendTest from "./components/BackendTest";
 import PageNotFound from "./pages/PageNotFound";
 import Navbar from "./nav/Navbar";
+import CreateClientPage from "./pages/CreateClient";
+import ClientPage from "./pages/Client";
+import UsersPage from "./pages/Users";
+import Chatbot from "./components/Chatbot";
+
+import {
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query'
+import EditClientPage from "./pages/EditClient";
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+
+const queryClient = new QueryClient()
 
 function App() {
   return (
-    <div className="w-screen h-dvh">
-    <Navbar />
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <>
-              <p>frontend</p>
-              <BackendTest />
-            </>
-          }
-        />
-        <Route path="/auth" element={<Auth />} />
-        <Route path="/clients" element={<ClientsPage />} />
-        <Route path="*" element={<PageNotFound />} />
-      </Routes>
-    </div>
+    <QueryClientProvider client={queryClient}>
+      <ReactQueryDevtools />
+      <div className="w-screen h-dvh">
+        <Navbar />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <>
+                <p>frontend</p>
+                <BackendTest />
+              </>
+            }
+          />
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/clients" element={<ClientsPage />} />
+          <Route path="/clients/:clientId" element={<ClientPage />} />
+          <Route path="/clients/:clientId/edit" element={<EditClientPage />} />
+          <Route path="/clients/create" element={<CreateClientPage />} />
+          <Route path="/users" element={<UsersPage />} />
+          <Route path="*" element={<PageNotFound />} />
+        </Routes>
+        <Chatbot />
+      </div>
+    </QueryClientProvider>
   );
 }
 
