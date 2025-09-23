@@ -4,5 +4,5 @@ type CardProps = {
 };
 
 export default function Card({ children, className }: CardProps) {
-  return <div className={`bg-white shadow-lg p-4 rounded-lg ${className}`}>{children}</div>;
+  return <div className={`bg-white shadow-lg p-8 rounded-xl ${className}`}>{children}</div>;
 }
