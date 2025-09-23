@@ -1,5 +1,5 @@
 services:
-  # This service sets up the SFTP server
+  # This service sets up the SFTP test server
   sftp-test:
     build:
       context: .
