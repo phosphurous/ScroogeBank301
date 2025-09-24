@@ -62,8 +62,11 @@ public class ClientService {
 
     }
 
-    public List<Client> getAllClients() {
-        return new ArrayList(clients.values());
+    public List<Client> getAllClients(int page, int size) {
+        return clients.values().stream()
+                .skip((long) page * size)
+                .limit(size)
+                .toList();
     }
 
     public Client getClient(String id) {
