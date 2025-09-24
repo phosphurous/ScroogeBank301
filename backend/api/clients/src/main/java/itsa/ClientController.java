@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @RestController
 public class ClientController {
@@ -82,4 +83,29 @@ public class ClientController {
                     .body("Something went wrong: " + e.getMessage());
         }
     }
+
+    @PostMapping("/api/{clientId}/accounts")
+    public ResponseEntity<?> addAccountToClient(@PathVariable String clientId, @RequestBody Account account) {
+        try {
+            Account saved = clientService.addAccountToClient(clientId, account);
+            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Something went wrong: " + e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/api/accounts/{accountId}")
+    public ResponseEntity<?> deleteAccountFromClient(@PathVariable String accountId) {
+        try {
+            clientService.deleteAccountFromClient(accountId);
+            return ResponseEntity.ok("Client deleted");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Something went wrong: " + e.getMessage());
+        }
+    }
+
 }
