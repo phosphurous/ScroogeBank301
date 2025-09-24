@@ -1,8 +1,16 @@
 package itsa;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
+
+
+@Entity
 public class Client {
+	@Id
 	private String clientId;
 	private String firstName;
 	private String lastName;
@@ -15,6 +23,10 @@ public class Client {
 	private String state;
 	private String country;
 	private String postalCode;
+
+	@OneToMany(mappedBy = "client", cascade = CascadeType.ALL, orphanRemoval = true)
+	@JsonManagedReference
+	private List<Account> accounts = new ArrayList<>();
 
 	public Client(String clientId, String firstName, String lastName, Date dob, String gender, String email,
 			String phoneNo, String address, String city, String state, String country, String postalCode) {
@@ -128,4 +140,21 @@ public class Client {
 		this.postalCode = postalCode;
 	}
 
+	public List<Account> getAccounts() {
+		return accounts;
+	}
+
+	public void setAccounts(List<Account> accounts) {
+		this.accounts = accounts;
+	}
+
+	public void addAccount(Account account) {
+		account.setClient(this);
+		accounts.add(account);
+	}
+
+	public void removeAccount(Account account) {
+		account.setClient(null);
+		accounts.remove(account);
+	}
 }
