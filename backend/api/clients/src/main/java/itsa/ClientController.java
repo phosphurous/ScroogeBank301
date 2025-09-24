@@ -32,5 +32,4 @@ public class ClientController {
     public Client get_client(@PathVariable String clientId) {
         return countryService.getClient(clientId);
     }
-	
 }
