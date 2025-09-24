@@ -69,9 +69,9 @@ public class ClientService {
                 .toList();
     }
 
-	public Client getClient(String id) {
-		return clients.get(id);
-	}
+    public Client getClient(String id) {
+        return clients.get(id);
+    }
 
     public Client addClient(Client client) {
         clients.put(client.getClientId(), client);
