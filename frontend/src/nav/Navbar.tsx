@@ -11,7 +11,10 @@ import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { classNames } from "../utils/helper";
 import { Link } from "react-router-dom";
 
-const navigation = [{ name: "Manage Users", href: "/users", current: false }];
+const navigation = [
+  { name: "Manage Users", href: "/users", current: false },
+  { name: "View Clients", href: "/clients", current: false }
+];
 
 export default function Navbar() {
   return (

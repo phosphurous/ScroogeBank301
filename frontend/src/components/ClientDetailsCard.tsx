@@ -2,18 +2,17 @@ import Card from "./Card";
 
 export type ClientDetailsProps = {
     data: {
-        firstName?: string;
-        lastName?: string;
-        // dateOfBirth: Date;
-        dateOfBirth?: string;
-        gender?: string;
-        email?: string;
-        phoneNo?: string;
-        address?: string;
-        city?: string;
-        state?: string;
-        country?: string;
-        postalCode?: string;
+        firstName: string;
+        lastName: string;
+        dateOfBirth: string;
+        gender: string;
+        email: string;
+        phoneNo: string;
+        address: string;
+        city: string;
+        state: string;
+        country: string;
+        postalCode: string;
     };
     className?: string;
 };
