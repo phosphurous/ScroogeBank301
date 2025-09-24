@@ -9,8 +9,7 @@ export interface Client {
   clientId: string;
   firstName: string;
   lastName: string;
-  dateOfBirth: Date;
-  // dateOfBirth: string; // uncomment this to test using dummy data
+  dateOfBirth: string;
   gender: string;
   email: string;
   phoneNo: string;
