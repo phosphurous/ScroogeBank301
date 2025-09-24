@@ -5,7 +5,7 @@ import BackendTest from "./components/BackendTest";
 import PageNotFound from "./pages/PageNotFound";
 import Navbar from "./nav/Navbar";
 import CreateClientPage from "./pages/CreateClient";
-import ClientPage from "./pages/Client";
+import ClientPage from "./pages/ViewClientDetails";
 import UsersPage from "./pages/Users";
 import Chatbot from "./components/Chatbot";
 

@@ -9,7 +9,7 @@ export interface Client {
   clientId: string;
   firstName: string;
   lastName: string;
-  dateOfBirth: Date;
+  dateOfBirth: string;
   gender: string;
   email: string;
   phoneNo: string;
@@ -72,7 +72,7 @@ const columns: TableProps<Client>["columns"] = [
 export default function ClientsPage() {
   const navigate = useNavigate();
 
-  const { data, isPending } = getClients();
+  const { data , isPending } = getClients();
 
   return (
     <div className="grid grid-cols-6 mt-12">
@@ -92,8 +92,9 @@ export default function ClientsPage() {
         </div>
         <Card className="w-full">
           <Table
-            dataSource={data}
+            dataSource={data ?? []}
             columns={columns}
+            rowKey="clientId"
             className="w-full"
             onRow={(record) => ({
               onClick: () => navigate(`/clients/${record.clientId}`),
