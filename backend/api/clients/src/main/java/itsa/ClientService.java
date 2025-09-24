@@ -50,6 +50,25 @@ public class ClientService {
 	public Client getClient(String id) {
 		return clients.get(id);
 	}
+
+    public Client addClient(Client client) {
+        clients.put(client.getClientId(), client);
+        return client;
+    }
+
+    public boolean verifyClient(String clientId) {
+        Client client = getClient(clientId);
+        // write verfication logic here
+        return true;
+    }
+
+    public Client updateClient(String clientId, Client client) {
+        clients.put(clientId, client);
+        return client;
+    }
 	
+    public void deleteClient(String clientId) {
+        clients.remove(clientId);
+    }
 }
 
