@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -27,9 +28,10 @@ public class ClientController {
         return "Hello, World!";
     }
 
+    //sample request GET /api/clients?page=0&size=5
     @GetMapping("/api/clients")
-    public List<Client> get_all_clients() {
-        return clientService.getAllClients();
+    public List<Client> get_all_clients(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
+        return clientService.getAllClients(page, size);
     }
 
     @GetMapping("/api/clients/{clientId}")
