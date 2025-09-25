@@ -103,7 +103,7 @@ export default function ClientsPage() {
             dataSource={data ?? []}
             columns={columns}
             rowKey="clientId"
-            className="w-full"
+            className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
             onRow={(record) => ({
               onClick: () => navigate(`/clients/${record.clientId}`),
               style: { cursor: "pointer" },

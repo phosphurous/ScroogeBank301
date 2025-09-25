@@ -2,11 +2,26 @@ import { Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import Card from "./Card";
 
+type AccountType = "Savings" | "Checking" | "Business";
+type AccountStatus = "Active" | "Inactive" | "Pending";
+
+const accountTypeColors: Record<AccountType, string> = {
+  Savings: "green",
+  Checking: "red",
+  Business: "orange",
+};
+
+const accountStatusColors: Record<AccountStatus, string> = {
+  "Active": "green",
+  "Inactive": "red",
+  "Pending": "orange"
+}
+
 type Account = {
   accountId: string;
   clientId: string;
-  accountType: "Savings" | "Checking" | "Business";
-  accountStatus: "Active" | "Inactive" | "Pending";
+  accountType: AccountType;
+  accountStatus: AccountStatus;
   openingDate: string;
   initialDeposit: number;
   currency: string;
@@ -25,18 +40,37 @@ export default function AccountsTable({data}: AccountsTableProps) {
       key: "accountId",
     },
     {
-      title: "Client ID",
-      dataIndex: "clientId",
-      key: "clientId",
+      title: "Branch ID",
+      dataIndex: "branchId",
+      key: "branchId",
+    },
+    {
+      title: "Account Type",
+      dataIndex: "accountType",
+      key: "accountType",
+      render: (type: AccountType) => {
+        return (
+          <Tag
+            color={accountTypeColors[type]}
+          >
+            {type}
+          </Tag>
+        );
+      },
+    },
+     {
+      title: "Currency",
+      dataIndex: "currency",
+      key: "currency",
     },
     {
       title: "Account Status",
       dataIndex: "accountStatus",
       key: "accountStatus",
-      render: (status: "Active" | "Inactive" | "Pending") => {
+      render: (status: AccountStatus) => {
         return (
           <Tag
-            color={status === "Active" ? "green" : status === "Inactive" ? "red" : "orange"}
+            color={accountStatusColors[status]}
           >
             {status}
           </Tag>
@@ -51,8 +85,6 @@ export default function AccountsTable({data}: AccountsTableProps) {
         dataSource={data}
         columns={columns}
         rowKey="accountId"
-        pagination={false}
-        bordered={false}
         className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
       />
     </Card>
