@@ -3,13 +3,13 @@ import Card from "../components/Card";
 import { Popconfirm, Space, Table, type TableProps } from "antd";
 import { Input } from "@headlessui/react";
 import { Link, useNavigate } from "react-router-dom";
-import { getClients } from "../api/clients.query";
+import { getClients, deleteClient } from "../api/clients.query";
 
 export interface Client {
   clientId: string;
   firstName: string;
   lastName: string;
-  dateOfBirth: string;
+  dob: Date;
   gender: string;
   email: string;
   phoneNo: string;
@@ -18,61 +18,69 @@ export interface Client {
   state: string;
   country: string;
   postalCode: string;
+  countryCode: string;
 }
-
-const columns: TableProps<Client>["columns"] = [
-  {
-    title: "First Name",
-    dataIndex: "firstName",
-    key: "firstName",
-  },
-  {
-    title: "Last Name",
-    dataIndex: "lastName",
-    key: "lastName",
-  },
-  {
-    title: "Email Address",
-    dataIndex: "email",
-    key: "email",
-  },
-  {
-    title: "Phone Number",
-    dataIndex: "phoneNo",
-    key: "phoneNo",
-  },
-  {
-    title: "Action",
-    key: "action",
-    render: (record) => (
-      <Space size="middle">
-        <Link
-          to={`/clients/${record.clientId}/edit`}
-          onClick={(e) => e.stopPropagation()} // Prevent row click
-        >
-          Edit
-        </Link>
-        <Popconfirm
-          title="Delete Client"
-          description="Are you sure you want to delete this client?"
-          okText="Yes"
-          cancelText="No"
-        >
-          <a
-            onClick={(e) => e.stopPropagation()} // Prevent row click
-          >
-            Delete
-          </a>
-        </Popconfirm>
-      </Space>
-    ),
-  },
-];
 
 export default function ClientsPage() {
   const navigate = useNavigate();
 
-  const { data , isPending } = getClients();
+  const { data, isPending } = getClients();
+  const deleteMutation = deleteClient();
+
+  const columns: TableProps<Client>["columns"] = [
+    {
+      title: "First Name",
+      dataIndex: "firstName",
+      key: "firstName",
+    },
+    {
+      title: "Last Name",
+      dataIndex: "lastName",
+      key: "lastName",
+    },
+    {
+      title: "Email Address",
+      dataIndex: "email",
+      key: "email",
+    },
+    {
+      title: "Phone Number",
+      key: "phoneNo",
+      render: (record) => (<span>{record.countryCode}{record.phoneNo}</span>)
+    },
+    {
+      title: "Action",
+      key: "action",
+      render: (record) => (
+        <Space size="middle">
+          <Link
+            to={`/clients/${record.clientId}/edit`}
+            onClick={(e) => e.stopPropagation()} // Prevent row click
+          >
+            Edit
+          </Link>
+          <Popconfirm
+            title="Delete Client"
+            description="Are you sure you want to delete this client?"
+            okText="Yes"
+            cancelText="No"
+            onConfirm={(e) => {
+              e?.stopPropagation(); // Prevent row click
+              deleteMutation.mutate(record.clientId);
+            }}
+          >
+            <a
+              onClick={(e) => {
+                e.stopPropagation(); // Prevent row click
+              }}
+            >
+              Delete
+            </a>
+          </Popconfirm>
+        </Space>
+      ),
+    },
+  ];
 
   return (
     <div className="grid grid-cols-6 mt-12">
@@ -95,7 +103,7 @@ export default function ClientsPage() {
             dataSource={data ?? []}
             columns={columns}
             rowKey="clientId"
-            className="w-full"
+            className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
             onRow={(record) => ({
               onClick: () => navigate(`/clients/${record.clientId}`),
               style: { cursor: "pointer" },
