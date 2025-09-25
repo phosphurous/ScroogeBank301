@@ -160,11 +160,11 @@ public class Client {
 
 	public void addAccount(Account account) {
 		account.setClient(this);
-		accounts.add(account);
+		this.accounts.add(account);
 	}
 
 	public void removeAccount(Account account) {
 		account.setClient(null);
-		accounts.remove(account);
+		this.accounts.remove(account);
 	}
 }
