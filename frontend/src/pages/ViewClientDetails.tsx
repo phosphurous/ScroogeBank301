@@ -39,19 +39,7 @@ export default function ClientPage() {
         </p>
 
         <ClientDetailsCard
-          data={{
-            firstName: data.firstName,
-            lastName: data.lastName,
-            email: data.email,
-            phoneNo: data.phoneNo,
-            country: data.country,
-            city: data.city,
-            address: data.address,
-            state: data.state,
-            postalCode: data.postalCode,
-            dateOfBirth: (data as any).dateOfBirth,
-            gender: (data as any).gender,
-          }}
+          data={data}
         />
 
         <div>
