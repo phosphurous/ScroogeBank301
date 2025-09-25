@@ -1,6 +1,14 @@
 import Button from "../components/Button";
 import Card from "../components/Card";
-import { Select, Form, Input, Space, DatePicker, Breadcrumb } from "antd";
+import {
+  Select,
+  Form,
+  Input,
+  Space,
+  DatePicker,
+  Breadcrumb,
+  type FormProps,
+} from "antd";
 import type { Client } from "./Clients";
 import {
   lengthRule,
@@ -10,7 +18,8 @@ import {
   validateEmailRule,
   validateNumberRule,
 } from "../utils/helper";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { createClient } from "../api/clients.query";
 
 const { Option } = Select;
 
@@ -23,24 +32,50 @@ const tailLayout = {
   wrapperCol: { offset: 8, span: 16 },
 };
 const prefixSelector = (
-  <Form.Item name="prefix" noStyle>
+  <Form.Item name="countryCode" noStyle rules={[requiredRule]}>
     <Select style={{ width: 90 }}>
-      <Option value="65">+65</Option>
-      <Option value="1">+1 </Option>
-      <Option value="44">+44</Option>
-      <Option value="61">+61</Option>
-      <Option value="91">+91</Option>
-      <Option value="81">+81</Option>
-      <Option value="49">+49</Option>
-      <Option value="33">+33</Option>
-      <Option value="86">+86</Option>
+      <Option value="+65">+65</Option>
+      <Option value="+1">+1 </Option>
+      <Option value="+44">+44</Option>
+      <Option value="+61">+61</Option>
+      <Option value="+91">+91</Option>
+      <Option value="+81">+81</Option>
+      <Option value="+49">+49</Option>
+      <Option value="+33">+33</Option>
+      <Option value="+86">+86</Option>
     </Select>
   </Form.Item>
 );
 
 export default function CreateClientPage() {
+  const [form] = Form.useForm();
+  const { mutate } = createClient();
+  const navigate = useNavigate();
+
+  const onFinish: FormProps<Client>["onFinish"] = (values: Client) => {
+    mutate(values, {
+      onSuccess: () => {
+        form.resetFields();
+        navigate("/clients");
+      },
+      onError: (error: Error) => {
+        console.log(error.message);
+      },
+    });
+  };
+
+  const onFinishFailed: FormProps<Client>["onFinishFailed"] = (errorInfo) => {
+    console.log("Failed:", errorInfo);
+  };
+
   return (
-    <Form {...layout}>
+    <Form
+      {...layout}
+      form={form}
+      onFinish={onFinish}
+      onFinishFailed={onFinishFailed}
+      scrollToFirstError={{ behavior: "instant", block: "end", focus: true }}
+    >
       <div className="grid grid-cols-12">
         <div className="col-start-2 col-span-10 my-8">
           <Breadcrumb
@@ -83,13 +118,13 @@ export default function CreateClientPage() {
             </Form.Item>
             <Form.Item<Client>
               label="Date of Birth"
-              name="dateOfBirth"
+              name="dob"
               rules={[requiredRule, validateDateRule]}
             >
               <DatePicker className="w-full" />
             </Form.Item>
             <Form.Item
-              name="phone"
+              name="phoneNo"
               label="Phone Number"
               rules={[requiredRule, validateNumberRule]}
             >

@@ -38,7 +38,7 @@ export default function ClientDetails({data, className}: ClientDetailsProps) {
         <Card className={className}>
             <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
                 {fields.map(f => (
-                    <div className="flex flex-col">
+                    <div className="flex flex-col" key={f.key}>
                         <dt className="text-sm font-bold text-gray-800">{f.label}</dt>
                         <dd className="text-sm text-gray-900 truncate">
                             {formatField(data[f.key] as string)}

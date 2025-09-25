@@ -30,9 +30,13 @@ export const validateEmailRule: Rule = {
   message: `Please enter a valid email!`,
 };
 
-export const validateNumberRule: Rule = {
-  type: "number",
-  message: "Must be a valid phone number",
+export const validateNumberRule = {
+  validator(_: any, value: string) {
+    if (!value || /^\d+$/.test(value)) {
+      return Promise.resolve();
+    }
+    return Promise.reject(new Error("Please enter only numbers"));
+  },
 };
 
 export const validateDateRule: Rule = {
