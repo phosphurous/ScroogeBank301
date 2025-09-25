@@ -58,7 +58,7 @@ export default function ClientPage() {
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-xl font-bold">Accounts</h3>
             <Button>
-              <Link to="/clients/create-account">+ Create Account</Link>
+              <Link to={`/clients/${clientId}/accounts/create`}>+ Create Account</Link>
             </Button>
           </div>
           <AccountsTable data={data.accounts} />

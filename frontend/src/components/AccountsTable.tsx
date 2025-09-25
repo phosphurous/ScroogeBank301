@@ -1,6 +1,7 @@
-import { Table, Tag } from "antd";
+import { Popconfirm, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import Card from "./Card";
+import { useNavigate, useParams } from "react-router-dom";
 
 type AccountType = "Savings" | "Checking" | "Business";
 type AccountStatus = "Active" | "Inactive" | "Pending";
@@ -12,12 +13,12 @@ const accountTypeColors: Record<AccountType, string> = {
 };
 
 const accountStatusColors: Record<AccountStatus, string> = {
-  "Active": "green",
-  "Inactive": "red",
-  "Pending": "orange"
-}
+  Active: "green",
+  Inactive: "red",
+  Pending: "orange",
+};
 
-type Account = {
+export type Account = {
   accountId: string;
   clientId: string;
   accountType: AccountType;
@@ -26,13 +27,16 @@ type Account = {
   initialDeposit: number;
   currency: string;
   branchId: string;
-}
+};
 
 type AccountsTableProps = {
   data: Account[];
-}
+};
 
-export default function AccountsTable({data}: AccountsTableProps) {
+export default function AccountsTable({ data }: AccountsTableProps) {
+  const navigate = useNavigate();
+  const { clientId } = useParams<{ clientId: string }>();
+
   const columns: ColumnsType<Account> = [
     {
       title: "Account ID",
@@ -49,16 +53,10 @@ export default function AccountsTable({data}: AccountsTableProps) {
       dataIndex: "accountType",
       key: "accountType",
       render: (type: AccountType) => {
-        return (
-          <Tag
-            color={accountTypeColors[type]}
-          >
-            {type}
-          </Tag>
-        );
+        return <Tag color={accountTypeColors[type]}>{type}</Tag>;
       },
     },
-     {
+    {
       title: "Currency",
       dataIndex: "currency",
       key: "currency",
@@ -68,14 +66,31 @@ export default function AccountsTable({data}: AccountsTableProps) {
       dataIndex: "accountStatus",
       key: "accountStatus",
       render: (status: AccountStatus) => {
-        return (
-          <Tag
-            color={accountStatusColors[status]}
-          >
-            {status}
-          </Tag>
-        );
+        return <Tag color={accountStatusColors[status]}>{status}</Tag>;
       },
+    },
+    {
+      title: "Action",
+      key: "action",
+      render: () => (
+        <Popconfirm
+          title="Delete Account"
+          description="Are you sure you want to delete this account?"
+          okText="Yes"
+          cancelText="No"
+          onConfirm={(e) => {
+            e?.stopPropagation(); // Prevent row click
+          }}
+        >
+          <a
+            onClick={(e) => {
+              e.stopPropagation(); // Prevent row click
+            }}
+          >
+            Delete
+          </a>
+        </Popconfirm>
+      ),
     },
   ];
 
@@ -86,6 +101,11 @@ export default function AccountsTable({data}: AccountsTableProps) {
         columns={columns}
         rowKey="accountId"
         className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
+        onRow={(record) => ({
+          onClick: () =>
+            navigate(`/clients/${clientId}/accounts/${record.accountId}`),
+          style: { cursor: "pointer" },
+        })}
       />
     </Card>
   );
