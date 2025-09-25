@@ -86,7 +86,7 @@ public class ClientController {
         }
     }
 
-    @PostMapping("/api/{clientId}/accounts")
+    @PostMapping("/api/clients/{clientId}/accounts")
     public ResponseEntity<?> addAccountToClient(@PathVariable String clientId, @RequestBody Account account) {
         try {
             Account saved = clientService.addAccountToClient(clientId, account);

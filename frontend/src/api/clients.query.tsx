@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { clientService } from "./axios";
 import type { Client } from "../pages/Clients";
+import type { Account } from "../components/AccountsTable";
 
 export function getClients() {
   return useQuery({
@@ -43,15 +44,18 @@ export function updateClient() {
 
   return useMutation({
     mutationFn: async (clientData: Client) => {
-      console.log(clientData)
+      console.log(clientData);
       const response = await clientService.put(
         `/clients/${clientData.clientId}`,
         clientData
       );
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: (_, clientData) => {
       queryClient.invalidateQueries({ queryKey: ["clients"] });
+      queryClient.invalidateQueries({
+        queryKey: ["client", clientData.clientId],
+      });
     },
   });
 }
@@ -71,3 +75,20 @@ export function deleteClient() {
   });
 }
 
+export function createAccount() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (accountData: Account) => {
+      const response = await clientService.post(
+        `/clients/${accountData.clientId}/accounts`,
+        accountData
+      );
+      console.log(response);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["clients"] });
+    },
+  });
+}
