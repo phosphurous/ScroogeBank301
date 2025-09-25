@@ -65,7 +65,7 @@ public class ClientController {
     }
 
     @PutMapping("/api/clients/{clientId}")
-    public ResponseEntity<?> updateClient(@PathVariable String clientId, Client client) {
+    public ResponseEntity<?> updateClient(@PathVariable String clientId, @RequestBody Client client) {
         try {
             Client updated = clientService.updateClient(clientId, client);
             return ResponseEntity.status(HttpStatus.CREATED).body(updated);
