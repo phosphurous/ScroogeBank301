@@ -1,0 +1,80 @@
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import ClientsPage from "../pages/Clients";
+import * as clientsQuery from "../api/clients.query";
+
+// Mock react-router-dom navigate
+jest.mock("react-router-dom", () => ({
+  ...jest.requireActual("react-router-dom"),
+  useNavigate: () => jest.fn(),
+}));
+
+// Mock API hooks
+jest.mock("../api/clients.query", () => ({
+  getClients: jest.fn(),
+  deleteClient: jest.fn(),
+}));
+
+// Mock AntD Popconfirm to auto-confirm
+jest.mock("antd", () => {
+  const antd = jest.requireActual("antd");
+  return {
+    ...antd,
+    Table: ({ dataSource, columns }: any) => (
+      <div>
+        {dataSource.map((item: any) =>
+          columns.map((col: any) =>
+            col.render ? (
+              <span key={`${item.clientId}-${col.key}`}>
+                {col.render(item)}
+              </span>
+            ) : (
+              <span key={`${item.clientId}-${col.key}`}>
+                {item[col.dataIndex]}
+              </span>
+            )
+          )
+        )}
+      </div>
+    ),
+  };
+});
+
+describe("ClientsPage minimal test", () => {
+  const mockMutate = jest.fn();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    (clientsQuery.getClients as jest.Mock).mockReturnValue({
+      data: [
+        {
+          clientId: "1",
+          firstName: "Jane",
+          lastName: "Doe",
+          email: "jane@example.com",
+          phoneNo: "123456",
+          countryCode: "+65",
+        },
+      ],
+      isPending: false,
+      error: null,
+    });
+
+    (clientsQuery.deleteClient as jest.Mock).mockReturnValue({
+      mutate: mockMutate,
+    });
+  });
+
+  it("renders client data", async () => {
+    render(
+      <MemoryRouter>
+        <ClientsPage />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText("Jane")).toBeInTheDocument();
+    expect(screen.getByText("jane@example.com")).toBeInTheDocument();
+    expect(screen.getByText("+65123456")).toBeInTheDocument();
+  });
+});
