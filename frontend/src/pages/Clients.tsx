@@ -42,6 +42,8 @@ export default function ClientsPage() {
       title: "Email Address",
       dataIndex: "email",
       key: "email",
+      ellipsis: true,
+      responsive: ["sm"],
     },
     {
       title: "Phone Number",
@@ -51,6 +53,8 @@ export default function ClientsPage() {
     {
       title: "Action",
       key: "action",
+      ellipsis: true,
+      responsive: ["md"],
       render: (record) => (
         <Space size="middle">
           <Link
