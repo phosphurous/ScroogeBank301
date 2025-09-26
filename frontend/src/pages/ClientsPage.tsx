@@ -4,6 +4,7 @@ import { Popconfirm, Space, Table, type TableProps } from "antd";
 import { Input } from "@headlessui/react";
 import { Link, useNavigate } from "react-router-dom";
 import { getClients, deleteClient } from "../api/clients.query";
+import type { Client } from "@/types";
 
 export interface Client {
   clientId: string;
