@@ -35,7 +35,7 @@ export default function AccountPage() {
       </div>
 
       <div className="col-start-3 col-span-8 flex flex-col gap-4">
-        <p className="poppins-semibold text-3xl text-center w-full">Account</p>
+        <p className="poppins-semibold text-3xl text-center w-full">Account {accountId}</p>
         <div className="pt-8">
           <h2 className="text-2xl font-semibold">Transactions</h2>
         </div>
