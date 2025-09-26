@@ -9,7 +9,7 @@ import {
   Breadcrumb,
   type FormProps,
 } from "antd";
-import type { Client } from "./Clients";
+import type { Client } from "./ClientsPage";
 import {
   lengthRule,
   onlyLettersAndSpacesRule,

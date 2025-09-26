@@ -1,6 +1,6 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import ClientsPage from "../pages/Clients";
+import ClientsPage from "../pages/ClientsPage";
 import * as clientsQuery from "../api/clients.query";
 
 // Mock react-router-dom navigate
@@ -40,7 +40,7 @@ jest.mock("antd", () => {
   };
 });
 
-describe("ClientsPage minimal test", () => {
+describe("ClientsPage", () => {
   const mockMutate = jest.fn();
 
   beforeEach(() => {

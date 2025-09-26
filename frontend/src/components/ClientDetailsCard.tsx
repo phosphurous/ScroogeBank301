@@ -1,4 +1,4 @@
-import type { Client } from "../pages/Clients";
+import type { Client } from "../pages/ClientsPage";
 import Card from "./Card";
 import dayjs from "dayjs";
 
