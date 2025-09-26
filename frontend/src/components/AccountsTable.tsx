@@ -2,6 +2,7 @@ import { Popconfirm, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import Card from "./Card";
 import { useNavigate, useParams } from "react-router-dom";
+import type { Account } from "@/types";
 
 type AccountType = "Savings" | "Checking" | "Business";
 type AccountStatus = "Active" | "Inactive" | "Pending";
@@ -16,17 +17,6 @@ const accountStatusColors: Record<AccountStatus, string> = {
   Active: "green",
   Inactive: "red",
   Pending: "orange",
-};
-
-export type Account = {
-  accountId: string;
-  clientId: string;
-  accountType: AccountType;
-  accountStatus: AccountStatus;
-  openingDate: string;
-  initialDeposit: number;
-  currency: string;
-  branchId: string;
 };
 
 type AccountsTableProps = {

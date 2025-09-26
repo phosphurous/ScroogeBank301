@@ -6,22 +6,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { getClients, deleteClient } from "../api/clients.query";
 import type { Client } from "@/types";
 
-export interface Client {
-  clientId: string;
-  firstName: string;
-  lastName: string;
-  dob: Date;
-  gender: string;
-  email: string;
-  phoneNo: string;
-  address: string;
-  city: string;
-  state: string;
-  country: string;
-  postalCode: string;
-  countryCode: string;
-}
-
 export default function ClientsPage() {
   const navigate = useNavigate();
 
