@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { clientService } from "./axios";
-import type { Client } from "../pages/Clients";
+import type { Client } from "../pages/ClientsPage";
 import type { Account } from "../components/AccountsTable";
 
 export function getClients() {

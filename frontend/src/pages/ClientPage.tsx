@@ -34,7 +34,7 @@ export default function ClientPage() {
       </div>
 
       <div className="col-start-3 col-span-8 flex flex-col gap-8 py-4">
-        <p className="poppins-semibold text-3xl text-center w-full">
+        <p className="poppins-semibold text-3xl text-center w-full" data-testid="client-name">
           {data.firstName} {data.lastName}
         </p>
 
