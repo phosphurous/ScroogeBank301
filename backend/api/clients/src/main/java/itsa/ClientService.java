@@ -3,6 +3,7 @@ package itsa;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
@@ -135,12 +136,23 @@ public class ClientService {
                 accounts.put(a6.getAccountId(), a6);
         }
 
-        public PaginatedResponse<Client> getAllClients(int page, int size) {
-                int total = clients.size();
-                List<Client> paged = clients.values().stream()
+        public PaginatedResponse<Client> getAllClients(int page, int size, Optional<String> q) {
+                // Extract query in lowercase, or empty string if not provided
+                String query = q.map(String::toLowerCase).orElse("");
+
+                List<Client> filtered = clients.values().stream()
+                                .filter(client -> query.isEmpty()
+                                                || client.getFirstName().toLowerCase().contains(query)
+                                                || client.getLastName().toLowerCase().contains(query))
+                                .toList();
+
+                int total = filtered.size();
+
+                List<Client> paged = filtered.stream()
                                 .skip((long) page * size)
                                 .limit(size)
                                 .toList();
+
                 return new PaginatedResponse<>(paged, total, page, size);
         }
 
