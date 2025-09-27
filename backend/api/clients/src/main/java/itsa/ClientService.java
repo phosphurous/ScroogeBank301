@@ -53,13 +53,73 @@ public class ClientService {
                 "Male", "michael.williams@example.com",
                 "+65", "98765432", "789 Pine Road", "Chicago", "IL", "USA", "60601");
 
+        Client c4 = new Client(
+                "4", "Sarah", "Lee",
+                new Date(92, 3, 12),
+                "Female", "sarah.lee@example.com",
+                "+65", "11223344", "321 Maple St", "Houston", "TX", "USA", "77001");
+
+        Client c5 = new Client(
+                "5", "David", "Brown",
+                new Date(88, 7, 25),
+                "Male", "david.brown@example.com",
+                "+65", "22334455", "654 Cedar Ave", "Phoenix", "AZ", "USA", "85001");
+
+        Client c6 = new Client(
+                "6", "Jessica", "Davis",
+                new Date(93, 11, 30),
+                "Female", "jessica.davis@example.com",
+                "+65", "33445566", "987 Spruce Blvd", "Philadelphia", "PA", "USA", "19101");
+
+        Client c7 = new Client(
+                "7", "Daniel", "Martinez",
+                new Date(87, 5, 18),
+                "Male", "daniel.martinez@example.com",
+                "+65", "44556677", "246 Birch Lane", "San Antonio", "TX", "USA", "78201");
+
+        Client c8 = new Client(
+                "8", "Ashley", "Garcia",
+                new Date(91, 8, 9),
+                "Female", "ashley.garcia@example.com",
+                "+65", "55667788", "135 Willow Dr", "San Diego", "CA", "USA", "92101");
+
+        Client c9 = new Client(
+                "9", "Matthew", "Rodriguez",
+                new Date(89, 1, 22),
+                "Male", "matthew.rodriguez@example.com",
+                "+65", "66778899", "753 Aspen Ct", "Dallas", "TX", "USA", "75201");
+
+        Client c10 = new Client(
+                "10", "Olivia", "Hernandez",
+                new Date(94, 4, 17),
+                "Female", "olivia.hernandez@example.com",
+                "+65", "77889900", "369 Poplar St", "San Jose", "CA", "USA", "95101");
+
+        Client c11 = new Client(
+                "11", "James", "Lopez",
+                new Date(86, 9, 3),
+                "Male", "james.lopez@example.com",
+                "+65", "88990011", "852 Chestnut Ave", "Austin", "TX", "USA", "73301");
+
         clients.put(c1.getClientId(), c1);
         clients.put(c2.getClientId(), c2);
         clients.put(c3.getClientId(), c3);
+        clients.put(c4.getClientId(), c4);
+        clients.put(c5.getClientId(), c5);
+        clients.put(c6.getClientId(), c6);
+        clients.put(c7.getClientId(), c7);
+        clients.put(c8.getClientId(), c8);
+        clients.put(c9.getClientId(), c9);
+        clients.put(c10.getClientId(), c10);
+        clients.put(c11.getClientId(), c11);
+
         accounts.put(a1.getAccountId(), a1);
         accounts.put(a2.getAccountId(), a2);
         accounts.put(a3.getAccountId(), a3);
+    }
 
+    public int getNumClients() {
+        return clients.size();
     }
 
     public List<Client> getAllClients(int page, int size) {

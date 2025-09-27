@@ -3,11 +3,18 @@ import { clientService } from "./axios";
 import type { Client } from "../pages/ClientsPage";
 import type { Account } from "../components/AccountsTable";
 
-export function getClients() {
+type Pagination = {
+  page: number;
+  size: number;
+};
+
+export function getClients({ page, size }: Pagination) {
   return useQuery({
-    queryKey: ["clients"],
+    queryKey: ["clients", page, size],
     queryFn: async () => {
-      const response = await clientService.get("/clients");
+      const response = await clientService.get(
+        `/clients?page=${page}&size=${size}`
+      );
       return response.data;
     },
   });

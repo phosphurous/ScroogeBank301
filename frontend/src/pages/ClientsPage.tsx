@@ -1,6 +1,7 @@
+import { useState } from "react";
 import Button from "../components/Button";
 import Card from "../components/Card";
-import { Popconfirm, Space, Table, type TableProps } from "antd";
+import { Popconfirm, Space, Table, type TablePaginationConfig, type TableProps } from "antd";
 import { Input } from "@headlessui/react";
 import { Link, useNavigate } from "react-router-dom";
 import { getClients, deleteClient } from "../api/clients.query";
@@ -24,7 +25,12 @@ export interface Client {
 export default function ClientsPage() {
   const navigate = useNavigate();
 
-  const { data, isPending } = getClients();
+  // Pagination state
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(5);
+
+  // Fetch clients with pagination
+  const { data, isPending } = getClients({ page, size });
   const deleteMutation = deleteClient();
 
   const columns: TableProps<Client>["columns"] = [
@@ -55,7 +61,7 @@ export default function ClientsPage() {
         <Space size="middle">
           <Link
             to={`/clients/${record.clientId}/edit`}
-            onClick={(e) => e.stopPropagation()} // Prevent row click
+            onClick={(e) => e.stopPropagation()}
           >
             Edit
           </Link>
@@ -65,13 +71,13 @@ export default function ClientsPage() {
             okText="Yes"
             cancelText="No"
             onConfirm={(e) => {
-              e?.stopPropagation(); // Prevent row click
+              e?.stopPropagation();
               deleteMutation.mutate(record.clientId);
             }}
           >
             <a
               onClick={(e) => {
-                e.stopPropagation(); // Prevent row click
+                e.stopPropagation();
               }}
             >
               Delete
@@ -81,6 +87,12 @@ export default function ClientsPage() {
       ),
     },
   ];
+
+  // Pagination handler
+  const handleTableChange = (pagination: TablePaginationConfig) => {
+    setPage((pagination.current ?? 1) - 1);
+    setSize(pagination.pageSize || 10);
+  };
 
   return (
     <div className="grid grid-cols-6 mt-12">
@@ -100,7 +112,7 @@ export default function ClientsPage() {
         </div>
         <Card className="w-full">
           <Table
-            dataSource={data ?? []}
+            dataSource={data?.items ?? []}
             columns={columns}
             rowKey="clientId"
             className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
@@ -109,6 +121,12 @@ export default function ClientsPage() {
               style: { cursor: "pointer" },
             })}
             loading={isPending}
+            pagination={{
+              current: page + 1,
+              pageSize: size,
+              total: data?.total
+            }}
+            onChange={handleTableChange}
           />
         </Card>
       </div>
