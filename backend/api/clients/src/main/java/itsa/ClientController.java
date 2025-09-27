@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @RestController
 public class ClientController {
@@ -27,9 +28,11 @@ public class ClientController {
 
     // sample request GET /api/clients?page=0&size=5
     @GetMapping("/api/clients")
-    public PaginatedResponse<Client> getAllClients(@RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
-        return clientService.getAllClients(page, size);
+    public PaginatedResponse<Client> getAllClients(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(name = "q") Optional<String> q) {
+        return clientService.getAllClients(page, size, q);
     }
 
     // sample request GET /api/clients/1/accounts?page=0&size=5

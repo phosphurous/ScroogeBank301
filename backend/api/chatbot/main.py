@@ -23,11 +23,15 @@ get_all_clients_function = {
         "properties": {
             "page": {
                 "type": "string",
-                "description": "Page number",
+                "description": "Page number starting from 0",
             },
             "size": {
                 "type": "string",
                 "description": "Number of records in a page",
+            },
+            "q": {
+                "type": "string",
+                "description": "Search for client first name or last name",
             },
         },
         "required": [],
