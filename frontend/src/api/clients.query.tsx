@@ -6,14 +6,15 @@ import type { Account } from "../pages/ClientPage";
 type Pagination = {
   page: number;
   size: number;
+  q?: string
 };
 
-export function getClients({ page, size }: Pagination) {
+export function getClients({ page, size, q }: Pagination) {
   return useQuery({
-    queryKey: ["clients", page, size],
+    queryKey: ["clients", page, size, q],
     queryFn: async () => {
       const response = await clientService.get(
-        `/clients?page=${page}&size=${size}`
+        `/clients?page=${page}&size=${size}&q=${q}`
       );
       return response.data;
     },

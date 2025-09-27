@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import {
@@ -35,8 +35,21 @@ export default function ClientsPage() {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(5);
 
+  // Search state + debounced search
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(0); // reset to first page when searching
+    }, 500); // debounce delay
+
+    return () => clearTimeout(handler);
+  }, [search]);
+
   // Fetch clients with pagination
-  const { data, isPending } = getClients({ page, size });
+  const { data, isPending } = getClients({ page, size, q: debouncedSearch });
   const deleteMutation = deleteClient();
 
   const columns: TableProps<Client>["columns"] = [
@@ -113,6 +126,8 @@ export default function ClientsPage() {
           <Input
             name="search"
             placeholder="Search"
+            value={search}
+            onChange={(e: any) => setSearch(e.target.value)}
             className="border border-gray-300 bg-white rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-theme-500 w-full"
           />
           <Button>
