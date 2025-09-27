@@ -1,4 +1,3 @@
-import type { Account } from "../components/AccountsTable";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import {
@@ -20,6 +19,7 @@ import {
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createAccount, getClientById } from "../api/clients.query";
 import dayjs from "dayjs";
+import type { Account } from "./ClientPage";
 
 const { Option } = Select;
 
