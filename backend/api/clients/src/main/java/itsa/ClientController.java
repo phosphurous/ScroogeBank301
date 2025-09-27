@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
 import java.util.NoSuchElementException;
 
 @RestController
@@ -30,9 +29,16 @@ public class ClientController {
     @GetMapping("/api/clients")
     public PaginatedResponse<Client> getAllClients(@RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        List<Client> clients = clientService.getAllClients(page, size);
-        int total = clientService.getNumClients();
-        return new PaginatedResponse<>(clients, total, page, size);
+        return clientService.getAllClients(page, size);
+    }
+
+    // sample request GET /api/clients/1/accounts?page=0&size=5
+    @GetMapping("/api/clients/{clientId}/accounts")
+    public PaginatedResponse<Account> getClientAccounts(
+            @PathVariable String clientId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return clientService.getClientAccounts(clientId, page, size);
     }
 
     @GetMapping("/api/clients/{clientId}")

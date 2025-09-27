@@ -23,18 +23,17 @@ jest.mock("antd", () => {
     ...antd,
     Table: ({ dataSource, columns }: any) => (
       <div>
-        {dataSource.map((item: any) =>
-          columns.map((col: any) =>
-            col.render ? (
-              <span key={`${item.clientId}-${col.key}`}>
-                {col.render(item)}
+        {dataSource.map((item: any, rowIndex: number) =>
+          columns.map((col: any, colIndex: number) => {
+            const value = item[col.dataIndex]; 
+            return (
+              <span
+                key={`${item.accountId || rowIndex}-${col.key || colIndex}`}
+              >
+                {col.render ? col.render(value, item, rowIndex) : value}
               </span>
-            ) : (
-              <span key={`${item.clientId}-${col.key}`}>
-                {item[col.dataIndex]}
-              </span>
-            )
-          )
+            );
+          })
         )}
       </div>
     ),
@@ -91,7 +90,7 @@ describe("ClientsPage", () => {
     const editLink = await screen.findByText("Edit");
     expect(editLink).toBeInTheDocument();
 
-    userEvent.click(editLink)
+    userEvent.click(editLink);
 
     // Since navigation is mocked, just check that the link exists and is clickable
     // Optionally, check that the href is correct
