@@ -20,6 +20,21 @@ export function getClients({ page, size }: Pagination) {
   });
 }
 
+export function getClientAccounts(
+  clientId: string,
+  { page, size }: Pagination
+) {
+  return useQuery({
+    queryKey: ["clients", page, size],
+    queryFn: async () => {
+      const response = await clientService.get(
+        `/clients/${clientId}/accounts?page=${page}&size=${size}`
+      );
+      return response.data;
+    },
+  });
+}
+
 export function getClientById(clientId: string) {
   return useQuery({
     queryKey: ["client", clientId],

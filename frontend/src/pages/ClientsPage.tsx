@@ -1,7 +1,13 @@
 import { useState } from "react";
 import Button from "../components/Button";
 import Card from "../components/Card";
-import { Popconfirm, Space, Table, type TablePaginationConfig, type TableProps } from "antd";
+import {
+  Popconfirm,
+  Space,
+  Table,
+  type TablePaginationConfig,
+  type TableProps,
+} from "antd";
 import { Input } from "@headlessui/react";
 import { Link, useNavigate } from "react-router-dom";
 import { getClients, deleteClient } from "../api/clients.query";
@@ -52,12 +58,17 @@ export default function ClientsPage() {
     {
       title: "Phone Number",
       key: "phoneNo",
-      render: (record) => (<span>{record.countryCode}{record.phoneNo}</span>)
+      render: (_: any, record: any) => (
+        <span>
+          {record.countryCode}
+          {record.phoneNo}
+        </span>
+      ),
     },
     {
       title: "Action",
       key: "action",
-      render: (record) => (
+      render: (_: any, record: any) => (
         <Space size="middle">
           <Link
             to={`/clients/${record.clientId}/edit`}
@@ -124,7 +135,7 @@ export default function ClientsPage() {
             pagination={{
               current: page + 1,
               pageSize: size,
-              total: data?.total
+              total: data?.total,
             }}
             onChange={handleTableChange}
           />
