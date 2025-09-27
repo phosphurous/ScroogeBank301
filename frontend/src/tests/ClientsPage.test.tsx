@@ -47,16 +47,18 @@ describe("ClientsPage", () => {
     jest.clearAllMocks();
 
     (clientsQuery.getClients as jest.Mock).mockReturnValue({
-      data: [
-        {
-          clientId: "1",
-          firstName: "Jane",
-          lastName: "Doe",
-          email: "jane@example.com",
-          phoneNo: "123456",
-          countryCode: "+65",
-        },
-      ],
+      data: {
+        items: [
+          {
+            clientId: "1",
+            firstName: "Jane",
+            lastName: "Doe",
+            email: "jane@example.com",
+            phoneNo: "123456",
+            countryCode: "+65",
+          },
+        ],
+      },
       isPending: false,
       error: null,
     });

@@ -1,7 +1,5 @@
 package itsa;
 
-import java.util.concurrent.atomic.AtomicLong;
-
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,14 +26,17 @@ public class ClientController {
         return "Hello, World!";
     }
 
-    //sample request GET /api/clients?page=0&size=5
+    // sample request GET /api/clients?page=0&size=5
     @GetMapping("/api/clients")
-    public List<Client> get_all_clients(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
-        return clientService.getAllClients(page, size);
+    public PaginatedResponse<Client> getAllClients(@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        List<Client> clients = clientService.getAllClients(page, size);
+        int total = clientService.getNumClients();
+        return new PaginatedResponse<>(clients, total, page, size);
     }
 
     @GetMapping("/api/clients/{clientId}")
-    public Client get_client(@PathVariable String clientId) {
+    public Client getClient(@PathVariable String clientId) {
         return clientService.getClient(clientId);
     }
 
