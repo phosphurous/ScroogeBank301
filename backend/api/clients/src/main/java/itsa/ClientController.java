@@ -1,7 +1,5 @@
 package itsa;
 
-import java.util.concurrent.atomic.AtomicLong;
-
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,8 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @RestController
 public class ClientController {
@@ -28,14 +26,26 @@ public class ClientController {
         return "Hello, World!";
     }
 
-    //sample request GET /api/clients?page=0&size=5
+    // sample request GET /api/clients?page=0&size=5
     @GetMapping("/api/clients")
-    public List<Client> get_all_clients(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size) {
-        return clientService.getAllClients(page, size);
+    public PaginatedResponse<Client> getAllClients(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(name = "q") Optional<String> q) {
+        return clientService.getAllClients(page, size, q);
+    }
+
+    // sample request GET /api/clients/1/accounts?page=0&size=5
+    @GetMapping("/api/clients/{clientId}/accounts")
+    public PaginatedResponse<Account> getClientAccounts(
+            @PathVariable String clientId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return clientService.getClientAccounts(clientId, page, size);
     }
 
     @GetMapping("/api/clients/{clientId}")
-    public Client get_client(@PathVariable String clientId) {
+    public Client getClient(@PathVariable String clientId) {
         return clientService.getClient(clientId);
     }
 
@@ -86,7 +96,7 @@ public class ClientController {
         }
     }
 
-    @PostMapping("/api/{clientId}/accounts")
+    @PostMapping("/api/clients/{clientId}/accounts")
     public ResponseEntity<?> addAccountToClient(@PathVariable String clientId, @RequestBody Account account) {
         try {
             Account saved = clientService.addAccountToClient(clientId, account);

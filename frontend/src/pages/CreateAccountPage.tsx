@@ -1,11 +1,25 @@
-import type { Account } from "../components/AccountsTable";
 import Button from "../components/Button";
 import Card from "../components/Card";
-import { Select, Form, Space, Breadcrumb, Spin, DatePicker, InputNumber, Input } from "antd";
-import { requiredRule, validateDateRule, validateNumberRule } from "../utils/helper";
-import { Link, useParams } from "react-router-dom";
-import { getClientById } from "../api/clients.query";
+import {
+  Select,
+  Form,
+  Space,
+  Breadcrumb,
+  Spin,
+  DatePicker,
+  InputNumber,
+  Input,
+  type FormProps,
+} from "antd";
+import {
+  requiredRule,
+  validateDateRule,
+  validateNumberRule,
+} from "../utils/helper";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { createAccount, getClientById } from "../api/clients.query";
 import dayjs from "dayjs";
+import type { Account } from "./ClientPage";
 
 const { Option } = Select;
 
@@ -22,6 +36,8 @@ const currencies = ["SGD", "USD", "EUR", "JPY", "GBP", "AUD", "CAD"];
 
 export default function CreateAccountPage() {
   const [form] = Form.useForm();
+  const navigate = useNavigate();
+  const { mutate } = createAccount();
   const { clientId } = useParams<{ clientId: string }>();
 
   if (!clientId) {
@@ -34,11 +50,31 @@ export default function CreateAccountPage() {
   if (error) return <div>{error.message}</div>;
   if (!client) return <div>Client not found</div>;
 
+  const onFinish: FormProps<Account>["onFinish"] = (values: Account) => {
+    values.clientId = clientId;
+    console.log(values)
+    mutate(values, {
+      onSuccess: () => {
+        form.resetFields();
+        navigate("/clients");
+      },
+      onError: (error: Error) => {
+        console.log(error.message);
+      },
+    });
+  };
+
+  const onFinishFailed: FormProps<Account>["onFinishFailed"] = (errorInfo) => {
+    console.log("Failed:", errorInfo);
+  };
+
   return (
     <Form
       {...layout}
       form={form}
-      initialValues={{openingDate: dayjs()}}
+      onFinish={onFinish}
+      onFinishFailed={onFinishFailed}
+      initialValues={{ openingDate: dayjs(), initialDeposit: 0 }}
       scrollToFirstError={{ behavior: "instant", block: "end", focus: true }}
     >
       <div className="grid grid-cols-12">
@@ -88,7 +124,7 @@ export default function CreateAccountPage() {
                 <Option value="Pending">Pending</Option>
               </Select>
             </Form.Item>
-             <Form.Item<Account>
+            <Form.Item<Account>
               label="Opening Date"
               name="openingDate"
               rules={[requiredRule, validateDateRule]}
@@ -100,7 +136,7 @@ export default function CreateAccountPage() {
               name="initialDeposit"
               rules={[requiredRule, validateNumberRule]}
             >
-              <InputNumber min={0} defaultValue={0} style={{ width: '100%' }}/>
+              <InputNumber min={0} style={{ width: "100%" }} />
             </Form.Item>
             <Form.Item<Account>
               name="currency"
