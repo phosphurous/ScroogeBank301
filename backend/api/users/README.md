@@ -31,3 +31,5 @@ update
 unauthenticated
 authenticate user
 reset pw -> require some form of 2FA
+
+http://localhost:4566/_aws/cognito-idp/login?response_type=code&client_id=q9pod2z8v52cvqpd38jrb7rml7&redirect_uri=http://localhost:8080/api/users/auth/callback

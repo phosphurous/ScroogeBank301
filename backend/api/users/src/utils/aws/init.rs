@@ -1,10 +1,9 @@
 use crate::config::init::AppConfig;
 use aws_config::{
     self,
-    meta::region::RegionProviderChain,
-    BehaviorVersion
-
+    BehaviorVersion, Region
 };
+
 use aws_sdk_cognitoidentityprovider::{
     config::endpoint::{
         Endpoint,ResolveEndpoint, EndpointFuture, Params
@@ -22,8 +21,9 @@ impl ResolveEndpoint for StageResolver {
 }
 
 pub async fn get_cognito_client(app_config:&AppConfig) -> Client {
-    let region_provider = RegionProviderChain::default_provider().or_else("us-east-1");
-    let shared_config = aws_config::defaults(BehaviorVersion::latest()).region(region_provider).load().await;
+    let shared_config = aws_config::defaults(BehaviorVersion::latest())
+                                .region(Region::new(app_config.aws_region.clone()))
+                                .load().await;
     
     let config = if app_config.deploy_env == "local" {
         let resolver = StageResolver { stage: app_config.cognito_endpoint.clone() };

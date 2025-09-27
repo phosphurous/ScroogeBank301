@@ -31,51 +31,69 @@ resource "aws_cognito_user_pool_client" "user_pool_client" {
     "ALLOW_REFRESH_TOKEN_AUTH",
     "ALLOW_ADMIN_USER_PASSWORD_AUTH"
   ]
+
+  allowed_oauth_flows        = ["code"]
+  allowed_oauth_scopes       = ["openid", "email", "profile"]
+  allowed_oauth_flows_user_pool_client = true
+  callback_urls              = ["http://localhost:8080/api/users/auth/callback"]
+  logout_urls                = ["http://localhost:8080/api/users/logout"]
+  supported_identity_providers = ["COGNITO"]
 }
 
+resource "aws_cognito_user_pool_domain" "domain" {
+  domain       = "app-domain"
+  user_pool_id = aws_cognito_user_pool.user_pool.id
+}
+
+resource "aws_cognito_user_group" "superadmin_group" {
+  name         = "superadmin"
+  user_pool_id = aws_cognito_user_pool.user_pool.id
+  description  = "Superadmin group"
+  precedence   = 1
+}
 resource "aws_cognito_user_group" "admin_group" {
   name         = "admin"
   user_pool_id = aws_cognito_user_pool.user_pool.id
   description  = "Administrators group"
-  precedence   = 1
-}
-
-resource "aws_cognito_user_group" "user_group" {
-  name         = "user"
-  user_pool_id = aws_cognito_user_pool.user_pool.id
-  description  = "Standard users group"
   precedence   = 2
 }
 
-resource "null_resource" "seed_root_user" {
-  provisioner "local-exec" {
-    command = <<EOT
-aws cognito-idp admin-create-user \
-  --region us-east-1 \
-  --endpoint-url=http://localhost:4566 \
-  --user-pool-id ${aws_cognito_user_pool.user_pool.id} \
-  --username root@example.com \
-  --user-attributes Name=email,Value=root@example.com Name=email_verified,Value=true \
-  --temporary-password RootTemp123! &&
+resource "aws_cognito_user_group" "user_group" {
+  name         = "agent"
+  user_pool_id = aws_cognito_user_pool.user_pool.id
+  description  = "Standard agents group"
+  precedence   = 3
+}
 
-aws cognito-idp admin-set-user-password \
-  --region us-east-1 \
-  --endpoint-url=http://localhost:4566 \
-  --user-pool-id ${aws_cognito_user_pool.user_pool.id} \
-  --username root@example.com \
-  --password RootTemp123! \
-  --permanent &&
-
-aws cognito-idp admin-add-user-to-group \
-  --region us-east-1 \
-  --endpoint-url=http://localhost:4566 \
-  --user-pool-id ${aws_cognito_user_pool.user_pool.id} \
-  --username root@example.com \
-  --group-name admin
-EOT
+resource "aws_cognito_user" "superadmin" {
+  user_pool_id = aws_cognito_user_pool.user_pool.id
+  username     = "superadmin@example.com"
+  attributes = {
+    email          = "superadmin@example.com"
+    email_verified = "true"
   }
+  temporary_password = "TempPassw0rd!"
+  force_alias_creation = false
 
   depends_on = [
-    aws_cognito_user_group.admin_group
+    aws_cognito_user_group.superadmin_group
   ]
+}
+resource "aws_cognito_user_in_group" "superadmin_assignment" {
+  user_pool_id = aws_cognito_user_pool.user_pool.id
+  username     = aws_cognito_user.superadmin.username
+  group_name   = aws_cognito_user_group.superadmin_group.name
+
+  depends_on = [
+    aws_cognito_user_group.superadmin_group,
+    aws_cognito_user.superadmin
+  ]
+}
+
+
+output "cognito_client_id" {
+  value = aws_cognito_user_pool_client.user_pool_client.id
+}
+output "user_pool_id" {
+  value = aws_cognito_user_pool.user_pool.id
 }

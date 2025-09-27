@@ -1,5 +1,8 @@
 use std::collections::HashMap;
 use aws_sdk_cognitoidentityprovider::types::{AttributeType, AuthFlowType, ChallengeNameType};
+use oauth2::{
+    basic::BasicTokenType, reqwest, CsrfToken, EmptyExtraTokenFields, PkceCodeChallenge, StandardTokenResponse
+};
 
 use crate::{
     config::init::AppConfigWithAwsClients, models::user::{AuthenticatedResponse, SignUpForm, User, UserConfig, UserConfigStatus, UserRole}
@@ -70,6 +73,33 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
 }
 
 
+
+pub async fn login(app_config: &AppConfigWithAwsClients) -> Result<String, String> {
+    
+    let (pkce_challenge, _pkce_verifier) = PkceCodeChallenge::new_random_sha256();
+    let oauth_client = &app_config.aws_oauth_client;
+    let (auth_url, _csrf_token) = oauth_client
+        .authorize_url(CsrfToken::new_random)
+        .set_pkce_challenge(pkce_challenge)
+        .url();
+    Ok(auth_url.to_string())
+}
+
+pub async fn get_token (app_config: &AppConfigWithAwsClients, code:&String) -> Result<StandardTokenResponse<EmptyExtraTokenFields, BasicTokenType>, std::string::String> {
+    let oauth_client = &app_config.aws_oauth_client;
+    let http_client = reqwest::ClientBuilder::new()
+        // Following redirects opens the client up to SSRF vulnerabilities.
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .expect("Client should build");
+
+    let token_result = oauth_client
+            .exchange_code(oauth2::AuthorizationCode::new(code.clone()))
+            .request_async(&http_client)
+            .await
+            .map_err(|e| e.to_string())?;
+    Ok(token_result)
+}
 
 // pub fn update_user(user_config: UserConfig) -> Result<User, String> {
 //     let user_id = user_config.user_id;
@@ -180,6 +210,7 @@ pub async fn authenticate_with_mfa(
         Err("MFA authentication failed".into())
     }
 }
+
 pub async fn get_user_info(
     cognito_client: &aws_sdk_cognitoidentityprovider::Client,
     user_pool_id: &str,
@@ -211,3 +242,45 @@ pub async fn get_user_info(
         attributes,
     })
 }
+
+
+
+// no need auth_url, no need redirect_url
+// use reqwest::Client;
+// use serde::Deserialize;
+// use std::collections::HashMap;
+
+// #[derive(Debug, Deserialize)]
+// pub struct CognitoTokenResponse {
+//     pub access_token: String,
+//     pub id_token: String,
+//     pub refresh_token: Option<String>,
+//     pub expires_in: i64,
+//     pub token_type: String,
+// }
+
+// pub async fn exchange_password_for_tokens(
+//     cognito_domain: &str,
+//     client_id: &str,
+//     username: &str,
+//     password: &str,
+// ) -> Result<CognitoTokenResponse, reqwest::Error> {
+//     let token_url = format!("{}/oauth2/token", cognito_domain);
+
+//     let mut form = HashMap::new();
+//     form.insert("grant_type", "password");
+//     form.insert("client_id", client_id);
+//     form.insert("username", username);
+//     form.insert("password", password);
+//     form.insert("scope", "openid email profile"); // adjust scopes
+
+//     let client = Client::new();
+//     let res = client
+//         .post(&token_url)
+//         .header("Content-Type", "application/x-www-form-urlencoded")
+//         .form(&form)
+//         .send()
+//         .await?;
+
+//     res.json::<CognitoTokenResponse>().await
+// }

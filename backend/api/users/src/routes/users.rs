@@ -1,10 +1,10 @@
-use actix_web::{post, web, HttpResponse };
+use actix_web::{get, post, web, HttpResponse };
 use crate::{
     config::init::AppConfigWithAwsClients, error::ServiceError, models::{
         response::ResponseBody, user::{LoginForm, SignUpForm, UserConfig}
-    }, services::user_service::{self, authenticate_with_mfa}
+    }, services::user_service::{self, authenticate_with_mfa, get_token}
 };
-
+use serde_json::json;
 
 pub fn admin_scope() -> actix_web::Scope {
     // TODO AUTH MIDDLEWARE ONLY ALLOWED BY SUPERUSER / ADMIN
@@ -18,7 +18,10 @@ pub fn unauthenticated_scope() -> actix_web::Scope {
     web::scope("/unauthenticated")
         // .service(reset_password)
         .service(authenticate)
+        .service(login)
+        .service(login_callback)
 }
+
 
 #[post("/create")]
 async fn create_user(
@@ -39,6 +42,33 @@ async fn create_user(
     Ok(HttpResponse::Ok().json(ResponseBody::new("user created", user)))
 }
 
+#[get("/login")]
+async fn login(
+    config: web::Data<AppConfigWithAwsClients>
+) -> Result<HttpResponse, ServiceError>  {
+
+    let auth_url = user_service::login(&config.into_inner()).await
+        .map_err(|e| {
+            ServiceError::InternalServerError { error_message: e.to_string() }
+        })?;
+    Ok(HttpResponse::Ok().json(ResponseBody::new("redirect to oauth", json!({"auth_url": auth_url}))))
+}
+
+#[get("/auth/callback")]
+async fn login_callback(
+    query: web::Query<std::collections::HashMap<String, String>>,
+    config: web::Data<AppConfigWithAwsClients>
+) -> Result<HttpResponse, ServiceError> {
+    if let Some(code) = query.get("code") {
+        let token = get_token(&config.into_inner(), code).await
+        .map_err(|e| {
+            ServiceError::InternalServerError { error_message: e.to_string() }
+        })?;
+        Ok(HttpResponse::Ok().json(ResponseBody::new("auth token", token)))
+    }else {
+        Err(ServiceError::BadRequest { error_message: "Missing Code".to_string() })
+    }
+}
 // #[post("/disable")]
 // async fn disable_user(
 //     user_config: Result<web::Json<UserConfig>, actix_web::Error>

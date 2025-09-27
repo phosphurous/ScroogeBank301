@@ -19,7 +19,7 @@ async fn health() -> impl Responder {
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
     let app_config = config::init::init_env();
-    let updated_app_config = config::init::inject_aws_clients(app_config).await;
+    let updated_app_config: config::init::AppConfigWithAwsClients = config::init::inject_aws_clients(app_config).await.expect("Failed to initialize OAuth client");
     let shared_app_config = web::Data::new(updated_app_config);
     env_logger::init();
 
