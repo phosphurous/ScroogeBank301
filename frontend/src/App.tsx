@@ -1,7 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import Auth from "./pages/AuthPage";
 import ClientsPage from "./pages/ClientsPage";
-import BackendTest from "./components/BackendTest";
 import PageNotFoundPage from "./pages/PageNotFoundPage";
 import Navbar from "./nav/Navbar";
 import CreateClientPage from "./pages/CreateClientPage";
@@ -28,8 +27,7 @@ function App() {
             path="/"
             element={
               <>
-                <p>frontend</p>
-                <BackendTest />
+                <p>konnichiwa</p>
               </>
             }
           />
