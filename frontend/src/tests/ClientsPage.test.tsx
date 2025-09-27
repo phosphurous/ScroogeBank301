@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import ClientsPage from "../pages/ClientsPage";
 import * as clientsQuery from "../api/clients.query";
+import userEvent from "@testing-library/user-event";
 
 // Mock react-router-dom navigate
 jest.mock("react-router-dom", () => ({
@@ -78,5 +79,22 @@ describe("ClientsPage", () => {
     expect(await screen.findByText("Jane")).toBeInTheDocument();
     expect(screen.getByText("jane@example.com")).toBeInTheDocument();
     expect(screen.getByText("+65123456")).toBeInTheDocument();
+  });
+
+  it("navigates when Edit is clicked", async () => {
+    render(
+      <MemoryRouter>
+        <ClientsPage />
+      </MemoryRouter>
+    );
+
+    const editLink = await screen.findByText("Edit");
+    expect(editLink).toBeInTheDocument();
+
+    userEvent.click(editLink)
+
+    // Since navigation is mocked, just check that the link exists and is clickable
+    // Optionally, check that the href is correct
+    expect(editLink.closest("a")).toHaveAttribute("href", "/clients/1/edit");
   });
 });
