@@ -8,3 +8,4 @@ __pycache__/
 
 # Environment variables file
 config/.env
+config/.env.test

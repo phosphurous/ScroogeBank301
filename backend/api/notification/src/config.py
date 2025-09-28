@@ -10,7 +10,7 @@ load_dotenv(dotenv_path=ENV_PATH)
 
 @dataclass
 class Config:
-    rabbitmq_url: str = os.getenv("RABBITMQ_URL", "amqp://guest:guest@rabbitmq:5672/")
+    rabbitmq_url: str = os.getenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
     rabbitmq_queue: str = os.getenv("RABBITMQ_QUEUE", "notifications")
     smtp_host: str = os.getenv("SMTP_HOST", "smtp.gmail.com")
     smtp_port: int = int(os.getenv("SMTP_PORT", 587))
