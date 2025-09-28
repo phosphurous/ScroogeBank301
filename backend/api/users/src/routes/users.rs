@@ -1,14 +1,19 @@
-use actix_web::{get, post, web, HttpResponse };
+use actix_web::{dev::{ServiceFactory, ServiceRequest, ServiceResponse}, get, post, web, HttpResponse };
 use crate::{
     config::init::AppConfigWithAwsClients, error::ServiceError, models::{
         response::ResponseBody, user::{LoginForm, SignUpForm, UserConfig}
-    }, services::user_service::{self, authenticate_with_mfa, get_token}
+    }, services::user_service::{self, authenticate_with_mfa, get_token}, utils::middlewares::authentication::{AuthMiddleware, Jwks}
+    
 };
 use serde_json::json;
 
-pub fn admin_scope() -> actix_web::Scope {
+
+
+
+pub fn admin_scope(jwks: Jwks, client_id: String, issuer: String) -> actix_web::Scope<impl ServiceFactory<ServiceRequest, Config = (), Response = ServiceResponse, Error = actix_web::Error, InitError = ()>>  {
     // TODO AUTH MIDDLEWARE ONLY ALLOWED BY SUPERUSER / ADMIN
     web::scope("/admin")
+        .wrap(AuthMiddleware::new(jwks.clone(), client_id, issuer))
         .service(create_user)
         // .service(disable_user)
         // .service(update_user)

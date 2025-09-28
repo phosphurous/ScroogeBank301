@@ -2,15 +2,16 @@ use std::env;
 use dotenv::dotenv;
 use actix_web::web;
 
-use crate::{routes};
+use crate::{routes, utils::{aws::init::init_auth_client, middlewares::authentication::Jwks}};
 use aws_sdk_cognitoidentityprovider;
 use derive_more::Deref;
 use oauth2::{
-    basic::{BasicClient, BasicErrorResponseType, BasicTokenType}, 
-    AuthUrl, ClientId, EmptyExtraTokenFields, EndpointNotSet, EndpointSet, 
-    RedirectUrl, RevocationErrorResponseType, StandardErrorResponse, StandardRevocableToken, 
-    StandardTokenIntrospectionResponse, StandardTokenResponse, TokenUrl
+    basic::{BasicErrorResponseType, BasicTokenType}, 
+    EmptyExtraTokenFields, EndpointNotSet, EndpointSet, 
+    RevocationErrorResponseType, StandardErrorResponse, StandardRevocableToken, 
+    StandardTokenIntrospectionResponse, StandardTokenResponse
 };
+#[derive(Clone)]
 pub struct AppConfig {
     pub deploy_env: String,
     pub cognito_endpoint: String,
@@ -23,7 +24,7 @@ pub struct AppConfig {
     pub aws_cognito_agent_group_name: String
 }
 
-#[derive(Deref)]
+#[derive(Deref, Clone)]
 pub struct AppConfigWithAwsClients {
     pub aws_cognito_client: aws_sdk_cognitoidentityprovider::Client,
     pub aws_oauth_client: oauth2::Client<StandardErrorResponse<BasicErrorResponseType>, StandardTokenResponse<EmptyExtraTokenFields, BasicTokenType>, StandardTokenIntrospectionResponse<EmptyExtraTokenFields, BasicTokenType>, StandardRevocableToken, StandardErrorResponse<RevocationErrorResponseType>, EndpointSet, EndpointNotSet, EndpointNotSet, EndpointNotSet, EndpointSet>,
@@ -73,36 +74,12 @@ pub async fn inject_aws_clients(app_config:AppConfig) -> Result<AppConfigWithAws
     Ok(AppConfigWithAwsClients { aws_cognito_client: cognito_client, config: app_config , aws_oauth_client: oauth_client})
 }
 
-pub fn init_services(cfg: &mut web::ServiceConfig) {
+pub fn init_services(cfg: &mut web::ServiceConfig, jwks: Jwks, client_id: String, issuer: String) {
     cfg.service(
         web::scope("/api/users")
-            .service(routes::users::admin_scope())
+            .service(routes::users::admin_scope(jwks, client_id, issuer))
             .service(routes::users::unauthenticated_scope())
     );
 }
 
-
-pub fn init_auth_client(app_config: &AppConfig) -> Result<oauth2::Client<StandardErrorResponse<BasicErrorResponseType>, StandardTokenResponse<EmptyExtraTokenFields, BasicTokenType>, StandardTokenIntrospectionResponse<EmptyExtraTokenFields, BasicTokenType>, StandardRevocableToken, StandardErrorResponse<RevocationErrorResponseType>, EndpointSet, EndpointNotSet, EndpointNotSet, EndpointNotSet, EndpointSet>, std::string::String> {
-    let auth_url = AuthUrl::new(format!(
-            "{}/_aws/cognito-idp/login", app_config.cognito_endpoint
-    )
-    ).map_err(|e| e.to_string())?;
-
-    let token_url = TokenUrl::new(format!(
-            "{}/_aws/cognito-idp/oauth2/token", app_config.cognito_endpoint
-        )
-    ).map_err(|e| e.to_string())?;
-
-    let redirect_url = RedirectUrl::new(
-        format!("{}/api/users/unauthenticated/auth/callback", app_config.self_domain)
-    ).map_err(|e| e.to_string())?;
-
-    let client = BasicClient::new(ClientId::new(app_config.aws_cognito_user_pool_client_id.to_string()))
-        .set_auth_uri(auth_url)
-        .set_token_uri(token_url)
-        .set_redirect_uri(redirect_url);
-
-    Ok(client)
-    
-}
 

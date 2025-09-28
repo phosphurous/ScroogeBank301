@@ -91,9 +91,3 @@ resource "aws_cognito_user_in_group" "superadmin_assignment" {
 }
 
 
-output "cognito_client_id" {
-  value = aws_cognito_user_pool_client.user_pool_client.id
-}
-output "user_pool_id" {
-  value = aws_cognito_user_pool.user_pool.id
-}

@@ -3,12 +3,18 @@ use aws_config::{
     self,
     BehaviorVersion, Region
 };
-
 use aws_sdk_cognitoidentityprovider::{
     config::endpoint::{
         Endpoint,ResolveEndpoint, EndpointFuture, Params
     },
     Client, config::Builder
+};
+
+use oauth2::{
+    basic::{BasicClient, BasicErrorResponseType, BasicTokenType}, 
+    AuthUrl, ClientId, EmptyExtraTokenFields, EndpointNotSet, EndpointSet, 
+    RedirectUrl, RevocationErrorResponseType, StandardErrorResponse, StandardRevocableToken, 
+    StandardTokenIntrospectionResponse, StandardTokenResponse, TokenUrl
 };
 
 #[derive(Debug)]
@@ -34,4 +40,29 @@ pub async fn get_cognito_client(app_config:&AppConfig) -> Client {
             Builder::from(&shared_config).build()
         };
     Client::from_conf(config)
+}
+
+
+pub fn init_auth_client(app_config: &AppConfig) -> Result<oauth2::Client<StandardErrorResponse<BasicErrorResponseType>, StandardTokenResponse<EmptyExtraTokenFields, BasicTokenType>, StandardTokenIntrospectionResponse<EmptyExtraTokenFields, BasicTokenType>, StandardRevocableToken, StandardErrorResponse<RevocationErrorResponseType>, EndpointSet, EndpointNotSet, EndpointNotSet, EndpointNotSet, EndpointSet>, std::string::String> {
+    let auth_url = AuthUrl::new(format!(
+            "{}/_aws/cognito-idp/login", app_config.cognito_endpoint
+    )
+    ).map_err(|e| e.to_string())?;
+
+    let token_url = TokenUrl::new(format!(
+            "{}/_aws/cognito-idp/oauth2/token", app_config.cognito_endpoint
+        )
+    ).map_err(|e| e.to_string())?;
+
+    let redirect_url = RedirectUrl::new(
+        format!("{}/api/users/unauthenticated/auth/callback", app_config.self_domain)
+    ).map_err(|e| e.to_string())?;
+
+    let client = BasicClient::new(ClientId::new(app_config.aws_cognito_user_pool_client_id.to_string()))
+        .set_auth_uri(auth_url)
+        .set_token_uri(token_url)
+        .set_redirect_uri(redirect_url);
+
+    Ok(client)
+    
 }
