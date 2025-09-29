@@ -1,6 +1,6 @@
 import json
 import pika
-from test_config import test_cfg
+from .test_config import test_cfg
 from pathlib import Path
 import sys
 

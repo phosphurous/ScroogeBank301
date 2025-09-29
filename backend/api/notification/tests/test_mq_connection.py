@@ -1,5 +1,5 @@
 import pika
-from test_config import test_cfg
+from .test_config import test_cfg
 
 # Use localhost configuration for testing
 params = pika.URLParameters(test_cfg.rabbitmq_url)
