@@ -39,7 +39,7 @@ get_all_clients_function = {
 }
 
 FUNCTION_MAP = {
-    "get_all_clients": lambda args: requests.get(f"{CLIENT_SERVICE}/api/clients?page={args.get("page", 0)}&size={args.get("size", 10)}").json()
+    "get_all_clients": lambda args: requests.get(f"{CLIENT_SERVICE}/api/clients?page={args.get('page', 0)}&size={args.get('size', 10)}").json()
 }
 
 # Configure the client and tools
