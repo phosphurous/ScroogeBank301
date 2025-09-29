@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FloatButton, Drawer, List, Avatar, Input, Button } from "antd";
 import { CommentOutlined } from "@ant-design/icons";
+import { sendChatbot } from "../api/chat.query";
 
 interface Message {
   role: "user" | "bot";
@@ -11,20 +12,35 @@ export default function Chatbot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
+  const { mutate } = sendChatbot();
 
-  const sendMessage = () => {
+  const sendMessage = async () => {
     if (!input.trim()) return;
-    const userMsg: Message = { role: "user", content: input };
-    setMessages([...messages, userMsg]);
 
-    // simulate bot response
-    setTimeout(() => {
-      const botMsg: Message = {
-        role: "bot",
-        content: "Hello! I’m your assistant.",
-      };
-      setMessages((prev) => [...prev, botMsg]);
-    }, 500);
+    // add user message
+    const userMsg: Message = { role: "user", content: input };
+    setMessages((prev) => [...prev, userMsg]);
+
+    mutate(
+      { message: input },
+      {
+        onSuccess: (data) => {
+          const botMsg: Message = {
+            role: "bot",
+            content: data.response,
+          };
+
+          setMessages((prev) => [...prev, botMsg]);
+        },
+        onError: (error: Error) => {
+          setMessages((prev) => [
+            ...prev,
+            { role: "bot", content: "⚠️ Something went wrong." },
+          ]);
+          console.log(error.message);
+        },
+      }
+    );
 
     setInput("");
   };
