@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FloatButton, Drawer, List, Avatar, Input, Button } from "antd";
-import { CommentOutlined } from '@ant-design/icons'
+import { CommentOutlined } from "@ant-design/icons";
 
 interface Message {
   role: "user" | "bot";
@@ -19,7 +19,10 @@ export default function Chatbot() {
 
     // simulate bot response
     setTimeout(() => {
-      const botMsg: Message = { role: "bot", content: "Hello! I’m your assistant." };
+      const botMsg: Message = {
+        role: "bot",
+        content: "Hello! I’m your assistant.",
+      };
       setMessages((prev) => [...prev, botMsg]);
     }, 500);
 
@@ -60,12 +63,24 @@ export default function Chatbot() {
       >
         <List
           dataSource={messages}
+          split={false}
           renderItem={(msg) => (
-            <List.Item>
-              <List.Item.Meta
-                avatar={<Avatar>{msg.role === "user" ? "U" : "B"}</Avatar>}
-                description={msg.content}
-              />
+            <List.Item className="border-none p-1">
+              <div
+                className={`flex w-full ${
+                  msg.role === "user" ? "justify-end" : "justify-start"
+                }`}
+              >
+                <div
+                  className={`max-w-[70%] rounded-2xl px-3 py-2 whitespace-pre-wrap ${
+                    msg.role === "user"
+                      ? "bg-blue-500 text-white"
+                      : "bg-gray-200 text-black"
+                  }`}
+                >
+                  {msg.content}
+                </div>
+              </div>
             </List.Item>
           )}
         />
