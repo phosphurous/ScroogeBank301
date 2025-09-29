@@ -1,4 +1,4 @@
-$env:RUST_LOG="actix_web=debug,actix_server=debug,your_crate_name=debug"; cargo run
+$env:RUST_LOG="actix_web=debug,actix_server=debug,users=debug"; cargo run
 
 
 

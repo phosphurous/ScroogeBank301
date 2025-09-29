@@ -1,14 +1,6 @@
-use derive_more::Display;
 use serde::{Deserialize, Serialize};
+use crate::services::user_utils::UserRole;
 
-
-#[derive(Serialize, Deserialize, PartialEq, Clone, Display)]
-pub enum UserRole {
-    #[serde(rename = "Agent")]
-    Agent,
-    #[serde(rename = "Admin")]
-    Admin,
-}
 #[derive(Serialize, Deserialize)]
 pub struct SignUpForm {
     pub email: String,

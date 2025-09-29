@@ -7,16 +7,16 @@ use jsonwebtoken::{decode, decode_header, jwk::Jwk, Algorithm, DecodingKey, Vali
 use crate::config::init::AppConfigWithAwsClients;
 
 #[derive(Debug, Deserialize)]
-struct Claims {
-  exp: String,
+pub struct Claims {
+  exp: usize,
   iss: String,
   sub: String,
-  auth_time: String,
-  iat: String,
+  auth_time: usize,
+  iat: usize,
   event_id: String,
   token_use: String,
   jti: String,
-  username: String,
+  pub username: String,
   client_id: String,
   scope: String,
   #[serde(rename = "cognito:groups")]
@@ -108,8 +108,15 @@ where
                         validation.set_audience(&[&audience]);
                         validation.set_issuer(&[&issuer]);
 
+                        log::debug!("Audience expected: {:?}", audience);
+                        log::debug!("Issuer expected: {:?}", issuer);
+                        // log::debug!("Token claims: {:?}", token_data.claims);
                         let token_data = decode::<Claims>(token, &decoding_key, &validation)
-                            .map_err(|_| actix_web::error::ErrorUnauthorized("Invalid token"))?;
+                            .map_err(|e| {
+                                log::error!("Token decode error: {:?}", e);
+
+                                actix_web::error::ErrorUnauthorized("Invalid token")
+                            })?;
                         req.extensions_mut().insert(token_data.claims);
                         return srv.call(req).await;
                     }

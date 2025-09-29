@@ -1,8 +1,10 @@
-use actix_web::{dev::{ServiceFactory, ServiceRequest, ServiceResponse}, get, post, web, HttpResponse };
+use std::fmt::format;
+
+use actix_web::{dev::{ServiceFactory, ServiceRequest, ServiceResponse}, get, post, web, HttpMessage, HttpRequest, HttpResponse };
 use crate::{
     config::init::AppConfigWithAwsClients, error::ServiceError, models::{
         response::ResponseBody, user::{LoginForm, SignUpForm, UserConfig}
-    }, services::user_service::{self, authenticate_with_mfa, get_token}, utils::middlewares::authentication::{AuthMiddleware, Jwks}
+    }, services::{user_service::{self, authenticate_with_mfa, get_token}, user_utils::{get_user_roles, is_authorized, UserRole}}, utils::middlewares::authentication::{AuthMiddleware, Claims, Jwks}
     
 };
 use serde_json::json;
@@ -30,15 +32,45 @@ pub fn unauthenticated_scope() -> actix_web::Scope {
 
 #[post("/create")]
 async fn create_user(
+    req: HttpRequest,
     signup_form: Result<web::Json<SignUpForm>, actix_web::Error>,
     config: web::Data<AppConfigWithAwsClients>
 ) -> Result<HttpResponse, ServiceError> {
+    // AUTHORIZATION CHECKS
+    let extensions = req.extensions();
+    let claims = extensions.get::<Claims>().ok_or_else(|| {
+        ServiceError::Unauthorized { error_message: "Missing auth claims".to_string() }
+    })?;
+    let username = &claims.username;
+    let user_roles = get_user_roles(&config.aws_cognito_client, &config.aws_cognito_user_pool_id, username).await.map_err(|e| {
+        ServiceError::BadRequest {
+            error_message: format!("{}", e),
+        }
+    })?;
 
     let signup_form = signup_form.map_err(|err| {
         ServiceError::BadRequest {
             error_message: format!("Invalid or missing input: {}", err),
         }
     })?;
+
+    match &signup_form.role {
+        // create a superuser not allowed
+        UserRole::Superadmin => {
+                return Err(ServiceError::BadRequest {
+                error_message: "Not allowed to create superadmin".to_string(),
+            });
+        },
+
+        // create an admin
+        UserRole::Admin => if !is_authorized(&user_roles, &UserRole::Superadmin) {
+            return Err(ServiceError::Unauthorized { error_message: format!("Insufficient privileges" ) });
+        },
+        UserRole::Agent => if !is_authorized(&user_roles, &UserRole::Admin) {
+            return Err(ServiceError::Unauthorized { error_message: format!("Insufficient privileges") });
+        },
+    }
+
     let user = user_service::create_user(
         signup_form.into_inner(),
         &config,

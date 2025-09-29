@@ -1,11 +1,17 @@
-use std::collections::HashMap;
 use aws_sdk_cognitoidentityprovider::types::{AttributeType, AuthFlowType, ChallengeNameType};
 use oauth2::{
-    basic::BasicTokenType, reqwest, CsrfToken, EmptyExtraTokenFields, PkceCodeChallenge, StandardTokenResponse
+    basic::BasicTokenType, 
+    reqwest, CsrfToken, EmptyExtraTokenFields, PkceCodeChallenge, StandardTokenResponse
 };
 
 use crate::{
-    config::init::AppConfigWithAwsClients, models::user::{AuthenticatedResponse, SignUpForm, User, UserConfig, UserConfigStatus, UserRole}
+    config::init::AppConfigWithAwsClients, 
+    models::user::{
+        AuthenticatedResponse, SignUpForm, 
+        User, UserConfig, 
+        UserConfigStatus
+    }, 
+    services::user_utils::{get_user_info, UserRole}
 };
 
 // each user only need email => uid, role => group
@@ -71,8 +77,6 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
 
     Err(format!("user {} already registered", email))
 }
-
-
 
 pub async fn login(app_config: &AppConfigWithAwsClients) -> Result<String, String> {
     
@@ -210,39 +214,6 @@ pub async fn authenticate_with_mfa(
         Err("MFA authentication failed".into())
     }
 }
-
-pub async fn get_user_info(
-    cognito_client: &aws_sdk_cognitoidentityprovider::Client,
-    user_pool_id: &str,
-    username: &str,
-) -> Result<User, String> {
-    let resp = cognito_client
-        .admin_get_user()
-        .user_pool_id(user_pool_id)
-        .username(username)
-        .send()
-        .await
-        .map_err(|e| format!("Failed to get user info: {}", e))?;
-
-    let user_status = resp.user_status.map(|status| status.as_str().to_string());
-
-    let mut attributes = HashMap::new();
-
-    if let Some(user_attributes) = resp.user_attributes {
-        for attr in user_attributes {
-            let name = attr.name;
-            let value = attr.value.unwrap_or_default();
-            attributes.insert(name, value);
-        }
-    }
-
-    Ok(User {
-        username: resp.username,
-        user_status,
-        attributes,
-    })
-}
-
 
 
 // no need auth_url, no need redirect_url
