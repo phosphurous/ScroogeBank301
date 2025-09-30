@@ -11,22 +11,7 @@ import {
 import { Input } from "@headlessui/react";
 import { Link, useNavigate } from "react-router-dom";
 import { getClients, deleteClient } from "../api/clients.query";
-
-export interface Client {
-  clientId: string;
-  firstName: string;
-  lastName: string;
-  dob: Date;
-  gender: string;
-  email: string;
-  phoneNo: string;
-  address: string;
-  city: string;
-  state: string;
-  country: string;
-  postalCode: string;
-  countryCode: string;
-}
+import type { Client } from "@/types";
 
 export default function ClientsPage() {
   const navigate = useNavigate();
@@ -67,6 +52,8 @@ export default function ClientsPage() {
       title: "Email Address",
       dataIndex: "email",
       key: "email",
+      ellipsis: true,
+      responsive: ["sm"],
     },
     {
       title: "Phone Number",
@@ -81,6 +68,8 @@ export default function ClientsPage() {
     {
       title: "Action",
       key: "action",
+      ellipsis: true,
+      responsive: ["md"],
       render: (_: any, record: any) => (
         <Space size="middle">
           <Link
