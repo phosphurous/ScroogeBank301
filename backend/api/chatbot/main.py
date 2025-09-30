@@ -36,6 +36,21 @@ get_all_clients_function = {
     },
 }
 
+generate_draft_function = {
+    "name": "generate_draft",
+    "description": "Generates a draft message or email based on the given context.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "message": {
+                "type": "string",
+                "description": "Details for the draft, e.g. 'Send a follow-up email to the client about the meeting.'"
+            }
+        },
+        "required": ["message"]
+    }
+}
+
 FUNCTION_MAP = {
     "get_all_clients": lambda args: requests.get(
         f"{CLIENT_SERVICE}/api/clients",
@@ -111,3 +126,23 @@ async def chat(req: ChatRequest):
         print("No function call found in the response.")
         print(response.text)
         return {"response": response.text}
+
+class DraftRequest(BaseModel):
+    message: str
+
+@app.post("/draft")
+async def generate_draft(req: DraftRequest):
+    # Send the context to Gemini
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=[
+            types.Content(
+                role="user",
+                parts=[
+                    types.Part(text=f"Write a professional draft message for the following context: {req.message}")
+                ]
+            )
+        ]
+    )
+
+    return {"draft": response.text}
