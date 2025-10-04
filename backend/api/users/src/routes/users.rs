@@ -1,11 +1,19 @@
-use std::fmt::format;
 
 use actix_web::{dev::{ServiceFactory, ServiceRequest, ServiceResponse}, get, post, web, HttpMessage, HttpRequest, HttpResponse };
 use crate::{
     config::init::AppConfigWithAwsClients, error::ServiceError, models::{
-        response::ResponseBody, user::{LoginForm, SignUpForm, UserConfig}
-    }, services::{user_service::{self, authenticate_with_mfa, get_token}, user_utils::{get_user_roles, is_authorized, UserRole}}, utils::middlewares::authentication::{AuthMiddleware, Claims, Jwks}
-    
+        response::ResponseBody, user::{DisableForm, LoginForm, SignUpForm}
+    }, 
+    services::{
+        user_service::{self, authenticate_with_mfa, get_token}, 
+        user_utils::{get_user_roles}
+    }, 
+    utils::{ 
+        authorisation::authorisation_check, 
+        middlewares::authentication::{
+            AuthMiddleware, Claims, Jwks
+        }
+    }
 };
 use serde_json::json;
 
@@ -17,7 +25,7 @@ pub fn admin_scope(jwks: Jwks, client_id: String, issuer: String) -> actix_web::
     web::scope("/admin")
         .wrap(AuthMiddleware::new(jwks.clone(), client_id, issuer))
         .service(create_user)
-        // .service(disable_user)
+        .service(disable_user)
         // .service(update_user)
 }
 
@@ -54,22 +62,7 @@ async fn create_user(
         }
     })?;
 
-    match &signup_form.role {
-        // create a superuser not allowed
-        UserRole::Superadmin => {
-                return Err(ServiceError::BadRequest {
-                error_message: "Not allowed to create superadmin".to_string(),
-            });
-        },
-
-        // create an admin
-        UserRole::Admin => if !is_authorized(&user_roles, &UserRole::Superadmin) {
-            return Err(ServiceError::Unauthorized { error_message: format!("Insufficient privileges" ) });
-        },
-        UserRole::Agent => if !is_authorized(&user_roles, &UserRole::Admin) {
-            return Err(ServiceError::Unauthorized { error_message: format!("Insufficient privileges") });
-        },
-    }
+    authorisation_check(&signup_form.role, &user_roles)?;
 
     let user = user_service::create_user(
         signup_form.into_inner(),
@@ -106,21 +99,45 @@ async fn login_callback(
         Err(ServiceError::BadRequest { error_message: "Missing Code".to_string() })
     }
 }
-// #[post("/disable")]
-// async fn disable_user(
-//     user_config: Result<web::Json<UserConfig>, actix_web::Error>
-// ) -> Result<HttpResponse, ServiceError> {
 
-//     let user_config = user_config.map_err(|err| {
-//         ServiceError::BadRequest {
-//             error_message: format!("Invalid or missing input: {}", err),
-//         }
-//     })?;
-//     match user_service::disable_user(user_config.into_inner()) {
-//         Ok(user) => Ok(HttpResponse::Ok().json(ResponseBody::new("user disabled", {}))),
-//         Err(message) => Err(ServiceError::BadRequest { error_message: (message) }),
-//     }
-// }
+#[post("/disable")]
+async fn disable_user(
+    req: HttpRequest,
+    disable_form: Result<web::Json<DisableForm>, actix_web::Error>,
+    config: web::Data<AppConfigWithAwsClients>
+) -> Result<HttpResponse, ServiceError> {
+    // get requester role
+    let extensions = req.extensions();
+    let claims = extensions.get::<Claims>().ok_or_else(|| {
+        ServiceError::Unauthorized { error_message: "Missing auth claims".to_string() }
+    })?;
+    let username = &claims.username;
+    let user_roles = get_user_roles(&config.aws_cognito_client, &config.aws_cognito_user_pool_id, username).await.map_err(|e| {
+        ServiceError::BadRequest {
+            error_message: format!("{}", e),
+        }
+    })?;
+
+    // get to modify
+    let disable_form = disable_form.map_err(|err| {
+        ServiceError::BadRequest {
+            error_message: format!("Invalid or missing input: {}", err),
+        }
+    })?;
+    let role_to_modify = get_user_roles(&config.aws_cognito_client, &config.aws_cognito_user_pool_id, &disable_form.username).await.map_err(|e| {
+        ServiceError::BadRequest {
+            error_message: format!("{}", e),
+        }
+    })?;
+
+    authorisation_check(&role_to_modify[0], &user_roles)?;
+
+
+    match user_service::change_user_status(&disable_form, &config).await {
+        Ok(user) => Ok(HttpResponse::Ok().json(ResponseBody::new("user status modified", user))),
+        Err(message) => Err(ServiceError::BadRequest { error_message: (message) }),
+    }
+}
 
 // #[post("/update")]
 // async fn update_user(
@@ -162,3 +179,4 @@ async fn authenticate(
 //     })?;
     
 // }
+

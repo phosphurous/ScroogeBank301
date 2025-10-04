@@ -7,17 +7,17 @@ pub struct SignUpForm {
     pub role: UserRole
 }
 
+#[derive(Serialize, Deserialize)]
+pub struct DisableForm {
+    pub username: String,
+    pub status: UserConfigStatus,
+}
 
 #[derive(Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "lowercase")]
 pub enum UserConfigStatus {
     Disabled,
     Enabled
-}
-
-#[derive(Serialize, Deserialize)]
-pub struct UserConfig {
-    pub email: String,
-    pub status: UserConfigStatus,
 }
 
 #[derive(Clone, Serialize, Debug)]
@@ -25,6 +25,7 @@ pub struct User {
     pub username: String,
     pub user_status: Option<String>,
     pub attributes: std::collections::HashMap<String, String>,
+    pub is_enabled: bool,
 }
 
 #[derive(Serialize, Deserialize)]

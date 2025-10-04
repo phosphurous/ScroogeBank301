@@ -1,4 +1,4 @@
-use aws_sdk_cognitoidentityprovider::types::{AttributeType, AuthFlowType, ChallengeNameType};
+use aws_sdk_cognitoidentityprovider::types::{AttributeType, AuthFlowType, ChallengeNameType, SoftwareTokenMfaSettingsType};
 use oauth2::{
     basic::BasicTokenType, 
     reqwest, CsrfToken, EmptyExtraTokenFields, PkceCodeChallenge, StandardTokenResponse
@@ -7,9 +7,7 @@ use oauth2::{
 use crate::{
     config::init::AppConfigWithAwsClients, 
     models::user::{
-        AuthenticatedResponse, SignUpForm, 
-        User, UserConfig, 
-        UserConfigStatus
+        AuthenticatedResponse, DisableForm, SignUpForm, User, UserConfigStatus
     }, 
     services::user_utils::{get_user_info, UserRole}
 };
@@ -24,7 +22,7 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
 
     // Create user attributes
     let email_attribute = AttributeType::builder().name("email").value(email).build().map_err(|e| format!("Failed to build email attribute: {}", e))?;
-    let email_verified_attribute = AttributeType::builder().name("email_verified").value("true").build().map_err(|e| format!("Failed to build email_verified attribute: {}", e))?;
+    // let email_verified_attribute = AttributeType::builder().name("email_verified").value("true").build().map_err(|e| format!("Failed to build email_verified attribute: {}", e))?;
 
     // Call admin_create_user
     cognito_client
@@ -32,7 +30,7 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
         .user_pool_id(user_pool_id)
         .username(email)
         .user_attributes(email_attribute)
-        .user_attributes(email_verified_attribute)
+        // .user_attributes(email_verified_attribute)
         .send()
         .await
         .map_err(|e| format!("Failed to create user: {}", e))?;
@@ -44,7 +42,7 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
         .user_pool_id(user_pool_id)
         .username(email)
         .password("Default Password")
-        .permanent(true)
+        // .permanent(true)
         .send()
         .await
         .map_err(|e| format!("Failed to set password: {}", e))?;
@@ -69,6 +67,20 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
         .await
         .map_err(|e| format!("Failed to add user to group {}: {}", app_config.aws_cognito_agent_group_name.clone(), e))?;
 
+    cognito_client
+        .admin_set_user_mfa_preference()
+        .user_pool_id(user_pool_id)
+        .username(email)
+        .software_token_mfa_settings(
+        SoftwareTokenMfaSettingsType::builder()
+                .enabled(true)
+                .preferred_mfa(true)
+                .build()
+        )
+        .send()
+        .await
+        .map_err(|e| format!("Failed to set mfa preference: {}", e))?;
+
     // remove
     let user = get_user_info(&cognito_client, user_pool_id, email).await?;
     if true {
@@ -85,6 +97,7 @@ pub async fn login(app_config: &AppConfigWithAwsClients) -> Result<String, Strin
     let (auth_url, _csrf_token) = oauth_client
         .authorize_url(CsrfToken::new_random)
         .set_pkce_challenge(pkce_challenge)
+        .add_extra_param("prompt", "login")
         .url();
     Ok(auth_url.to_string())
 }
@@ -117,13 +130,32 @@ pub async fn get_token (app_config: &AppConfigWithAwsClients, code:&String) -> R
 
 // }
 
-// pub fn disable_user(user_config: UserConfig) -> Result<User, String> {
-//     let status = &user_config.status;
-//     if *status != UserConfigStatus::Disabled {
-//         return Err("endpoint only allows disabling".to_string());
-//     }
-//     update_user(user_config)
-// }
+pub async fn change_user_status(
+    disable_form: &DisableForm, app_config: &AppConfigWithAwsClients
+) -> Result<User, String> {
+    let cognito_client = app_config.aws_cognito_client.clone();
+    let status = &disable_form.status;
+    match status {
+        UserConfigStatus::Disabled => {
+            cognito_client.admin_disable_user()
+                .user_pool_id(&app_config.aws_cognito_user_pool_id)
+                .username(&disable_form.username)
+                .send()
+                .await
+                .map_err(|e| format!("Failed to create user: {}", e))?;
+            get_user_info(&cognito_client, &app_config.aws_cognito_user_pool_id, &disable_form.username).await
+        },
+        UserConfigStatus::Enabled => {
+            cognito_client.admin_enable_user()
+                .user_pool_id(&app_config.aws_cognito_user_pool_id)
+                .username(&disable_form.username)
+                .send()
+                .await
+                .map_err(|e| format!("Failed to create user: {}", e))?;
+            get_user_info(&cognito_client, &app_config.aws_cognito_user_pool_id, &disable_form.username).await
+        }
+    }
+}
 
 
 

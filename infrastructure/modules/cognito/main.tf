@@ -1,7 +1,14 @@
 resource "aws_cognito_user_pool" "user_pool" {
   name = "user-pool"
 
+  email_verification_subject = "Your verification code"
+  email_verification_message = "Your verification code is {####}."
   auto_verified_attributes = ["email"]
+  mfa_configuration = "OPTIONAL" # Force MFA every time
+
+  software_token_mfa_configuration {
+    enabled = true
+  }
   username_attributes      = ["email"]
 
   account_recovery_setting {
@@ -11,12 +18,29 @@ resource "aws_cognito_user_pool" "user_pool" {
     }
   }
 
+  schema {
+    name = "custom:field"      # for custom attribute, prefix with "custom:"
+    attribute_data_type = "String"  # or Number, Boolean, DateTime
+    mutable = true                  # can user update after creation?
+    required = false                # is this attribute required during signup?
+    string_attribute_constraints {
+      min_length = 0
+      max_length = 50
+    }
+  }
+
   password_policy {
     minimum_length    = 6
     require_uppercase = false
     require_lowercase = false
     require_numbers   = false
     require_symbols   = false
+  }
+
+  # MFA
+  device_configuration {
+    challenge_required_on_new_device      = true 
+    device_only_remembered_on_user_prompt = false
   }
 }
 
@@ -70,7 +94,7 @@ resource "aws_cognito_user" "superadmin" {
   username     = "superadmin@example.com"
   attributes = {
     email          = "superadmin@example.com"
-    email_verified = "true"
+    # email_verified = "true"
   }
   temporary_password = "TempPassw0rd!"
   force_alias_creation = false
@@ -91,3 +115,11 @@ resource "aws_cognito_user_in_group" "superadmin_assignment" {
 }
 
 
+# resource "aws_cognito_user_pool_ui_customization" "ui" {
+#   css        = ".label-customizable {font-weight: 400;}"
+#   image_file = filebase64("static/icons8-bank-48.png")
+
+#   # Refer to the aws_cognito_user_pool_domain resource's
+#   # user_pool_id attribute to ensure it is in an 'Active' state
+#   user_pool_id = aws_cognito_user_pool_domain.domain.user_pool_id
+# }

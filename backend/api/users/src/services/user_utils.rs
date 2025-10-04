@@ -48,7 +48,14 @@ pub async fn get_user_info(
         .map_err(|e| format!("Failed to get user info: {}", e))?;
 
     let user_status = resp.user_status.map(|status| status.as_str().to_string());
+    let is_enabled = resp.enabled;
 
+// check if device registered
+    // let mfa_device_registered = resp.mfa_options
+    //     .as_ref()
+    //     .map_or(false, |options| {
+    //         options.iter().any(|opt| opt.delivery_medium.as_deref() == Some("SOFTWARE_TOKEN_MFA"))
+    //     });
     let mut attributes = HashMap::new();
 
     if let Some(user_attributes) = resp.user_attributes {
@@ -63,6 +70,7 @@ pub async fn get_user_info(
         username: resp.username,
         user_status,
         attributes,
+        is_enabled
     })
 }
 
