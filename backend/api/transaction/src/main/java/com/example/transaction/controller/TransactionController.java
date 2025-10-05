@@ -2,6 +2,7 @@ package com.example.transaction.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,9 +31,17 @@ public class TransactionController {
 
     // FOR SFTP 
     @GetMapping("/sync")
-    public String syncTransactions() {
-        transactionService.syncTransactionsFromSftp();
-        return "SFTP sync completed!";
+    public ResponseEntity<String> syncTransactions() {
+        //transactionService.syncTransactionsFromSftp();
+        // return "SFTP sync completed!";
+        try {
+            transactionService.syncTransactionsFromSftp();
+            return ResponseEntity.ok("SFTP sync completed!");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                // .body("SFTP sync failed: " + e.getMessage());
+                .body("SFTP sync failed.");
+        }
     }
 
     // GET all transactions
