@@ -55,11 +55,24 @@ module "ec2_instances" {
        role = "web"
      }
    }
+
+  backend_transaction = {
+    instance_type = "t3.micro"
+    subnet_id     = module.vpc.private_subnet_ids[0]
+    ami_id        = "ami-df5de72bdb3b"
+    tags = {
+      env  = "dev"
+      role = "web"
+    }
+  }
+
  }
 }
 
 module "frontend-s3" {
   source="../modules/frontend-s3"
+  count = 0 #skip
+
   bucket_name = "g4t2-frontend-bucket"
   build_path  = "../../frontend/dist"
   domain_name = "scrooge-g4t2.com"
