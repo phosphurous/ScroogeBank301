@@ -1,9 +1,9 @@
-import { useHealthCheck } from "../api/user.query";
+import { useHealthCheck, useLogin } from "../api/user.query";
 import Card from "../components/Card";
 
 export default function AuthPage() {
-  const { data, isLoading, isError } = useHealthCheck();
-  if (isLoading || isError) {
+  const { data, isLoading, isError } = useLogin();
+  if (isLoading || isError || !data) {
     return (
       <div>
         <h1>Auth Page</h1>
@@ -11,11 +11,16 @@ export default function AuthPage() {
       </div>
     );
   }
-  console.log(data)
+  const { auth_url } = data.data
+  console.log(auth_url)
   return (
     <div>
       <h1>Auth Page</h1>
-      <Card>Hello</Card>
+      <a
+        href={auth_url}
+      >
+        <button>login</button>
+      </a>
     </div>
   );
 }

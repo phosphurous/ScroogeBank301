@@ -13,6 +13,8 @@ import EditClientPage from "./pages/EditClientPage";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import CreateAccountPage from "./pages/CreateAccountPage";
 import AccountPage from "./pages/AccountPage";
+import AuthRedirectPage from "./pages/AuthRedirectPage";
+import AuthenticatedPage from "./pages/AuthenticatedPage";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +33,8 @@ function App() {
               </>
             }
           />
+          <Route path="/authenticated" element={<AuthenticatedPage />} />
+          <Route path="/auth/callback" element={<AuthRedirectPage />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/clients" element={<ClientsPage />} />
           <Route path="/clients/:clientId" element={<ClientPage />} />
