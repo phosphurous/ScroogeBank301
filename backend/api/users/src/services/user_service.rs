@@ -83,11 +83,11 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
 
     // remove
     let user = get_user_info(&cognito_client, user_pool_id, email).await?;
-    if true {
-        return Ok(user);
-    }
+    // if true {
+    Ok(user)
+    // }
 
-    Err(format!("user {} already registered", email))
+    // Err(format!("user {} already registered", email))
 }
 
 pub async fn login(app_config: &AppConfigWithAwsClients) -> Result<String, String> {
@@ -156,8 +156,6 @@ pub async fn change_user_status(
         }
     }
 }
-
-
 
 
 pub async fn authenticate_with_mfa(
