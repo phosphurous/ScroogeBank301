@@ -16,6 +16,7 @@ pub struct AppConfig {
     pub deploy_env: String,
     pub cognito_endpoint: String,
     pub self_domain: String,
+    pub fe_domain: String,
     pub aws_region: String,
     pub aws_cognito_user_pool_client_id: String,
     pub aws_cognito_user_pool_id: String,
@@ -46,6 +47,12 @@ pub fn init_env() -> AppConfig{
         "production" => env::var("PRODUCTION_SELF_DOMAIN").expect("PRODUCTION_SELF_DOMAIN not found"),
         other => panic!("Unsupported DEPLOY_ENV value: {}", other),
     };
+
+    let fe_domain: String = match deploy_env.as_str() {
+        "local" => env::var("LOCALSTACK_FE_DOMAIN").expect("LOCALSTACK_FE_DOMAIN not found"),
+        "production" => env::var("PRODUCTION_FE_DOMAIN").expect("PRODUCTION_FE_DOMAIN not found"),
+        other => panic!("Unsupported DEPLOY_ENV value: {}", other),
+    };
      
     let aws_region = env::var("AWS_REGION").expect("AWS_REGION not found");
     let aws_cognito_user_pool_client_id = env::var("AWS_COGNITO_USER_POOL_CLIENT_ID").expect("AWS_COGNITO_USER_POOL_CLIENT_ID not found");
@@ -58,6 +65,7 @@ pub fn init_env() -> AppConfig{
         deploy_env,
         cognito_endpoint,
         self_domain,
+        fe_domain,
         aws_region,
         aws_cognito_user_pool_client_id,
         aws_cognito_user_pool_id,
@@ -77,7 +85,8 @@ pub async fn inject_aws_clients(app_config:AppConfig) -> Result<AppConfigWithAws
 pub fn init_services(cfg: &mut web::ServiceConfig, jwks: Jwks, client_id: String, issuer: String) {
     cfg.service(
         web::scope("/api/users")
-            .service(routes::users::admin_scope(jwks, client_id, issuer))
+            .service(routes::users::admin_scope(jwks.clone(), client_id.clone(), issuer.clone()))
+            .service(routes::users::authenticated_scope(jwks, client_id, issuer))
             .service(routes::users::unauthenticated_scope())
     );
 }

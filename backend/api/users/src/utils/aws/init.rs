@@ -55,7 +55,7 @@ pub fn init_auth_client(app_config: &AppConfig) -> Result<oauth2::Client<Standar
     ).map_err(|e| e.to_string())?;
 
     let redirect_url = RedirectUrl::new(
-        format!("{}/api/users/unauthenticated/auth/callback", app_config.self_domain)
+        format!("{}/auth/callback", app_config.fe_domain)
     ).map_err(|e| e.to_string())?;
 
     let client = BasicClient::new(ClientId::new(app_config.aws_cognito_user_pool_client_id.to_string()))
