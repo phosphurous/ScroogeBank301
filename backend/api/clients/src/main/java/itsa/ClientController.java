@@ -1,36 +1,123 @@
 package itsa;
 
-import java.util.concurrent.atomic.AtomicLong;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
-import java.util.List;
-
+import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @RestController
 public class ClientController {
 
-	@Autowired
-	private ClientService countryService = new ClientService();
-	
-	@RequestMapping("/")
+    @Autowired
+    private ClientService clientService = new ClientService();
+
+    @GetMapping("/")
     public String getHello() {
         return "Hello, World!";
     }
-	
-	@RequestMapping("/api/clients")
-    public List<Client> get_all_clients() {
-        return countryService.getAllClients();
+
+    // sample request GET /api/clients?page=0&size=5
+    @GetMapping("/api/clients")
+    public PaginatedResponse<Client> getAllClients(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(name = "q") Optional<String> q) {
+        return clientService.getAllClients(page, size, q);
     }
 
-    @RequestMapping("/api/clients/{clientId}")
-    public Client get_client(@PathVariable String clientId) {
-        return countryService.getClient(clientId);
+    // sample request GET /api/clients/1/accounts?page=0&size=5
+    @GetMapping("/api/clients/{clientId}/accounts")
+    public PaginatedResponse<Account> getClientAccounts(
+            @PathVariable String clientId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return clientService.getClientAccounts(clientId, page, size);
     }
-	
+
+    @GetMapping("/api/clients/{clientId}")
+    public Client getClient(@PathVariable String clientId) {
+        return clientService.getClient(clientId);
+    }
+
+    @PostMapping("/api/clients")
+    public ResponseEntity<?> addClient(@RequestBody Client client) {
+        try {
+            Client saved = clientService.addClient(client);
+            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Something went wrong: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/api/clients/{clientId}/verify")
+    public ResponseEntity<String> verifyClient(@PathVariable String clientId) {
+        try {
+            if (clientService.verifyClient(clientId)) {
+                return ResponseEntity.ok("Verification successful");
+            } else {
+                return ResponseEntity.ok("Verificiation failed");
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Something went wrong: " + e.getMessage());
+        }
+    }
+
+    @PutMapping("/api/clients/{clientId}")
+    public ResponseEntity<?> updateClient(@PathVariable String clientId, @RequestBody Client client) {
+        try {
+            Client updated = clientService.updateClient(clientId, client);
+            return ResponseEntity.status(HttpStatus.CREATED).body(updated);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Something went wrong: " + e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/api/clients/{clientId}")
+    public ResponseEntity<?> deleteClient(@PathVariable String clientId) {
+        try {
+            clientService.deleteClient(clientId);
+            return ResponseEntity.ok("Client deleted");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Something went wrong: " + e.getMessage());
+        }
+    }
+
+    @PostMapping("/api/clients/{clientId}/accounts")
+    public ResponseEntity<?> addAccountToClient(@PathVariable String clientId, @RequestBody Account account) {
+        try {
+            Account saved = clientService.addAccountToClient(clientId, account);
+            return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Something went wrong: " + e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/api/accounts/{accountId}")
+    public ResponseEntity<?> deleteAccountFromClient(@PathVariable String accountId) {
+        try {
+            clientService.deleteAccountFromClient(accountId);
+            return ResponseEntity.ok("Client deleted");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Something went wrong: " + e.getMessage());
+        }
+    }
+
 }
