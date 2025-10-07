@@ -59,8 +59,8 @@ resource "aws_cognito_user_pool_client" "user_pool_client" {
   allowed_oauth_flows        = ["code"]
   allowed_oauth_scopes       = ["openid", "email", "profile"]
   allowed_oauth_flows_user_pool_client = true
-  callback_urls              = ["http://localhost:8080/api/users/auth/callback"]
-  logout_urls                = ["http://localhost:8080/api/users/logout"]
+  callback_urls              = ["http://localhost:5173/auth/callback"]
+  logout_urls                = ["http://localhost:5173/auth/logout"]
   supported_identity_providers = ["COGNITO"]
 }
 
