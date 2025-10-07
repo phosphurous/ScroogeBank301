@@ -4,8 +4,6 @@ import Card from "@/components/Card"
 export const UserList = ({users}: {users: User[]}) => {
   return (
     <Card className="w-full">
-      <h2 className="text-xl font-semibold mb-6">Users</h2>
-
       {users.length === 0 ? (
         <p className="text-gray-500 text-sm">No users found.</p>
       ) : (

@@ -8,6 +8,13 @@ export type TransactionStatus = "completed" | "pending" | "failed";
 
 export type CrudOperation = "create" | "read" | "update" | "delete";
 
+export type Pagination = {
+  page: number;
+  size: number;
+  q?: string
+};
+
+
 export type User = {
   user_id: string;
   first_name: string;

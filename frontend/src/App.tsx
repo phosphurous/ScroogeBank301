@@ -16,6 +16,7 @@ import AccountPage from "./pages/AccountPage";
 import AuthRedirectPage from "./pages/AuthRedirectPage";
 import AuthenticatedPage from "./pages/AuthenticatedPage";
 import AdminMainPage from "./pages/AdminMainPage";
+import CreateUserPage from "./pages/CreateUserPage";
 
 const queryClient = new QueryClient();
 
@@ -50,8 +51,7 @@ function App() {
           <Route path="/clients/:clientId/edit" element={<EditClientPage />} />
           <Route path="/clients/create" element={<CreateClientPage />} />
           <Route path="/users" element={<UsersPage />} />
-
-          <Route path="/admin" element={<AdminMainPage />}/>
+          <Route path="/users/create" element={<CreateUserPage />} />
           
           <Route path="*" element={<PageNotFoundPage />} />
         </Routes>
