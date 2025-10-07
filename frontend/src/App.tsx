@@ -1,29 +1,55 @@
 import { Routes, Route } from "react-router-dom";
-import Auth from "./pages/Auth";
-import ClientsPage from "./pages/Clients";
-import BackendTest from "./components/BackendTest";
-import PageNotFound from "./pages/PageNotFound";
+import Auth from "./pages/AuthPage";
+import ClientsPage from "./pages/ClientsPage";
+import PageNotFoundPage from "./pages/PageNotFoundPage";
 import Navbar from "./nav/Navbar";
+import CreateClientPage from "./pages/CreateClientPage";
+import ClientPage from "./pages/ClientPage";
+import UsersPage from "./pages/UsersPage";
+import Chatbot from "./components/Chatbot";
+
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import EditClientPage from "./pages/EditClientPage";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import CreateAccountPage from "./pages/CreateAccountPage";
+import AccountPage from "./pages/AccountPage";
+
+const queryClient = new QueryClient();
 
 function App() {
   return (
-    <div className="w-screen h-dvh">
-    <Navbar />
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <>
-              <p>frontend</p>
-              <BackendTest />
-            </>
-          }
-        />
-        <Route path="/auth" element={<Auth />} />
-        <Route path="/clients" element={<ClientsPage />} />
-        <Route path="*" element={<PageNotFound />} />
-      </Routes>
-    </div>
+    <QueryClientProvider client={queryClient}>
+      <ReactQueryDevtools />
+      <div className="w-screen h-dvh">
+        <Navbar />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <>
+                <p>konnichiwa</p>
+              </>
+            }
+          />
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/clients" element={<ClientsPage />} />
+          <Route path="/clients/:clientId" element={<ClientPage />} />
+          <Route
+            path="/clients/:clientId/accounts/create"
+            element={<CreateAccountPage />}
+          />
+          <Route
+            path="/clients/:clientId/accounts/:accountId"
+            element={<AccountPage />}
+          />
+          <Route path="/clients/:clientId/edit" element={<EditClientPage />} />
+          <Route path="/clients/create" element={<CreateClientPage />} />
+          <Route path="/users" element={<UsersPage />} />
+          <Route path="*" element={<PageNotFoundPage />} />
+        </Routes>
+        <Chatbot />
+      </div>
+    </QueryClientProvider>
   );
 }
 

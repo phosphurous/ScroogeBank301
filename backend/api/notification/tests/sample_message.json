@@ -1,0 +1,9 @@
+{
+  "to": "y0urnameghost@gmail.com",
+  "subject": "Test Notification",
+  "payload": {
+    "name": "Agent Smith",
+    "title": "New Lead: ACME Corp",
+    "message": "This is a test notification message from the Notification Service."
+  }
+}
