@@ -71,12 +71,13 @@ FUNCTION_MAP = {
             "size": args.get("size", 10),
             "q": args.get("q", ""),
         },
-    ).json()
+    ).json(),
+    "generate_draft": lambda args: args.get("message")
 }
 
 # Configure the client and tools
 client = genai.Client()
-tools = types.Tool(function_declarations=[get_all_clients_function])
+tools = types.Tool(function_declarations=[get_all_clients_function, generate_draft_function])
 config = types.GenerateContentConfig(tools=[tools])
 
 
@@ -138,23 +139,3 @@ async def chat(req: ChatRequest):
         print("No function call found in the response.")
         print(response.text)
         return {"response": response.text}
-
-class DraftRequest(BaseModel):
-    message: str
-
-@app.post("/draft")
-async def generate_draft(req: DraftRequest):
-    # Send the context to Gemini
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=[
-            types.Content(
-                role="user",
-                parts=[
-                    types.Part(text=f"Write a professional draft message for the following context: {req.message}")
-                ]
-            )
-        ]
-    )
-
-    return {"draft": response.text}
