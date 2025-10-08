@@ -1,0 +1,68 @@
+services:
+  frontend:
+    container_name: frontend
+    # build:
+    #   context: ./frontend
+    #   args:
+    #     VITE_BACKEND_DOMAIN: http://localhost:8080
+    #     VITE_DEPLOYMENT: PRODUCTION
+    # ports:
+    #   - "3000:80" 
+    build:
+      context: ./frontend
+      dockerfile: dockerfile.dev  # separate dev Dockerfile
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules  # prevent overwriting node_modules
+    ports:
+      - "5173:5173"  # Vite's default port
+    environment:
+      - VITE_CLIENT_SERVICE=http://localhost:8080/api
+      - VITE_CHATBOT_SERVICE=http://localhost:8080
+      - VITE_USER_SERVICE=http://localhost:8080/api/users
+    command: npm run dev -- --host
+
+  user-service:
+    container_name: user
+    build:
+      context: ./backend/api/users
+      dockerfile: dockerfile
+    ports:
+      - "8080:8080" # Adjust based on your app
+    volumes:
+      - ./backend/api/users:/app  # Optional: mount code for live reload
+    environment:
+    - DEPLOY_ENV=local 
+
+    # should be same as iss but for the sake of dockerizing and localstack 
+    - LOCALSTACK_COGNITO_CLIENT_ENDPOINT=http://host.docker.internal:4566 
+    - PRODUCTION_COGNITO_CLIENT_ENDPOINT=https://cognito-idp.us-east-1.amazonaws.com
+    # should be iss and who to talk to
+    - LOCALSTACK_COGNITO_ENDPOINT=http://localhost.localstack.cloud:4566 
+    - PRODUCTION_COGNITO_ENDPOINT=https://cognito-idp.us-east-1.amazonaws.com
+
+    - LOCALSTACK_LOGIN_ENDPOINT=http://localhost.localstack.cloud:4566/
+    - PRODUCTION_LOGIN_ENDPOINT=https://mydomain.auth.us-east-1.amazoncognito.com
+    - LOCALSTACK_FE_DOMAIN=http://localhost:5173
+    - PRODUCTION_FE_DOMAIN=http://localhost:3000
+    - LOCALSTACK_SELF_DOMAIN=http://localhost:8080
+    - PRODUCTION_SELF_DOMAIN=http://localhost:8080
+    
+    - AWS_REGION=us-east-1
+    - AWS_COGNITO_USER_POOL_ID=
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=
+    - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
+    - AWS_COGNITO_ADMIN_GROUP_NAME=admin
+    - AWS_COGNITO_AGENT_GROUP_NAME=agent
+
+
+
+# | Purpose       | URL                                                                     |
+# | ------------- | ----------------------------------------------------------------------- |
+# | **Token URL** | `http://host.docker.internal:4566/_aws/cognito-idp/oauth2/token`        |
+# | **Auth URL**  | `http://host.docker.internal:4566/_aws/cognito-idp/login`               |
+# | **JWKS URL**  | `http://host.docker.internal:4566/<user_pool_id>/.well-known/jwks.json` |
+
+
+
+

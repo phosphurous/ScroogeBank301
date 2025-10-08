@@ -38,15 +38,17 @@ async fn main() -> std::io::Result<()> {
             .allowed_origin("http://localhost:5173")
         //prod
             .allowed_origin("http://localhost:3000")
-            .allowed_methods(vec!["GET", "POST"])
-            .allowed_headers(vec![header::AUTHORIZATION, header::ACCEPT])
-            .allowed_header(header::CONTENT_TYPE)
+            .allow_any_method()
+            .allow_any_header()
+            // .allowed_headers(vec![header::AUTHORIZATION, header::ACCEPT])
+            // .allowed_header(header::CONTENT_TYPE)
+            .supports_credentials() // allow cookies / auth headers if needed
             .max_age(3600);
 
         
         App::new()
-            .wrap(Logger::default())
             .wrap(cors)
+            .wrap(Logger::default())
             .app_data(shared_app_config.clone())
             .service(health)
             .configure(|cfg| {config::init::init_services(cfg, jwks.clone(), updated_app_config.aws_cognito_user_pool_client_id.clone(), issuer.clone())})
