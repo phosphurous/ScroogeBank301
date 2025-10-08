@@ -1,15 +1,27 @@
-from fastapi import FastAPI
-import requests
 import os
-from google import genai
-from pydantic import BaseModel
-from google.genai import types
+
+import requests
 from dotenv import load_dotenv
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from google import genai
+from google.genai import types
+from pydantic import BaseModel
 
 app = FastAPI()
 
 # Load .env file
 load_dotenv()
+
+origins = [os.getenv("FRONTEND_ORIGIN")]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],  # Allow all HTTP methods
+    allow_headers=["*"],  # Allow all headers
+)
 
 CLIENT_SERVICE = os.getenv("CLIENT_SERVICE")
 
