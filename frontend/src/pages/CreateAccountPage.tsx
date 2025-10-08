@@ -20,17 +20,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { createAccount, getClientById } from "../api/clients.query";
 import dayjs from "dayjs";
 import type { Account } from "./ClientPage";
+import { formLayout, formTailLayout } from "../utils/layout";
 
 const { Option } = Select;
-
-const layout = {
-  labelCol: { span: 8 },
-  wrapperCol: { span: 8 },
-};
-
-const tailLayout = {
-  wrapperCol: { offset: 8, span: 16 },
-};
 
 const currencies = ["SGD", "USD", "EUR", "JPY", "GBP", "AUD", "CAD"];
 
@@ -70,7 +62,7 @@ export default function CreateAccountPage() {
 
   return (
     <Form
-      {...layout}
+      {...formLayout}
       form={form}
       onFinish={onFinish}
       onFinishFailed={onFinishFailed}
@@ -158,7 +150,7 @@ export default function CreateAccountPage() {
             >
               <Input />
             </Form.Item>
-            <Form.Item {...tailLayout} style={{ marginBottom: 0 }}>
+            <Form.Item {...formTailLayout} style={{ marginBottom: 0 }}>
               <Space>
                 <Button type="secondary">
                   <Link to={`/clients/${clientId}`}>

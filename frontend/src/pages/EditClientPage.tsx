@@ -24,18 +24,10 @@ import {
   updateClient,
 } from "../api/clients.query";
 import dayjs from "dayjs";
-import type { Client } from "./ClientsPage";
+import type { Client } from "@/types";
+import { formLayout, formTailLayout } from "../utils/layout";
 
 const { Option } = Select;
-
-const layout = {
-  labelCol: { span: 8 },
-  wrapperCol: { span: 8 },
-};
-
-const tailLayout = {
-  wrapperCol: { offset: 8, span: 16 },
-};
 
 const prefixSelector = (
   <Form.Item name="countryCode" noStyle rules={[requiredRule]}>
@@ -95,7 +87,7 @@ export default function EditClientPage() {
 
   return (
     <Form
-      {...layout}
+      {...formLayout}
       form={form}
       initialValues={{
         ...client,
@@ -216,7 +208,7 @@ export default function EditClientPage() {
             >
               <Input />
             </Form.Item>
-            <Form.Item {...tailLayout} style={{ marginBottom: 0 }}>
+            <Form.Item {...formTailLayout} style={{ marginBottom: 0 }}>
               <Space>
                 <Button type="secondary">
                   <Link to="/clients">
