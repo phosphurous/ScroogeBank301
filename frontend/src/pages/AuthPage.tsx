@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import {  useLogin } from "../api/user.query";
-=======
 import { useLogin } from "../api/user.query";
->>>>>>> 60b16a07fd8c0d571c2af0e44a92b6c5f20a9cd8
 import Card from "../components/Card";
 
 export default function AuthPage() {
