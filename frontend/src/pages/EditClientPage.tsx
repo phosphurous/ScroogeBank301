@@ -24,7 +24,7 @@ import {
   updateClient,
 } from "../api/clients.query";
 import dayjs from "dayjs";
-import type { Client } from "./ClientsPage";
+import type { Client } from "@/types";
 
 const { Option } = Select;
 

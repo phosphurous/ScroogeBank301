@@ -13,3 +13,11 @@ export const chatbotService = axios.create({
     "Content-Type": "application/json",
   },
 })
+  
+
+export const userService = axios.create({
+  baseURL: import.meta.env.VITE_USER_SERVICE,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
