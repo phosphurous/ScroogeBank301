@@ -1,4 +1,4 @@
-import { useHealthCheck, useLogin } from "../api/user.query";
+import { useLogin } from "../api/user.query";
 import Card from "../components/Card";
 
 export default function AuthPage() {
