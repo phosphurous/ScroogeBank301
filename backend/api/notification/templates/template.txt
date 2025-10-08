@@ -1,0 +1,10 @@
+Hello {{name}},
+
+You have a new notification:
+
+Title: {{title}}
+Message:
+{{message}}
+
+Regards,
+Notification Service

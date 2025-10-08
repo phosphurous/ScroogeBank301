@@ -1,24 +1,38 @@
 use actix_cors::Cors;
-use actix_web::{get, post, web, App, HttpResponse, HttpServer, Responder, http::header };
+use actix_web::{ web, get, App, HttpResponse, HttpServer, Responder, http::header, middleware::Logger };
+use aws_config::imds::client;
 
-#[get("/")]
-async fn hello() -> impl Responder {
-    HttpResponse::Ok().body("Hello world!")
+use crate::{
+    config::init::AppConfigWithAwsClients, utils::middlewares::authentication::fetch_jwks, 
+};
+
+
+mod config;
+mod routes;
+mod models;
+mod services;
+mod error;
+mod utils;
+
+#[get("/api/users/health")]
+async fn health() -> impl Responder {
+    HttpResponse::Ok().body("healthy")
 }
 
-#[post("/echo")]
-async fn echo(req_body: String) -> impl Responder {
-    HttpResponse::Ok().body(req_body)
-}
-
-async fn manual_hello() -> impl Responder {
-    HttpResponse::Ok().body("Hey there from the backend!")
-}
 
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    HttpServer::new(|| {
+    let app_config = config::init::init_env();
+    let updated_app_config: AppConfigWithAwsClients = config::init::inject_aws_clients(app_config).await.expect("Failed to initialize OAuth client");
+    let shared_app_config = web::Data::new(updated_app_config.clone());
+    
+    let jwks = fetch_jwks(&updated_app_config).await.unwrap();
+    let issuer = format!("{}/{}", &updated_app_config.cognito_endpoint, &updated_app_config.aws_cognito_user_pool_id);
+
+    env_logger::init();
+
+    HttpServer::new(move || {
         let cors = Cors::default()
         // dev
             .allowed_origin("http://localhost:5173")
@@ -31,10 +45,11 @@ async fn main() -> std::io::Result<()> {
 
         
         App::new()
+            .wrap(Logger::default())
             .wrap(cors)
-            .service(hello)
-            .service(echo)
-            .route("/hey", web::get().to(manual_hello))
+            .app_data(shared_app_config.clone())
+            .service(health)
+            .configure(|cfg| {config::init::init_services(cfg, jwks.clone(), updated_app_config.aws_cognito_user_pool_client_id.clone(), issuer.clone())})
     })
     .bind(("0.0.0.0", 8080))?
     .run()
