@@ -1,4 +1,5 @@
 fastapi[standard]
+uvicorn[standard]
 google-genai
 requests
 python-dotenv
