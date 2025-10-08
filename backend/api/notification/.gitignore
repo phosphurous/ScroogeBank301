@@ -1,0 +1,11 @@
+.env
+tests/test_cred.py
+
+# Python compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables file
+config/.env
+config/.env.test
