@@ -1,0 +1,10 @@
+target/
+.git/
+.gitignore
+dockerfile
+.dockerignore
+*.log
+**/*.rs.bk
+**/*.swp
+.env
+.dev.env
