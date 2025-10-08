@@ -69,6 +69,11 @@ module "ec2_instances" {
  }
 }
 
+
+module "cognito" {
+  source = "../modules/cognito"
+}
+
 module "frontend-s3" {
   source="../modules/frontend-s3"
   count = 0 #skip
