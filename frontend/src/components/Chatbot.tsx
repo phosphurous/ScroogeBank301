@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FloatButton, Drawer, List, Avatar, Input, Button } from "antd";
+import { FloatButton, Drawer, List, Input, Button } from "antd";
 import { CommentOutlined } from "@ant-design/icons";
 import { sendChatbot } from "../api/chat.query";
 
