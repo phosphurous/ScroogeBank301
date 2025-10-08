@@ -11,6 +11,7 @@ export default function AuthPage() {
       </div>
     );
   }
+  console.log(data)
   const { auth_url } = data.data
   console.log(auth_url)
   return (
