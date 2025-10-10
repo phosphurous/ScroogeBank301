@@ -13,3 +13,5 @@
 
 .env
 localstack/*
+production/secrets.tfvars
+modules/lambdaAlert/*.py
