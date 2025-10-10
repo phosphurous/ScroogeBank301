@@ -176,7 +176,7 @@ async fn disable_user(
 //     Ok(HttpResponse::Ok().json(ResponseBody::new("authentication", auth)))
 // }
 
-#[get("")]
+#[get("/test")]
 async fn authenticate(
     req: HttpRequest,
     config: web::Data<AppConfigWithAwsClients>
