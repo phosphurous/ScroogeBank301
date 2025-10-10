@@ -69,9 +69,14 @@ module "ec2_instances" {
  }
 }
 
-
 module "cognito" {
   source = "../modules/cognito"
+}
+
+module "lambda_alert" {
+  source = "../modules/lambdaAlert"
+  
+  teams_webhook_url = var.teams_webhook_url
 }
 
 module "frontend-s3" {
