@@ -8,8 +8,7 @@ cd infrastructure/production
 terraform init
 terraform validate
 terraform plan
-terraform apply -var-file="<name>.tfvars"
-
+terraform apply -var-file="<name>.tfvars" (-var-file="<secretsIFhave>.tfvars" ->optional)
 
 
 pre-req:https://graphviz.org/download/
