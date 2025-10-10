@@ -59,7 +59,7 @@ export function useAuthenticated(access_token: string | null) {
     queryKey: ["user", "authenticated", access_token],
     queryFn: async () => {
       const response = await userService.get(
-        `/authenticated`,
+        `/authenticated/test`,
         {
           headers: {
             Authorization: `Bearer ${access_token}`,

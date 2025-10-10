@@ -35,7 +35,7 @@ export default function Chatbot() {
         onError: (error: Error) => {
           setMessages((prev) => [
             ...prev,
-            { role: "bot", content: "⚠️ Something went wrong." },
+            { role: "bot", content: "⚠️ Something went wrong. Please try again. " },
           ]);
           console.log(error.message);
         },
