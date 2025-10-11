@@ -44,6 +44,7 @@ pub async fn get_cognito_client(app_config:&AppConfig) -> Client {
 
 
 pub fn init_auth_client(app_config: &AppConfig) -> Result<oauth2::Client<StandardErrorResponse<BasicErrorResponseType>, StandardTokenResponse<EmptyExtraTokenFields, BasicTokenType>, StandardTokenIntrospectionResponse<EmptyExtraTokenFields, BasicTokenType>, StandardRevocableToken, StandardErrorResponse<RevocationErrorResponseType>, EndpointSet, EndpointNotSet, EndpointNotSet, EndpointNotSet, EndpointSet>, std::string::String> {
+    // must be resolvable by browser
     let auth_url = AuthUrl::new(format!(
             "{}/_aws/cognito-idp/login", app_config.login_domain
     )
