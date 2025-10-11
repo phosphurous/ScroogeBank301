@@ -32,15 +32,18 @@ services:
     volumes:
       - ./backend/api/users:/app  # Optional: mount code for live reload
     environment:
-    - DEPLOY_ENV=local 
+    - DEPLOY_ENV=local
+    - AWS_ACCESS_KEY_ID=test
+    - AWS_SECRET_ACCESS_KEY=test
+    - AWS_REGION=us-east-1 
 
-    # should be same as iss but for the sake of dockerizing and localstack 
-    - LOCALSTACK_COGNITO_CLIENT_ENDPOINT=http://host.docker.internal:4566 
+# this must allow user service to communicate with localstack 
+    - LOCALSTACK_COGNITO_CLIENT_ENDPOINT=http://localstack:4566 
     - PRODUCTION_COGNITO_CLIENT_ENDPOINT=https://cognito-idp.us-east-1.amazonaws.com
-    # should be iss and who to talk to
+# this should be the iss in jwt
     - LOCALSTACK_COGNITO_ENDPOINT=http://localhost.localstack.cloud:4566 
     - PRODUCTION_COGNITO_ENDPOINT=https://cognito-idp.us-east-1.amazonaws.com
-
+# this must be resolvable by client browser
     - LOCALSTACK_LOGIN_ENDPOINT=http://localhost.localstack.cloud:4566/
     - PRODUCTION_LOGIN_ENDPOINT=https://mydomain.auth.us-east-1.amazoncognito.com
     - LOCALSTACK_FE_DOMAIN=http://localhost:5173
@@ -55,7 +58,13 @@ services:
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent
 
+    networks:
+      - shared-net
 
+networks:
+  shared-net:
+    external: true
+    name: shared-localstack-net
 
 # | Purpose       | URL                                                                     |
 # | ------------- | ----------------------------------------------------------------------- |
