@@ -29,7 +29,7 @@ resource "aws_subnet" "private1" {
   cidr_block = var.private_subnet1_cidr
   availability_zone = var.availability_zone1
   tags = {
-    Name = "${var.vpc_name}-public-subnet-1"
+    Name = "${var.vpc_name}-private-subnet-1"
   }
 }
 
@@ -38,7 +38,7 @@ resource "aws_subnet" "private2" {
   cidr_block = var.private_subnet2_cidr
   availability_zone = var.availability_zone2
   tags = {
-    Name = "${var.vpc_name}-public-subnet-2"
+    Name = "${var.vpc_name}-private-subnet-2"
   }
 }
 
