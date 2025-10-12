@@ -44,7 +44,7 @@ services:
     - LOCALSTACK_COGNITO_ENDPOINT=http://localhost.localstack.cloud:4566 
     - PRODUCTION_COGNITO_ENDPOINT=https://cognito-idp.us-east-1.amazonaws.com
 # this must be resolvable by client browser
-    - LOCALSTACK_LOGIN_ENDPOINT=http://localhost.localstack.cloud:4566/
+    - LOCALSTACK_LOGIN_ENDPOINT=http://localhost.localstack.cloud:4566
     - PRODUCTION_LOGIN_ENDPOINT=https://mydomain.auth.us-east-1.amazoncognito.com
     - LOCALSTACK_FE_DOMAIN=http://localhost:5173
     - PRODUCTION_FE_DOMAIN=http://localhost:3000
