@@ -48,7 +48,7 @@ const DisableUserComponent = () => {
         {/* username is returned when u create that user */}
         {/* hopefully somebody stores the username somewhere eg. primary key of accounts db since 1 user maps to multiple acc? or else lmk i probably create a get username from email */}
       <button className="border-1 p-2" onClick={() => mutate({
-            "username": "66f9af0e-5baf-4d27-a381-4d43bab4493a",
+            "username": "de650bcd-bc03-413f-bb58-a8057ca6138e",
             "status": "disabled"
         }, 
         {
