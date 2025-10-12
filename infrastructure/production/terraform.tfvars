@@ -17,4 +17,5 @@ environment           = "production"
 
 # user_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/user-service:latest-v8"
 # product_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/product-service:latest-v7"
+# transaction_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/product-service:latest-v7"
 
