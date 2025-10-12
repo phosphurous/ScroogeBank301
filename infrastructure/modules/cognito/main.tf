@@ -4,10 +4,17 @@ resource "aws_cognito_user_pool" "user_pool" {
   email_verification_subject = "Your verification code"
   email_verification_message = "Your verification code is {####}."
   auto_verified_attributes = ["email"]
-  mfa_configuration = "OPTIONAL" # Force MFA every time
+  mfa_configuration = "OPTIONAL"
 
   software_token_mfa_configuration {
     enabled = true
+  }
+  email_mfa_configuration {
+    message = "Your MFA code is: {####}"
+    subject = "Your MFA Code"
+  }
+  email_configuration {
+    email_sending_account = "COGNITO_DEFAULT"
   }
   username_attributes      = ["email"]
 

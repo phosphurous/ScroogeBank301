@@ -13,13 +13,13 @@ services:
       # - "./localstack:/var/lib/localstack"
       - localstack_data:/var/lib/localstack
       - "/var/run/docker.sock:/var/run/docker.sock" 
+    networks:
+      - shared-net
 volumes:
   localstack_data:
 
-  # frontend:
-  #   build:
-  #     context: ../frontend
-  #     dockerfile: ../frontend/dockerfile
-  #     container_name: frontend
-  #   ports:
-  #     - "3000:80" 
+networks:
+  shared-net:
+    external: true
+    name: shared-localstack-net
+
