@@ -66,12 +66,6 @@ networks:
     external: true
     name: shared-localstack-net
 
-# | Purpose       | URL                                                                     |
-# | ------------- | ----------------------------------------------------------------------- |
-# | **Token URL** | `http://host.docker.internal:4566/_aws/cognito-idp/oauth2/token`        |
-# | **Auth URL**  | `http://host.docker.internal:4566/_aws/cognito-idp/login`               |
-# | **JWKS URL**  | `http://host.docker.internal:4566/<user_pool_id>/.well-known/jwks.json` |
-
 
 
 
