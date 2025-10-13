@@ -246,42 +246,14 @@ pub async fn authenticate_with_mfa(
 }
 
 
-// no need auth_url, no need redirect_url
-// use reqwest::Client;
-// use serde::Deserialize;
-// use std::collections::HashMap;
+pub fn logout(
+    app_config: &AppConfigWithAwsClients
+) -> Result<String, String> {
+    let client_id = &app_config.aws_cognito_user_pool_client_id;
+    let logout_uri = format!("{}/auth/logout", app_config.fe_domain);
+    let cognito_domain = &app_config.login_domain;
 
-// #[derive(Debug, Deserialize)]
-// pub struct CognitoTokenResponse {
-//     pub access_token: String,
-//     pub id_token: String,
-//     pub refresh_token: Option<String>,
-//     pub expires_in: i64,
-//     pub token_type: String,
-// }
-
-// pub async fn exchange_password_for_tokens(
-//     cognito_domain: &str,
-//     client_id: &str,
-//     username: &str,
-//     password: &str,
-// ) -> Result<CognitoTokenResponse, reqwest::Error> {
-//     let token_url = format!("{}/oauth2/token", cognito_domain);
-
-//     let mut form = HashMap::new();
-//     form.insert("grant_type", "password");
-//     form.insert("client_id", client_id);
-//     form.insert("username", username);
-//     form.insert("password", password);
-//     form.insert("scope", "openid email profile"); // adjust scopes
-
-//     let client = Client::new();
-//     let res = client
-//         .post(&token_url)
-//         .header("Content-Type", "application/x-www-form-urlencoded")
-//         .form(&form)
-//         .send()
-//         .await?;
-
-//     res.json::<CognitoTokenResponse>().await
-// }
+    Ok(format!(
+        "{}/_aws/cognito-idp/logout?client_id={}&logout_uri={}", cognito_domain, client_id, logout_uri
+    ))
+}

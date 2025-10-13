@@ -69,3 +69,39 @@ export type Log = {
   client_id: string;
   datetime: Date;
 }
+
+export type LoginResponse = {
+    message:string,
+    data: {
+        auth_url: string
+    } 
+}
+export type LogoutResponse = {
+    message:string,
+    data: {
+        logout_url: string
+    } 
+}
+export type AuthCallbackResponse = {
+    message:string,
+    data: {
+        access_token: string,
+        token_type: string,
+        expires_in: number,
+        refresh_token: string,
+    } 
+}
+
+export type SignUpForm = {
+    email: string,
+    role: Role
+}
+
+type Role = "superadmin" | "admin" | "agent"
+
+
+export type DisableForm = {
+    username: string,
+    status: UserStatus
+}
+type UserStatus = "disabled" | "enabled"

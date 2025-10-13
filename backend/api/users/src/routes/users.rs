@@ -1,5 +1,6 @@
 
 use actix_web::{dev::{ServiceFactory, ServiceRequest, ServiceResponse}, get, post, web, HttpMessage, HttpRequest, HttpResponse };
+use log::logger;
 use crate::{
     config::init::AppConfigWithAwsClients, error::ServiceError, models::{
         response::ResponseBody, user::{DisableForm, LoginForm, SignUpForm}
@@ -34,6 +35,7 @@ pub fn unauthenticated_scope() -> actix_web::Scope {
         // .service(reset_password)
         .service(authenticate)
         .service(login)
+        .service(logout)
         .service(login_callback)
 }
 
@@ -89,6 +91,16 @@ async fn login(
             ServiceError::InternalServerError { error_message: e.to_string() }
         })?;
     Ok(HttpResponse::Ok().json(ResponseBody::new("redirect to oauth", json!({"auth_url": auth_url}))))
+}
+
+#[get("/logout")]
+async fn logout(
+    config: web::Data<AppConfigWithAwsClients>,
+) -> Result<HttpResponse, ServiceError> {
+    match user_service::logout(&config.into_inner()) {
+        Ok(logout_url) => return Ok(HttpResponse::Ok().json(ResponseBody::new("logged out", json!({"logout_url": logout_url})))),
+        Err(err) => return Err(ServiceError::InternalServerError { error_message: err.to_string() })
+    };
 }
 
 #[get("/auth/callback")]
