@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { usersService } from "./axios";  // http://HOST:PORT/api/users
+import { userService } from "./axios";  // http://HOST:PORT/api/users
 import type { Pagination } from "@/types";
 
 export type CreateUserInput = {
@@ -13,7 +13,7 @@ export function getUsers({page, size, q}: Pagination) {
   return useQuery({
     queryKey: ["users", page, size, q],
     queryFn: async () => {
-      const response = await usersService.get(
+      const response = await userService.get(
         `?page=${page}&size=${size}${q ? `&q=${encodeURIComponent(q)}` : ""}`
       );
       return response.data;
@@ -26,7 +26,7 @@ export function createUser() {
 
   return useMutation({
     mutationFn: async (payload: CreateUserInput) => {
-      const response = await usersService.post("", payload)
+      const response = await userService.post("", payload)
       return response.data;
     },
     onSuccess: () => {
