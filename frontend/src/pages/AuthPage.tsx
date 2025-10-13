@@ -9,7 +9,7 @@ export default function AuthPage() {
   return (
     <div className="grid grid-cols-12 mt-12">
       <div className="col-start-5 col-span-4 flex flex-col items-center gap-4">
-        <Card className="mt-10 flex flex-col items-center gap-8 p-8">
+        <Card className="mt-16 flex flex-col items-center gap-8 p-8">
           {isError && (
             <Alert
               message="Error"
