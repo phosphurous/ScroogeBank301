@@ -71,44 +71,28 @@ export function useAuthenticated(access_token: string | null) {
   });
 }
 
-export function useCreateUser(access_token: string | null) {
+export function useCreateUser() {
   return useMutation({
     mutationFn: async (signUpForm: CreateUserForm) => {
       console.log(signUpForm);
 
-      if (!access_token) {
-        throw new Error("No access token provided"); 
-      }
       const response = await userService.post(
         `/admin/create`,
-        signUpForm,
-        {
-          headers: {
-            Authorization: `Bearer ${access_token}`,
-          },
-        }
+        signUpForm
       );
       return response.data;
     },
   });
 }
 
-export function useDisableUser(access_token: string | null) {
+export function useDisableUser() {
   return useMutation({
     mutationFn: async (disableForm: DisableForm) => {
       console.log(disableForm);
 
-      if (!access_token) {
-        throw new Error("No access token provided"); 
-      }
       const response = await userService.post(
         `/admin/disable`,
-        disableForm,
-        {
-          headers: {
-            Authorization: `Bearer ${access_token}`,
-          },
-        }
+        disableForm
       );
       return response.data;
     },

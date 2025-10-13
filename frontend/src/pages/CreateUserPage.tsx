@@ -26,10 +26,8 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
   const currentUserRole: "admin" | "agent" = props?.role ?? "admin";
   const isRootAdmin: boolean = props?.isRootAdmin ?? false;
 
-  const access_token = sessionStorage.getItem("access_token");
-  
   const [form] = Form.useForm<CreateUserForm>()
-  const { mutate } = useCreateUser(access_token);
+  const { mutate } = useCreateUser();
   const navigate = useNavigate();
   
   if (currentUserRole !== "admin") {
