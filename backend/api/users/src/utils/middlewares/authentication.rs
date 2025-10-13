@@ -130,8 +130,10 @@ where
 
 
 pub async fn fetch_jwks(app_config: &AppConfigWithAwsClients) -> Result<Jwks, String> {
+    log::debug!("Audience expected: {:?}", app_config.cognito_client_endpoint);
+
     let url = format!("{}/{}/.well-known/jwks.json",
-        app_config.cognito_endpoint,
+        app_config.cognito_client_endpoint,
         app_config.aws_cognito_user_pool_id
     );
 

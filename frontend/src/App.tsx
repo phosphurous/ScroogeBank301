@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router-dom";
-import Auth from "./pages/AuthPage";
+import Auth from "./pages/[Sample]AuthPage";
 import ClientsPage from "./pages/ClientsPage";
 import PageNotFoundPage from "./pages/PageNotFoundPage";
 import Navbar from "./nav/Navbar";
@@ -15,8 +15,9 @@ import CreateAccountPage from "./pages/CreateAccountPage";
 import AccountPage from "./pages/AccountPage";
 import AuthRedirectPage from "./pages/AuthRedirectPage";
 import AuthenticatedPage from "./pages/AuthenticatedPage";
-import AdminMainPage from "./pages/AdminMainPage";
 import CreateUserPage from "./pages/CreateUserPage";
+import AuthenticatedPage from "./pages/[Sample]AuthenticatedPage";
+import LogoutPage from "./pages/[Sample]LogoutPage";
 
 const queryClient = new QueryClient();
 
@@ -37,6 +38,7 @@ function App() {
           />
           <Route path="/authenticated" element={<AuthenticatedPage />} />
           <Route path="/auth/callback" element={<AuthRedirectPage />} />
+          <Route path="/auth/logout" element={<LogoutPage />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/clients" element={<ClientsPage />} />
           <Route path="/clients/:clientId" element={<ClientPage />} />

@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { userService } from "./axios";
+import type { AuthCallbackResponse, DisableForm, LoginResponse, LogoutResponse, SignUpForm } from "@/types";
 
 export function useHealthCheck() {
   return useQuery({
@@ -24,11 +25,17 @@ export function useLogin() {
     },
   });
 }
-export type LoginResponse = {
-    message:string,
-    data: {
-        auth_url: string
-    } 
+
+export function useLogout() {
+  return useQuery<LogoutResponse>({
+    queryKey: ["user", "logout"],
+    queryFn: async () => {
+      const response = await userService.get(
+        `/unauthenticated/logout`
+      );
+      return response.data;
+    },
+  });
 }
 
 export function useAuthCallback(code: string | null) {
@@ -43,23 +50,60 @@ export function useAuthCallback(code: string | null) {
     },
   });
 }
-export type AuthCallbackResponse = {
-    message:string,
-    data: {
-        access_token: string,
-        token_type: string,
-        expires_in: number,
-        refresh_token: string,
-    } 
-}
 
 export function useAuthenticated(access_token: string | null) {
   return useQuery({
-    enabled: !!access_token, // Only run if code is not null/undefined/empty
     queryKey: ["user", "authenticated", access_token],
     queryFn: async () => {
+      if (!access_token) {
+        throw new Error("No access token provided"); 
+      }
       const response = await userService.get(
         `/authenticated`,
+        {
+          headers: {
+            Authorization: `Bearer ${access_token}`,
+          },
+        }
+      );
+      return response.data;
+    },
+  });
+}
+
+export function useCreateUser(access_token: string | null) {
+  return useMutation({
+    mutationFn: async (signUpForm: SignUpForm) => {
+      console.log(signUpForm);
+
+      if (!access_token) {
+        throw new Error("No access token provided"); 
+      }
+      const response = await userService.post(
+        `/admin/create`,
+        signUpForm,
+        {
+          headers: {
+            Authorization: `Bearer ${access_token}`,
+          },
+        }
+      );
+      return response.data;
+    },
+  });
+}
+
+export function useDisableUser(access_token: string | null) {
+  return useMutation({
+    mutationFn: async (disableForm: DisableForm) => {
+      console.log(disableForm);
+
+      if (!access_token) {
+        throw new Error("No access token provided"); 
+      }
+      const response = await userService.post(
+        `/admin/disable`,
+        disableForm,
         {
           headers: {
             Authorization: `Bearer ${access_token}`,
