@@ -1,5 +1,8 @@
 import { Routes, Route } from "react-router-dom";
-import Auth from "./pages/[Sample]AuthPage";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+import AuthPage from "./pages/[Sample]AuthPage";
 import ClientsPage from "./pages/ClientsPage";
 import PageNotFoundPage from "./pages/PageNotFoundPage";
 import Navbar from "./nav/Navbar";
@@ -8,16 +11,14 @@ import ClientPage from "./pages/ClientPage";
 import UsersPage from "./pages/UsersPage";
 import Chatbot from "./components/Chatbot";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import EditClientPage from "./pages/EditClientPage";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import CreateAccountPage from "./pages/CreateAccountPage";
 import AccountPage from "./pages/AccountPage";
 import AuthRedirectPage from "./pages/AuthRedirectPage";
-import AuthenticatedPage from "./pages/AuthenticatedPage";
 import CreateUserPage from "./pages/CreateUserPage";
 import AuthenticatedPage from "./pages/[Sample]AuthenticatedPage";
 import LogoutPage from "./pages/[Sample]LogoutPage";
+import ProtectedRoute from "./nav/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -36,25 +37,29 @@ function App() {
               </>
             }
           />
-          <Route path="/authenticated" element={<AuthenticatedPage />} />
           <Route path="/auth/callback" element={<AuthRedirectPage />} />
-          <Route path="/auth/logout" element={<LogoutPage />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/clients" element={<ClientsPage />} />
-          <Route path="/clients/:clientId" element={<ClientPage />} />
-          <Route
-            path="/clients/:clientId/accounts/create"
-            element={<CreateAccountPage />}
-          />
-          <Route
-            path="/clients/:clientId/accounts/:accountId"
-            element={<AccountPage />}
-          />
-          <Route path="/clients/:clientId/edit" element={<EditClientPage />} />
-          <Route path="/clients/create" element={<CreateClientPage />} />
-          <Route path="/users" element={<UsersPage />} />
-          <Route path="/users/create" element={<CreateUserPage />} />
-          
+          <Route path="/auth" element={<AuthPage />} />
+          <Route path="/authenticated" element={<AuthenticatedPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/auth/logout" element={<LogoutPage />} />
+            <Route path="/clients" element={<ClientsPage />} />
+            <Route path="/clients/:clientId" element={<ClientPage />} />
+            <Route
+              path="/clients/:clientId/accounts/create"
+              element={<CreateAccountPage />}
+            />
+            <Route
+              path="/clients/:clientId/accounts/:accountId"
+              element={<AccountPage />}
+            />
+            <Route
+              path="/clients/:clientId/edit"
+              element={<EditClientPage />}
+            />
+            <Route path="/clients/create" element={<CreateClientPage />} />
+            <Route path="/users" element={<UsersPage />} />
+            <Route path="/users/create" element={<CreateUserPage />} />
+          </Route>
           <Route path="*" element={<PageNotFoundPage />} />
         </Routes>
         <Chatbot />
