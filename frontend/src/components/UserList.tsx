@@ -1,33 +1,55 @@
-import type { User } from "@/types"
-import Card from "@/components/Card"
+import type { User } from "@/types";
+import Card from "@/components/Card";
+import type { ColumnsType } from "antd/es/table";
+import { Tag, Table} from "antd";
 
-export const UserList = ({users}: {users: User[]}) => {
+const roleColors: Record<User["role"], string> = {
+  admin: "blue",
+  agent: "purple",
+  superadmin: "green",
+};
+
+const columns: ColumnsType<User> = [
+  {
+    title: "User ID",
+    dataIndex: "user_id",
+    key: "user_id",
+  },
+  {
+    title: "Email",
+    dataIndex: "email",
+    key: "email",
+  },
+  {
+    title: "Role",
+    dataIndex: "role",
+    key: "role",
+    render: (role: User["role"]) => {
+      return <Tag color={roleColors[role]}>{role}</Tag>;
+    },
+  },
+  {
+    title: "Action",
+    key: "action",
+    render: () => <a>Disable</a>,
+  },
+];
+
+export const UserList = ({ users }: { users: User[] }) => {
   return (
     <Card className="w-full">
       {users.length === 0 ? (
         <p className="text-gray-500 text-sm">No users found.</p>
       ) : (
         <ul className="divide-y divide-gray-200">
-          {users.map(u => (
-            <li key={u.user_id} className="py-3 flex justify-between items-center">
-              <div>
-                <p className="text-sm text-gray-600">
-                  {u.first_name} {u.last_name}
-                </p>
-              </div>
-              <span
-                className={`text-xs font-medium px-3 py-1 rounded-full ${
-                  u.role === "admin"
-                  ? "text-blue-700"
-                  : "text-gray-700"
-                }`}
-              >
-                {u.role}
-              </span>
-            </li>
-          ))}
+          <Table
+            dataSource={users}
+            columns={columns}
+            rowKey="user_id"
+            className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
+          />
         </ul>
       )}
     </Card>
-  )
-}
+  );
+};

@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { userService } from "./axios";
-import type { AuthCallbackResponse, DisableForm, LoginResponse, LogoutResponse, SignUpForm } from "@/types";
+import type { AuthCallbackResponse, DisableForm, LoginResponse, LogoutResponse, CreateUserForm } from "@/types";
 
 export function useHealthCheck() {
   return useQuery({
@@ -73,7 +73,7 @@ export function useAuthenticated(access_token: string | null) {
 
 export function useCreateUser(access_token: string | null) {
   return useMutation({
-    mutationFn: async (signUpForm: SignUpForm) => {
+    mutationFn: async (signUpForm: CreateUserForm) => {
       console.log(signUpForm);
 
       if (!access_token) {

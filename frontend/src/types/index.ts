@@ -1,4 +1,4 @@
-export type UserRole = "admin" | "agent";
+type UserRole = "superadmin" | "admin" | "agent"
 
 export type AccountType = "Savings" | "Checking" | "Business";
 export type AccountStatus = "Active" | "Inactive" | "Pending";
@@ -92,13 +92,10 @@ export type AuthCallbackResponse = {
     } 
 }
 
-export type SignUpForm = {
+export type CreateUserForm = {
     email: string,
-    role: Role
+    role: UserRole
 }
-
-type Role = "superadmin" | "admin" | "agent"
-
 
 export type DisableForm = {
     username: string,
