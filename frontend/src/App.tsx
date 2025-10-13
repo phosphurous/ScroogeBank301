@@ -46,7 +46,6 @@ function App() {
                 </>
               }
             />
-            <Route path="/auth/logout" element={<LogoutPage />} />
             <Route path="/clients" element={<ClientsPage />} />
             <Route path="/clients/:clientId" element={<ClientPage />} />
             <Route
