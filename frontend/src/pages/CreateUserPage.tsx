@@ -2,20 +2,14 @@ import Button from "@/components/Button";
 import Card from "@/components/Card";
 import { Breadcrumb, Form, Input, Select, Space, type FormProps } from "antd";
 import { Link, useNavigate } from "react-router-dom"
-import { lengthRule, onlyLettersAndSpacesRule, requiredRule, validateEmailRule } from "@/utils/helper";
-import { createUser } from "@/api/users.query";
+import { requiredRule, validateEmailRule } from "@/utils/helper";
+import { useCreateUser } from "@/api/user.query";
+import type { CreateUserForm } from "@/types";
 
 type CurrentUserCtx = {
   role: "admin" | "agent";
   isRootAdmin: boolean;
 }
-
-type CreateUserInput = {
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: "admin" | "agent";
-};
 
 const { Option } = Select;
 
@@ -32,8 +26,10 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
   const currentUserRole: "admin" | "agent" = props?.role ?? "admin";
   const isRootAdmin: boolean = props?.isRootAdmin ?? false;
 
-  const [form] = Form.useForm<CreateUserInput>()
-  const { mutate } = createUser();
+  const access_token = sessionStorage.getItem("access_token");
+  
+  const [form] = Form.useForm<CreateUserForm>()
+  const { mutate } = useCreateUser(access_token);
   const navigate = useNavigate();
   
   if (currentUserRole !== "admin") {
@@ -64,13 +60,14 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
     )
   }
 
-  const onFinish: FormProps<CreateUserInput>["onFinish"] = (values: any) => {
+  const onFinish: FormProps<CreateUserForm>["onFinish"] = (values: any) => {
     const payload = isRootAdmin ? values : { ...values, role: "agent" as const }
 
     mutate(payload, {
-      onSuccess: () => {
+      onSuccess: (res) => {
         form.resetFields();
         navigate("/users");
+        console.log(res)
       },
       onError(error: any) {
         console.error("Failed to create user: ", error?.message ?? error)
@@ -78,7 +75,7 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
     })
   }
 
-  const onFinishFailed: FormProps<CreateUserInput>["onFinishFailed"] = (errorInfo: any) => {
+  const onFinishFailed: FormProps<CreateUserForm>["onFinishFailed"] = (errorInfo: any) => {
     console.log("Form failed: ", errorInfo)
   }
 
@@ -109,23 +106,7 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
             </p>
 
             <Card className="w-full">
-              <Form.Item<CreateUserInput>
-                label="First Name"
-                name="firstName"
-                rules={[requiredRule, ...lengthRule(2, 50), onlyLettersAndSpacesRule]}
-              > 
-                <Input />
-              </Form.Item>
-
-              <Form.Item<CreateUserInput>
-                label="Last Name"
-                name="lastName"
-                rules={[requiredRule, ...lengthRule(2, 50), onlyLettersAndSpacesRule]}
-              >
-                <Input />
-              </Form.Item>
-
-              <Form.Item<CreateUserInput>
+              <Form.Item<CreateUserForm>
                 label="Email"
                 name="email"
                 rules={[requiredRule, validateEmailRule]}
@@ -133,7 +114,7 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
                 <Input />
               </Form.Item>
 
-              <Form.Item<CreateUserInput>
+              <Form.Item<CreateUserForm>
                 label="Role"
                 name="role"
                 rules={[requiredRule]}
