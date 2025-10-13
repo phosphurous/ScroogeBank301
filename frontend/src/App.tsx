@@ -1,8 +1,9 @@
 import { Routes, Route } from "react-router-dom";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "react-hot-toast";
 
-import AuthPage from "./pages/[Sample]AuthPage";
+import AuthPage from "./pages/AuthPage";
 import ClientsPage from "./pages/ClientsPage";
 import PageNotFoundPage from "./pages/PageNotFoundPage";
 import Navbar from "./nav/Navbar";
@@ -26,21 +27,23 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ReactQueryDevtools />
+      <Navbar />
+      <Chatbot />
+      <Toaster />
       <div className="w-screen h-dvh">
-        <Navbar />
         <Routes>
-          <Route
-            path="/"
-            element={
-              <>
-                <p>konnichiwa</p>
-              </>
-            }
-          />
           <Route path="/auth/callback" element={<AuthRedirectPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/authenticated" element={<AuthenticatedPage />} />
           <Route element={<ProtectedRoute />}>
+            <Route
+              path="/"
+              element={
+                <>
+                  <p>konnichiwa</p>
+                </>
+              }
+            />
             <Route path="/auth/logout" element={<LogoutPage />} />
             <Route path="/clients" element={<ClientsPage />} />
             <Route path="/clients/:clientId" element={<ClientPage />} />
@@ -62,7 +65,6 @@ function App() {
           </Route>
           <Route path="*" element={<PageNotFoundPage />} />
         </Routes>
-        <Chatbot />
       </div>
     </QueryClientProvider>
   );
