@@ -28,6 +28,8 @@ public class Client {
 	@OneToMany(mappedBy = "client", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	private List<Account> accounts = new ArrayList<>();
+	
+	public Client() { }
 
 	public Client(String clientId, String firstName, String lastName, Date dob, String gender, String email,
 			String countryCode, String phoneNo, String address, String city, String state, String country, String postalCode) {
