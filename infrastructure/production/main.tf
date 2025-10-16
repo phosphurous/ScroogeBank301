@@ -69,6 +69,13 @@ module "ec2_instances" {
  }
 }
 
+module "frontend-s3" {
+  source = "../modules/frontend-s3"
+  build_path = "../../frontend/dist"
+  domain_name = "scrooge-g4t2.com"
+  bucket_name = "g4t2-frontend-bucket"
+}
+
 module "cognito" {
   source = "../modules/cognito"
 }
@@ -79,11 +86,3 @@ module "lambda_alert" {
   teams_webhook_url = var.teams_webhook_url
 }
 
-module "frontend-s3" {
-  source="../modules/frontend-s3"
-  count = 0 #skip
-
-  bucket_name = "g4t2-frontend-bucket"
-  build_path  = "../../frontend/dist"
-  domain_name = "scrooge-g4t2.com"
-}

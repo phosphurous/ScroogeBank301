@@ -1,6 +1,6 @@
 type UserRole = "superadmin" | "admin" | "agent"
 
-export type AccountType = "Savings" | "Checking" | "Business";
+export type AccountType = "Savings" | "Checking" | "Business" | "Investment" | "Student" | "Joint";
 export type AccountStatus = "Active" | "Inactive" | "Pending";
 
 export type TransactionType = "D" | "W"; // D = deposit, W = withdrawal

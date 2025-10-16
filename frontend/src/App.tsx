@@ -18,7 +18,6 @@ import AccountPage from "./pages/AccountPage";
 import AuthRedirectPage from "./pages/AuthRedirectPage";
 import CreateUserPage from "./pages/CreateUserPage";
 import AuthenticatedPage from "./pages/[Sample]AuthenticatedPage";
-import LogoutPage from "./pages/[Sample]LogoutPage";
 import { ProtectedRoute, ProtectedComponent } from "./nav/ProtectedRoute";
 
 const queryClient = new QueryClient();
