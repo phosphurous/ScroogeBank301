@@ -9,14 +9,24 @@ import {
 } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { classNames } from "../utils/helper";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useLogout } from "../api/user.query";
+import toast from "react-hot-toast";
+import { Spin } from "antd";
 
 const navigation = [
   { name: "Manage Users", href: "/users", current: false },
-  { name: "View Clients", href: "/clients", current: false }
+  { name: "View Clients", href: "/clients", current: false },
 ];
 
 export default function Navbar() {
+  const navigate = useNavigate();
+  const { data, isLoading, isError, error } = useLogout();
+
+  if (isError) {
+    toast.error(error.message || "An error occurred");
+  }
+
   return (
     <Disclosure as="nav" className="bg-white">
       <div className="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
@@ -37,7 +47,9 @@ export default function Navbar() {
             </DisclosureButton>
           </div>
           <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start">
-            <p className="poppins-semibold text-xl"><Link to="/">Scrooge</Link></p>
+            <p className="poppins-semibold text-xl">
+              <Link to="/">Scrooge</Link>
+            </p>
 
             <div className="hidden sm:ml-6 sm:block">
               <div className="flex space-x-4">
@@ -93,12 +105,23 @@ export default function Navbar() {
                   </a>
                 </MenuItem>
                 <MenuItem>
-                  <a
-                    href="#"
-                    className="block px-4 py-2 text-sm text-gray-700 data-focus:bg-gray-100 data-focus:outline-hidden"
-                  >
-                    Sign out
-                  </a>
+                  {isLoading ? (
+                    <Spin />
+                  ) : (
+                    <button
+                      onClick={() => {
+                        sessionStorage.removeItem("access_token");
+                        sessionStorage.removeItem("refresh_token");
+
+                        if (data?.data.logout_url) {
+                          navigate(data?.data.logout_url);
+                        }
+                      }}
+                      className="w-full text-left block px-4 py-2 text-sm text-gray-700 data-focus:bg-gray-100 data-focus:outline-hidden"
+                    >
+                      Sign out
+                    </button>
+                  )}
                 </MenuItem>
               </MenuItems>
             </Menu>

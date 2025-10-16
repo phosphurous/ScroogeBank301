@@ -20,17 +20,10 @@ import {
 } from "../utils/helper";
 import { Link, useNavigate } from "react-router-dom";
 import { createClient } from "../api/clients.query";
+import { formLayout, formTailLayout } from "../utils/layout";
 
 const { Option } = Select;
 
-const layout = {
-  labelCol: { span: 8 },
-  wrapperCol: { span: 8 },
-};
-
-const tailLayout = {
-  wrapperCol: { offset: 8, span: 16 },
-};
 const prefixSelector = (
   <Form.Item name="countryCode" noStyle rules={[requiredRule]}>
     <Select style={{ width: 90 }}>
@@ -70,7 +63,7 @@ export default function CreateClientPage() {
 
   return (
     <Form
-      {...layout}
+      {...formLayout}
       form={form}
       onFinish={onFinish}
       onFinishFailed={onFinishFailed}
@@ -180,7 +173,7 @@ export default function CreateClientPage() {
             >
               <Input />
             </Form.Item>
-            <Form.Item {...tailLayout} style={{ marginBottom: 0 }}>
+            <Form.Item {...formTailLayout} style={{ marginBottom: 0 }}>
               <Space>
                 <Button type="secondary">
                   <Link to="/clients">
