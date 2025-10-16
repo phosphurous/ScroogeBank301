@@ -18,7 +18,7 @@ services:
       - "5173:5173"  # Vite's default port
     environment:
       - VITE_CLIENT_SERVICE=http://localhost:8080/api
-      - VITE_CHATBOT_SERVICE=http://localhost:8080
+      - VITE_CHATBOT_SERVICE=http://localhost:8002
       - VITE_USER_SERVICE=http://localhost:8080/api/users
     command: npm run dev -- --host
 
@@ -58,6 +58,19 @@ services:
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent
 
+    networks:
+      - shared-net
+
+  chatbot-service:
+    container_name: chatbot
+    build:
+      context: ./backend/api/chatbot
+      dockerfile: Dockerfile
+    environment:
+      - GEMINI_API_KEY=
+      - FRONTEND_ORIGIN=http://localhost:5173
+    ports:
+      - "8002:8002" 
     networks:
       - shared-net
 
