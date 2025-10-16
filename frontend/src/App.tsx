@@ -18,54 +18,57 @@ import AccountPage from "./pages/AccountPage";
 import AuthRedirectPage from "./pages/AuthRedirectPage";
 import CreateUserPage from "./pages/CreateUserPage";
 import AuthenticatedPage from "./pages/[Sample]AuthenticatedPage";
-import { ProtectedRoute, ProtectedComponent } from "./nav/ProtectedRoute";
+import { ProtectedRoute, ProtectedComponent } from "./context/ProtectedRoute";
+import { AuthProvider } from "./context/AuthContext";
 
 const queryClient = new QueryClient();
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ReactQueryDevtools />
-      <ProtectedComponent>
-        <Navbar />
-        <Chatbot />
+      <AuthProvider>
+        <ReactQueryDevtools />
         <Toaster />
-      </ProtectedComponent>
-      <div className="w-screen h-dvh">
-        <Routes>
-          <Route path="/auth/callback" element={<AuthRedirectPage />} />
-          <Route path="/auth" element={<AuthPage />} />
-          <Route path="/authenticated" element={<AuthenticatedPage />} />
-          <Route element={<ProtectedRoute />}>
-            <Route
-              path="/"
-              element={
-                <>
-                  <p>konnichiwa</p>
-                </>
-              }
-            />
-            <Route path="/clients" element={<ClientsPage />} />
-            <Route path="/clients/:clientId" element={<ClientPage />} />
-            <Route
-              path="/clients/:clientId/accounts/create"
-              element={<CreateAccountPage />}
-            />
-            <Route
-              path="/clients/:clientId/accounts/:accountId"
-              element={<AccountPage />}
-            />
-            <Route
-              path="/clients/:clientId/edit"
-              element={<EditClientPage />}
-            />
-            <Route path="/clients/create" element={<CreateClientPage />} />
-            <Route path="/users" element={<UsersPage />} />
-            <Route path="/users/create" element={<CreateUserPage />} />
-          </Route>
-          <Route path="*" element={<PageNotFoundPage />} />
-        </Routes>
-      </div>
+        <ProtectedComponent>
+          <Navbar />
+          <Chatbot />
+        </ProtectedComponent>
+        <div className="w-screen h-dvh">
+          <Routes>
+            <Route path="/auth/callback" element={<AuthRedirectPage />} />
+            <Route path="/auth" element={<AuthPage />} />
+            <Route path="/authenticated" element={<AuthenticatedPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route
+                path="/"
+                element={
+                  <>
+                    <p>konnichiwa</p>
+                  </>
+                }
+              />
+              <Route path="/clients" element={<ClientsPage />} />
+              <Route path="/clients/:clientId" element={<ClientPage />} />
+              <Route
+                path="/clients/:clientId/accounts/create"
+                element={<CreateAccountPage />}
+              />
+              <Route
+                path="/clients/:clientId/accounts/:accountId"
+                element={<AccountPage />}
+              />
+              <Route
+                path="/clients/:clientId/edit"
+                element={<EditClientPage />}
+              />
+              <Route path="/clients/create" element={<CreateClientPage />} />
+              <Route path="/users" element={<UsersPage />} />
+              <Route path="/users/create" element={<CreateUserPage />} />
+            </Route>
+            <Route path="*" element={<PageNotFoundPage />} />
+          </Routes>
+        </div>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

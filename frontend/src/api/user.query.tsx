@@ -68,6 +68,7 @@ export function useAuthenticated(access_token: string | null) {
       );
       return response.data;
     },
+    retry: false, // Do not retry on failure
   });
 }
 
