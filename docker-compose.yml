@@ -61,6 +61,58 @@ services:
     networks:
       - shared-net
 
+  #Transaction Database
+  transaction-db:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      retries: 5
+    networks:
+      - shared-net
+
+  #Transaction Service
+  transaction-service:
+    build: 
+      context: ./backend/api/transaction
+      dockerfile: Dockerfile
+    container_name: transaction-service
+    depends_on:
+      transaction-db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO}
+      SPRING_JPA_SHOW_SQL: ${SPRING_JPA_SHOW_SQL}
+      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: ${SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT}
+
+      SFTP_HOST: ${SFTP_HOST}
+      SFTP_PORT: ${SFTP_PORT}
+      SFTP_USER: ${SFTP_USER}
+      SFTP_PASSWORD: ${SFTP_PASSWORD}
+      SFTP_REMOTE_DIRECTORY: ${SFTP_REMOTE_DIRECTORY}
+      SFTP_LOCAL_DIRECTORY: ${SFTP_LOCAL_DIRECTORY}
+      SFTP_FILENAME: ${SFTP_FILENAME}
+    ports:
+      - "8081:8080" 
+    networks:
+      - shared-net
+
+volumes:
+  pgdata:
+
 networks:
   shared-net:
     external: true
