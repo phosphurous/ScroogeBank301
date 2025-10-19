@@ -1,8 +1,27 @@
+type UserRole = "superadmin" | "admin" | "agent"
+
 export type AccountType = "Savings" | "Checking" | "Business";
 export type AccountStatus = "Active" | "Inactive" | "Pending";
 
 export type TransactionType = "D" | "W"; // D = deposit, W = withdrawal
 export type TransactionStatus = "completed" | "pending" | "failed";
+
+export type CrudOperation = "create" | "read" | "update" | "delete";
+
+export type Pagination = {
+  page: number;
+  size: number;
+  q?: string
+};
+
+
+export type User = {
+  user_id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  role: UserRole;
+}
 
 export type Account = {
   accountId: string;
@@ -41,6 +60,15 @@ export type Client = {
   countryCode: string;
 }
 
+export type Log = {
+  crud_operation: CrudOperation;
+  attribute_name: string;
+  before_value: string;
+  after_value: string;
+  agent_id: string;
+  client_id: string;
+  datetime: Date;
+}
 
 export type LoginResponse = {
     message:string,
@@ -64,13 +92,10 @@ export type AuthCallbackResponse = {
     } 
 }
 
-export type SignUpForm = {
+export type CreateUserForm = {
     email: string,
-    role: Role
+    role: UserRole
 }
-
-type Role = "superadmin" | "admin" | "agent"
-
 
 export type DisableForm = {
     username: string,

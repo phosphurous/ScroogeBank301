@@ -1,3 +1,20 @@
+## How to run locally
+Spin up localstack container
+```
+cd infrastructure
+docker compose up 
+cd production
+terraform init
+terraform apply
+```
+- Running `terraform apply` outputs `cognito_client_id` and `user_pool_id`
+- Add this into `.env`
+
+Run user service 
+```
+cargo run
+```
+
 $env:RUST_LOG="actix_web=debug,actix_server=debug,users=debug"; cargo run
 
 
