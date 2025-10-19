@@ -51,9 +51,8 @@ services:
     - LOCALSTACK_SELF_DOMAIN=http://localhost:8080
     - PRODUCTION_SELF_DOMAIN=http://localhost:8080
     
-    - AWS_REGION=ap-southeast-1
-    - AWS_COGNITO_USER_POOL_ID=jssvgun8ybgyw8bh4ub2ww6x3d
-    - AWS_COGNITO_USER_POOL_CLIENT_ID=ap-southeast-1_22b46ba53e5e472c918935d9bbcdf8c2
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=
+    - AWS_COGNITO_USER_POOL_ID=
     - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent
