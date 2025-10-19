@@ -47,6 +47,19 @@ pub async fn get_user_info(
         .await
         .map_err(|e| format!("Failed to get user info: {}", e))?;
 
+    let groups_resp = cognito_client
+        .admin_list_groups_for_user()
+        .user_pool_id(user_pool_id)
+        .username(username)
+        .send()
+        .await
+        .map_err(|e| format!("Failed to get user info: {}", e))?;
+    let groups: Vec<String> = groups_resp
+            .groups()
+            .iter()
+            .filter_map(|g| g.group_name().map(|s| s.to_string()))
+            .collect();
+
     let user_status = resp.user_status.map(|status| status.as_str().to_string());
     let is_enabled = resp.enabled;
 
@@ -70,7 +83,8 @@ pub async fn get_user_info(
         username: resp.username,
         user_status,
         attributes,
-        is_enabled
+        is_enabled,
+        groups
     })
 }
 
