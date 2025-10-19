@@ -16,9 +16,7 @@ export default UserServicePage
 
 
 const CreateUserComponent = () => {
-  const access_token = sessionStorage.getItem("access_token");
-
-  const { mutate } = useCreateUser(access_token);
+  const { mutate } = useCreateUser();
 
   return (
     <div>
@@ -40,8 +38,7 @@ const CreateUserComponent = () => {
 }
 
 const DisableUserComponent = () => {
-  const access_token = sessionStorage.getItem("access_token");
-  const { mutate } = useDisableUser(access_token);
+  const { mutate } = useDisableUser();
 
   return (
     <div>
