@@ -1,13 +1,15 @@
 
-use actix_web::{dev::{ServiceFactory, ServiceRequest, ServiceResponse}, get, post, web, HttpMessage, HttpRequest, HttpResponse };
+use actix_web::{dev::{ServiceFactory, ServiceRequest, ServiceResponse}, get, post, web, HttpMessage, HttpRequest, HttpResponse, Responder };
 use log::logger;
+use paginator_actix::{PaginationQuery, PaginatedJson};
+
 use crate::{
     config::init::AppConfigWithAwsClients, error::ServiceError, models::{
         response::ResponseBody, user::{DisableForm, LoginForm, SignUpForm}
     }, 
     services::{
         user_service::{self, authenticate_with_mfa, get_token}, 
-        user_utils::{get_user_info, get_user_roles}
+        user_utils::{get_user_info, get_user_roles, UserRole}
     }, 
     utils::{ 
         authorisation::authorisation_check, 
@@ -27,6 +29,7 @@ pub fn admin_scope(jwks: Jwks, client_id: String, issuer: String) -> actix_web::
         .wrap(AuthMiddleware::new(jwks, client_id, issuer))
         .service(create_user)
         .service(disable_user)
+        .service(get_users)
         // .service(update_user)
 }
 
@@ -106,7 +109,7 @@ async fn logout(
 #[get("/auth/callback")]
 async fn login_callback(
     query: web::Query<std::collections::HashMap<String, String>>,
-    config: web::Data<AppConfigWithAwsClients>
+    config: web::Data<AppConfigWithAwsClients>,
 ) -> Result<HttpResponse, ServiceError> {
     if let Some(code) = query.get("code") {
         let token = get_token(&config.into_inner(), code)
@@ -155,6 +158,48 @@ async fn disable_user(
 
     match user_service::change_user_status(&disable_form, &config).await {
         Ok(user) => Ok(HttpResponse::Ok().json(ResponseBody::new("user status modified", user))),
+        Err(message) => Err(ServiceError::BadRequest { error_message: (message) }),
+    }
+}
+
+
+// query params: ?page=1&per_page=10
+#[get("/usergroup/{role}")]
+async fn get_users(
+    req: HttpRequest,
+    path: web::Path<(UserRole)>,
+    query: web::Query<PaginationQuery>,
+    config: web::Data<AppConfigWithAwsClients>,
+) -> Result<HttpResponse, ServiceError> {
+    let extensions = req.extensions();
+    let pagination_params = query.as_params();
+    let role = path.into_inner();
+    // log::debug!("role {}", role);
+
+
+    let claims = extensions.get::<Claims>().ok_or_else(|| {
+        ServiceError::Unauthorized { error_message: "Missing auth claims".to_string() }
+    })?;
+    let username = &claims.username;
+    let user_roles = get_user_roles(&config.aws_cognito_client, &config.aws_cognito_user_pool_id, username).await.map_err(|e| {
+        ServiceError::BadRequest {
+            error_message: format!("{}", e),
+        }
+    })?;
+    authorisation_check(&UserRole::Admin, &user_roles)?;
+
+    let start = pagination_params.offset() as usize;
+    let page_size = pagination_params.per_page as usize;
+    
+    match user_service::get_users(&config, &UserRole::Admin).await {
+        Ok(all_users) => {
+                // Apply manual slicing using pagination data
+            let length = all_users.len();
+            let end = std::cmp::min(start + page_size, length);
+            let paginated_json = PaginatedJson::new(all_users[start..end].to_vec(), &pagination_params, length as u32);
+            let res = paginated_json.respond_to(&req);
+            Ok(res)
+        },
         Err(message) => Err(ServiceError::BadRequest { error_message: (message) }),
     }
 }
