@@ -1,6 +1,5 @@
 use actix_cors::Cors;
 use actix_web::{ web, get, App, HttpResponse, HttpServer, Responder, http::header, middleware::Logger };
-use aws_config::imds::client;
 
 use crate::{
     config::init::AppConfigWithAwsClients, utils::middlewares::authentication::fetch_jwks, 
@@ -27,6 +26,7 @@ async fn main() -> std::io::Result<()> {
     let updated_app_config: AppConfigWithAwsClients = config::init::inject_aws_clients(app_config).await.expect("Failed to initialize OAuth client");
     let shared_app_config = web::Data::new(updated_app_config.clone());
     
+    // http://localhost:4566/ap-southeast-1_cc3dfb8834a34bb8bf6c20f3d01aa30d/.well-known/jwks.json
     let jwks = fetch_jwks(&updated_app_config).await.unwrap();
     let issuer = format!("{}/{}", &updated_app_config.cognito_endpoint, &updated_app_config.aws_cognito_user_pool_id);
 
