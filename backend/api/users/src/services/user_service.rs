@@ -1,4 +1,5 @@
-use aws_sdk_cognitoidentityprovider::types::{AttributeType, AuthFlowType, ChallengeNameType, SoftwareTokenMfaSettingsType};
+use aws_config::default_provider::app_name;
+use aws_sdk_cognitoidentityprovider::{operation::admin_list_groups_for_user, types::{AttributeType, AuthFlowType, ChallengeNameType, SoftwareTokenMfaSettingsType}};
 use oauth2::{
     basic::BasicTokenType, 
     reqwest, CsrfToken, EmptyExtraTokenFields, PkceCodeChallenge, StandardTokenResponse
@@ -7,7 +8,7 @@ use oauth2::{
 use crate::{
     config::init::AppConfigWithAwsClients, 
     models::user::{
-        AuthenticatedResponse, DisableForm, SignUpForm, User, UserConfigStatus
+        AuthenticatedResponse, DisableForm, MinUserDetails, SignUpForm, User, UserConfigStatus
     }, 
     services::user_utils::{get_user_info, UserRole}
 };
@@ -56,16 +57,17 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
             .send()
             .await
             .map_err(|e| format!("Failed to add user to group {}: {}", app_config.aws_cognito_admin_group_name.clone(), e))?;
+    }else if role == UserRole::Agent{
+        // Add user to agent group
+        cognito_client
+            .admin_add_user_to_group()
+            .user_pool_id(user_pool_id)
+            .username(email)
+            .group_name(app_config.aws_cognito_agent_group_name.clone())
+            .send()
+            .await
+            .map_err(|e| format!("Failed to add user to group {}: {}", app_config.aws_cognito_agent_group_name.clone(), e))?;
     }
-    // Add user to agent group
-    cognito_client
-        .admin_add_user_to_group()
-        .user_pool_id(user_pool_id)
-        .username(email)
-        .group_name(app_config.aws_cognito_agent_group_name.clone())
-        .send()
-        .await
-        .map_err(|e| format!("Failed to add user to group {}: {}", app_config.aws_cognito_agent_group_name.clone(), e))?;
 
     cognito_client
         .admin_set_user_mfa_preference()
@@ -89,6 +91,42 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
 
     // Err(format!("user {} already registered", email))
 }
+
+pub async fn get_users(
+    app_config: &AppConfigWithAwsClients,
+    role: &UserRole
+) -> Result<Vec<MinUserDetails>, String> {
+    let cognito_client = app_config.aws_cognito_client.clone();
+    let user_pool_id = app_config.aws_cognito_user_pool_id.as_str();
+    let group_name = match role {
+        UserRole::Superadmin => app_config.aws_cognito_superadmin_group_name.as_str(),
+        UserRole::Admin => app_config.aws_cognito_admin_group_name.as_str(),
+        UserRole::Agent => app_config.aws_cognito_agent_group_name.as_str(),
+    };
+    let res = cognito_client
+        .list_users_in_group()
+        .user_pool_id(user_pool_id)
+        .group_name(group_name)
+        .send()
+        .await
+        .map_err(|e| format!{"failed to retrieve admins, {}", e})?;
+
+    let mut users: Vec<MinUserDetails> = vec!();
+    for user in res.users() {
+        users.push(MinUserDetails{
+            username: user.username().unwrap_or_default().to_string(),
+            email: user.attributes().iter()
+                    .find(|attr| attr.name() == "email")
+                    .and_then(|attr| attr.value())
+                    .unwrap_or_default()
+                    .to_string(),
+            is_enabled: user.enabled()
+        });
+    }
+    // log::debug!("next tkoen: {}", res.next_token.clone().unwrap_or_default());
+    Ok(users)
+}
+
 
 pub async fn login(app_config: &AppConfigWithAwsClients) -> Result<String, String> {
     
