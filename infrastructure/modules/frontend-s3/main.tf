@@ -179,7 +179,7 @@ resource "aws_cloudfront_distribution" "frontend" {
 
 # # ACM Certificate 
 # data "aws_acm_certificate" "frontend" {
-#   region   = "us-east-1"
+#   region   = "ap-southeast-1"
 #   domain   = "*.${var.domain_name}"
 #   statuses = ["ISSUED"]
 # }

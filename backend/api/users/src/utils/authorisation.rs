@@ -8,7 +8,7 @@ pub fn authorisation_check(
     // create a superuser not allowed
         UserRole::Superadmin => {
                 return Err(ServiceError::BadRequest {
-                error_message: "Not allowed to create superadmin".to_string(),
+                error_message: "Not allowed to tamper superadmin".to_string(),
             });
         },
 

@@ -20,3 +20,6 @@ serde_json = "1.0.145"
 jsonwebtoken = "9.3.1"
 futures-util = "0.3.31"
 reqwest = {version = "0.12.23",features = ["json"]}
+paginator-actix = {version = "0.2.0"}
+paginator-rs = "0.2"
+paginator-utils = "0.2"
