@@ -7,54 +7,16 @@ import { getUsers } from "@/api/user.query";
 import Card from "@/components/Card";
 import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 
-const users: User[] = [
-  {
-    user_id: "1",
-    first_name: "Alice",
-    last_name: "Tan",
-    email: "alice@example.com",
-    role: "admin",
-  },
-  {
-    user_id: "2",
-    first_name: "Bob",
-    last_name: "Lim",
-    email: "bob@example.com",
-    role: "agent",
-  },
-  {
-    user_id: "3",
-    first_name: "Clara",
-    last_name: "Ng",
-    email: "clara@example.com",
-    role: "admin",
-  },
-];
-
-const roleColors: Record<User["role"], string> = {
-  admin: "blue",
-  agent: "purple",
-  superadmin: "green",
-};
-
 const columns: ColumnsType<User> = [
   {
     title: "User ID",
-    dataIndex: "user_id",
-    key: "user_id",
+    dataIndex: "username",
+    key: "username",
   },
   {
     title: "Email",
     dataIndex: "email",
     key: "email",
-  },
-  {
-    title: "Role",
-    dataIndex: "role",
-    key: "role",
-    render: (role: User["role"]) => {
-      return <Tag color={roleColors[role]}>{role}</Tag>;
-    },
   },
   {
     title: "Action",
@@ -86,7 +48,7 @@ export default function UsersPage() {
 
   // Pagination handler
   const handleTableChange = (pagination: TablePaginationConfig) => {
-    setPage((pagination.current ?? 1) - 1);
+    setPage(pagination.current ?? 1);
     setSize(pagination.pageSize || 10);
   };
 
@@ -110,25 +72,19 @@ export default function UsersPage() {
         </div>
 
         <Card className="w-full">
-          {users.length === 0 ? (
-            <p className="text-gray-500 text-sm">No users found.</p>
-          ) : (
-            <ul className="divide-y divide-gray-200">
-              <Table
-                dataSource={users}
-                columns={columns}
-                rowKey="user_id"
-                className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
-                loading={isPending}
-                pagination={{
-                  current: page + 1,
-                  pageSize: size,
-                  total: data?.total,
-                }}
-                onChange={handleTableChange}
-              />
-            </ul>
-          )}
+          <Table
+            dataSource={data?.data ?? []}
+            columns={columns}
+            rowKey="username"
+            className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
+            loading={isPending}
+            pagination={{
+              current: page,
+              pageSize: size,
+              total: data?.total,
+            }}
+            onChange={handleTableChange}
+          />
         </Card>
       </div>
     </div>
