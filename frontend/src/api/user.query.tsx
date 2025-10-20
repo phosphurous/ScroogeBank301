@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { userService } from "./axios";
 import type { AuthCallbackResponse, DisableForm, LoginResponse, LogoutResponse, CreateUserForm } from "@/types";
 
@@ -53,48 +53,52 @@ export function useAuthCallback(code: string | null) {
 
 export function useAuthenticated(access_token: string | null) {
   return useQuery({
+    enabled: !!access_token,
     queryKey: ["user", "authenticated", access_token],
-    queryFn: async () => {
-      if (!access_token) {
-        throw new Error("No access token provided"); 
-      }
-      const response = await userService.get(
-        `/authenticated`,
-        {
-          headers: {
-            Authorization: `Bearer ${access_token}`,
-          },
-        }
-      );
-      return response.data;
+    queryFn: async () =>
+      (
+        await userService.get(`/authenticated`, {
+          headers: { Authorization: `Bearer ${access_token}` },
+        })
+      ).data,
+    staleTime: 60_000,
+    retry: (count, err: any) => {
+      const status = err?.response?.status;
+      return !(status === 401 || status === 403) && count < 2;
     },
   });
 }
 
 export function useCreateUser() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (signUpForm: CreateUserForm) => {
-      console.log(signUpForm);
-
-      const response = await userService.post(
-        `/admin/create`,
-        signUpForm
-      );
+      const response = await userService.post("/admin/create", signUpForm);
       return response.data;
     },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] })
+    },
+    onError: (error: any) => {
+      console.error("Create failed",
+        error?.response?.status,
+        error?.response?.data,
+        error?.response?.headers
+      );
+    }
   });
 }
 
 export function useDisableUser() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (disableForm: DisableForm) => {
-      console.log(disableForm);
-
-      const response = await userService.post(
-        `/admin/disable`,
-        disableForm
-      );
+      const response = await userService.post(`/admin/disable`, disableForm);
+      console.log(response);
       return response.data;
     },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+    }
   });
 }

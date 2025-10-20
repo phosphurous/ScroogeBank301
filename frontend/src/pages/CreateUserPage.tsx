@@ -27,7 +27,7 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
   const isRootAdmin: boolean = props?.isRootAdmin ?? false;
 
   const [form] = Form.useForm<CreateUserForm>()
-  const { mutate } = useCreateUser();
+  const { mutateAsync: createUser, isPending } = useCreateUser();
   const navigate = useNavigate();
   
   if (currentUserRole !== "admin") {
@@ -58,19 +58,12 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
     )
   }
 
-  const onFinish: FormProps<CreateUserForm>["onFinish"] = (values: any) => {
-    const payload = isRootAdmin ? values : { ...values, role: "agent" as const }
-
-    mutate(payload, {
-      onSuccess: (res) => {
-        form.resetFields();
-        navigate("/users");
-        console.log(res)
-      },
-      onError(error: any) {
-        console.error("Failed to create user: ", error?.message ?? error)
-      },
-    })
+  const onFinish: FormProps<CreateUserForm>["onFinish"] = async (values: any) => {
+    const payload = isRootAdmin ? values : { ...values, role: "agent" as const };
+    console.log(payload)
+    await createUser(payload);
+    form.resetFields();
+    navigate("/users", { replace: true });
   }
 
   const onFinishFailed: FormProps<CreateUserForm>["onFinishFailed"] = (errorInfo: any) => {
@@ -137,7 +130,7 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
                       <p>Cancel</p>
                     </Link>
                   </Button>
-                  <Button htmlType="submit">Create</Button>
+                  <Button htmlType="submit" loading={isPending}>Create</Button>
                 </Space>
               </Form.Item>
             </Card>

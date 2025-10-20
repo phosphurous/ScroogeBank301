@@ -51,8 +51,8 @@ services:
     - LOCALSTACK_SELF_DOMAIN=http://localhost:8080
     - PRODUCTION_SELF_DOMAIN=http://localhost:8080
     
-    - AWS_COGNITO_USER_POOL_CLIENT_ID=
-    - AWS_COGNITO_USER_POOL_ID=
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=j0stcc4gpgbugi3ipic0gppyj8
+    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_5b06849b3cd8451fb1a93f2b113efb0b
     - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent
@@ -60,57 +60,57 @@ services:
     networks:
       - shared-net
 
-  #Transaction Database
-  transaction-db:
-    image: postgres:15
-    container_name: postgres-db
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      TZ: ${TZ}
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
-      interval: 5s
-      retries: 5
-    networks:
-      - shared-net
+#   #Transaction Database
+#   transaction-db:
+#     image: postgres:15
+#     container_name: postgres-db
+#     environment:
+#       POSTGRES_DB: ${POSTGRES_DB}
+#       POSTGRES_USER: ${POSTGRES_USER}
+#       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+#       TZ: ${TZ}
+#     ports:
+#       - "5432:5432"
+#     volumes:
+#       - pgdata:/var/lib/postgresql/data
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+#       interval: 5s
+#       retries: 5
+#     networks:
+#       - shared-net
 
-  #Transaction Service
-  transaction-service:
-    build: 
-      context: ./backend/api/transaction
-      dockerfile: Dockerfile
-    container_name: transaction-service
-    depends_on:
-      transaction-db:
-        condition: service_healthy
-    environment:
-      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
-      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
-      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
-      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO}
-      SPRING_JPA_SHOW_SQL: ${SPRING_JPA_SHOW_SQL}
-      SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: ${SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT}
+#   #Transaction Service
+#   transaction-service:
+#     build: 
+#       context: ./backend/api/transaction
+#       dockerfile: Dockerfile
+#     container_name: transaction-service
+#     depends_on:
+#       transaction-db:
+#         condition: service_healthy
+#     environment:
+#       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+#       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+#       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
+#       SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO}
+#       SPRING_JPA_SHOW_SQL: ${SPRING_JPA_SHOW_SQL}
+#       SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: ${SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT}
 
-      SFTP_HOST: ${SFTP_HOST}
-      SFTP_PORT: ${SFTP_PORT}
-      SFTP_USER: ${SFTP_USER}
-      SFTP_PASSWORD: ${SFTP_PASSWORD}
-      SFTP_REMOTE_DIRECTORY: ${SFTP_REMOTE_DIRECTORY}
-      SFTP_LOCAL_DIRECTORY: ${SFTP_LOCAL_DIRECTORY}
-      SFTP_FILENAME: ${SFTP_FILENAME}
-    ports:
-      - "8081:8080" 
-    networks:
-      - shared-net
+#       SFTP_HOST: ${SFTP_HOST}
+#       SFTP_PORT: ${SFTP_PORT}
+#       SFTP_USER: ${SFTP_USER}
+#       SFTP_PASSWORD: ${SFTP_PASSWORD}
+#       SFTP_REMOTE_DIRECTORY: ${SFTP_REMOTE_DIRECTORY}
+#       SFTP_LOCAL_DIRECTORY: ${SFTP_LOCAL_DIRECTORY}
+#       SFTP_FILENAME: ${SFTP_FILENAME}
+#     ports:
+#       - "8081:8080" 
+#     networks:
+#       - shared-net
 
-volumes:
-  pgdata:
+# volumes:
+#   pgdata:
 
 networks:
   shared-net:

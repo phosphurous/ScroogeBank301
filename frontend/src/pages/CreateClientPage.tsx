@@ -8,6 +8,7 @@ import {
   DatePicker,
   Breadcrumb,
   type FormProps,
+  message
 } from "antd";
 import type { Client } from "@/types";
 import {
@@ -42,19 +43,24 @@ const prefixSelector = (
 
 export default function CreateClientPage() {
   const [form] = Form.useForm();
-  const { mutate } = createClient();
+  const { mutateAsync, isPending } = createClient();
   const navigate = useNavigate();
+  console.log("hello")
 
-  const onFinish: FormProps<Client>["onFinish"] = (values: Client) => {
-    mutate(values, {
-      onSuccess: () => {
-        form.resetFields();
-        navigate("/clients");
-      },
-      onError: (error: Error) => {
-        console.log(error.message);
-      },
-    });
+  const onFinish: FormProps<Client>["onFinish"] = async (values: Client) => {
+    const payload = { 
+      ...values,
+      phoneNo: `${values.countryCode}${values.phoneNo}`,
+    };
+
+    try {
+      await mutateAsync(payload);
+      form.resetFields();
+      navigate("/clients", { replace: true });
+    } catch(err: any) {
+      message.error(err?.message ?? "Failed to create client");
+    }
+    
   };
 
   const onFinishFailed: FormProps<Client>["onFinishFailed"] = (errorInfo) => {
@@ -180,7 +186,7 @@ export default function CreateClientPage() {
                     <p>Cancel</p>
                   </Link>
                 </Button>
-                <Button htmlType="submit">Submit</Button>
+                <Button htmlType="submit" loading={isPending}>Submit</Button>
               </Space>
             </Form.Item>
           </Card>
