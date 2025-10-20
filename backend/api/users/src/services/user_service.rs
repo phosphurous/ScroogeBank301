@@ -289,9 +289,9 @@ pub fn logout(
 ) -> Result<String, String> {
     let client_id = &app_config.aws_cognito_user_pool_client_id;
     let logout_uri = format!("{}/auth/logout", app_config.fe_domain);
-    let cognito_domain = &app_config.login_domain;
+    
 
     Ok(format!(
-        "{}/_aws/cognito-idp/logout?client_id={}&logout_uri={}", cognito_domain, client_id, logout_uri
+        "{}/logout?client_id={}&logout_uri={}", &app_config.logout_endpoint, client_id, logout_uri
     ))
 }
