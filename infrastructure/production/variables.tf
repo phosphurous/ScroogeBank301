@@ -53,3 +53,9 @@ variable "teams_webhook_url" {
   type        = string
   sensitive   = true
 }
+
+variable "admin_email" {
+  description = "Email to use when creating admin"
+  type        = string
+  sensitive   = true
+}

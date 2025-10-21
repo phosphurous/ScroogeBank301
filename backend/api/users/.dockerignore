@@ -8,3 +8,4 @@ dockerfile
 **/*.swp
 .env
 .dev.env
+integration-testing/

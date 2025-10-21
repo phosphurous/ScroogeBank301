@@ -14,10 +14,12 @@ use oauth2::{
 #[derive(Clone)]
 pub struct AppConfig {
     pub deploy_env: String,
-    pub cognito_endpoint: String,
-    pub login_domain: String,
+    pub iss_endpoint: String,
+    pub token_endpoint: String,
+    pub jwk_endpoint: String,
+    pub login_endpoint: String,
+    pub logout_endpoint: String,
     pub cognito_client_endpoint: String,
-    pub self_domain: String,
     pub fe_domain: String,
 
     pub aws_region: String,
@@ -40,9 +42,9 @@ pub fn init_env() -> AppConfig{
     dotenv().ok();
     let deploy_env = env::var("DEPLOY_ENV").expect("DEPLOY_ENV not found");
     
-    let cognito_endpoint: String = match deploy_env.as_str() {
-        "local" => env::var("LOCALSTACK_COGNITO_ENDPOINT").expect("LOCALSTACK_COGNITO_ENDPOINT not found"),
-        "production" => env::var("PRODUCTION_COGNITO_ENDPOINT").expect("PRODUCTION_COGNITO_ENDPOINT not found"),
+    let iss_endpoint: String = match deploy_env.as_str() {
+        "local" => env::var("LOCALSTACK_ISS_ENDPOINT").expect("LOCALSTACK_ISS_ENDPOINT not found"),
+        "production" => env::var("PRODUCTION_ISS_ENDPOINT").expect("PRODUCTION_ISS_ENDPOINT not found"),
         other => panic!("Unsupported DEPLOY_ENV value: {}", other),
     };
     let cognito_client_endpoint: String = match deploy_env.as_str() {
@@ -50,16 +52,29 @@ pub fn init_env() -> AppConfig{
         "production" => env::var("PRODUCTION_COGNITO_CLIENT_ENDPOINT").expect("PRODUCTION_COGNITO_CLIENT_ENDPOINT not found"),
         other => panic!("Unsupported DEPLOY_ENV value: {}", other),
     };
-    let login_domain: String = match deploy_env.as_str() {
-        "local" => env::var("LOCALSTACK_LOGIN_ENDPOINT").expect("LOCALSTACK_LOGIN_ENDPOINT not found"),
-        "production" => env::var("PRODUCTION_LOGIN_ENDPOINT").expect("PRODUCTION_LOGIN_ENDPOINT not found"),
+    let token_endpoint: String = match deploy_env.as_str() {
+        "local" => format!("{}/_aws/cognito-idp", &cognito_client_endpoint),
+        "production" => cognito_client_endpoint.clone(),
         other => panic!("Unsupported DEPLOY_ENV value: {}", other),
     };
-    let self_domain: String = match deploy_env.as_str() {
-        "local" => env::var("LOCALSTACK_SELF_DOMAIN").expect("LOCALSTACK_SELF_DOMAIN not found"),
-        "production" => env::var("PRODUCTION_SELF_DOMAIN").expect("PRODUCTION_SELF_DOMAIN not found"),
+
+
+    let jwk_endpoint: String = match deploy_env.as_str() {
+        "local" => cognito_client_endpoint.clone(),
+        "production" => cognito_client_endpoint.clone(),
         other => panic!("Unsupported DEPLOY_ENV value: {}", other),
     };
+    let login_endpoint: String = match deploy_env.as_str() {
+        "local" => format!("{}/_aws/cognito-idp/login", &iss_endpoint),
+        "production" => format!("{}/oauth2/authorize", &iss_endpoint),
+        other => panic!("Unsupported DEPLOY_ENV value: {}", other),
+    };
+    let logout_endpoint: String = match deploy_env.as_str() {
+        "local" => format!("{}/_aws/cognito-idp", &iss_endpoint),
+        "production" => iss_endpoint.clone(),
+        other => panic!("Unsupported DEPLOY_ENV value: {}", other),
+    };
+
 
     let fe_domain: String = match deploy_env.as_str() {
         "local" => env::var("LOCALSTACK_FE_DOMAIN").expect("LOCALSTACK_FE_DOMAIN not found"),
@@ -77,10 +92,12 @@ pub fn init_env() -> AppConfig{
 
     AppConfig{
         deploy_env,
-        cognito_endpoint,
-        login_domain,
+        iss_endpoint,
+        token_endpoint,
+        jwk_endpoint,
+        login_endpoint,
+        logout_endpoint,
         cognito_client_endpoint,
-        self_domain,
         fe_domain,
 
         aws_region,
