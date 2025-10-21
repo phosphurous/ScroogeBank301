@@ -13,7 +13,10 @@ private_subnet2_cidr  = "10.0.102.0/24"
 availability_zone1    = "ap-southeast-1a"
 availability_zone2    = "ap-southeast-1b"
 vpc_name              = "production-vpc"
-environment           = "production"
+
+# local or production
+environment           = "local"
+base_tag              = "[G4T2]"
 
 # user_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/user-service:latest-v8"
 # product_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/product-service:latest-v7"

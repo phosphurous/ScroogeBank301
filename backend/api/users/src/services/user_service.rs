@@ -36,17 +36,17 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
         .await
         .map_err(|e| format!("Failed to create user: {}", e))?;
 
-    // Optionally set permanent password here (admin_set_user_password)
-    // TODO: INSECURE
-    cognito_client
-        .admin_set_user_password()
-        .user_pool_id(user_pool_id)
-        .username(email)
-        .password("Default Password")
-        // .permanent(true)
-        .send()
-        .await
-        .map_err(|e| format!("Failed to set password: {}", e))?;
+// local config only, will send pw for production
+    if app_config.deploy_env == "local" {
+        cognito_client
+            .admin_set_user_password()
+            .user_pool_id(user_pool_id)
+            .username(email)
+            .password("Default Password")
+            .send()
+            .await
+            .map_err(|e| format!("Failed to set password: {}", e))?;
+    }
 
     if role == UserRole::Admin {
         cognito_client
