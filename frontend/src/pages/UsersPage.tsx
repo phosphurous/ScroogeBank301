@@ -1,26 +1,56 @@
-import { UserList } from "@/components/UserList"
 import type { User } from "@/types";
 import Button from "@/components/Button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Input } from "antd";
+import { Input, Table, Tag } from "antd";
+import { getUsers } from "@/api/user.query";
+import Card from "@/components/Card";
+import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 
-
-const users: User[] = [
-  { user_id: "1", first_name: "Alice", last_name: "Tan", email: "alice@example.com", role: "admin" },
-  { user_id: "2", first_name: "Bob", last_name: "Lim", email: "bob@example.com", role: "agent" },
-  { user_id: "3", first_name: "Clara", last_name: "Ng", email: "clara@example.com", role: "admin" }
+const columns: ColumnsType<User> = [
+  {
+    title: "User ID",
+    dataIndex: "username",
+    key: "username",
+  },
+  {
+    title: "Email",
+    dataIndex: "email",
+    key: "email",
+  },
+  {
+    title: "Action",
+    key: "action",
+    render: () => <a>Disable</a>,
+  },
 ];
 
 export default function UsersPage() {
-  const [search, setSearch] = useState("")
-  
-  const q = search.trim().toLowerCase();
-  const filteredUsers = users.filter(u =>
-    `${u.first_name} ${u.last_name} ${u.email}`
-      .toLowerCase()
-      .includes(q)
-  );
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(5);
+
+  // Search state + debounced search
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1); // reset to first page when searching
+    }, 500); // debounce delay
+
+    return () => clearTimeout(handler);
+  }, [search]);
+
+  const { data, isPending } = getUsers({ page, size, q: debouncedSearch });
+  console.log(data);
+
+  // Pagination handler
+  const handleTableChange = (pagination: TablePaginationConfig) => {
+    setPage(pagination.current ?? 1);
+    setSize(pagination.pageSize || 10);
+  };
 
   return (
     <div className="grid grid-cols-6 mt-12">
@@ -41,8 +71,22 @@ export default function UsersPage() {
           </Button>
         </div>
 
-        <UserList users={filteredUsers} />
+        <Card className="w-full">
+          <Table
+            dataSource={data?.data ?? []}
+            columns={columns}
+            rowKey="username"
+            className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
+            loading={isPending}
+            pagination={{
+              current: page,
+              pageSize: size,
+              total: data?.total,
+            }}
+            onChange={handleTableChange}
+          />
+        </Card>
       </div>
     </div>
-  )
+  );
 }

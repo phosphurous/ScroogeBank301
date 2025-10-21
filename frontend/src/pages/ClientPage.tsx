@@ -13,9 +13,7 @@ import Button from "../components/Button";
 import { useState } from "react";
 import Card from "../components/Card";
 import type { ColumnsType } from "antd/es/table";
-
-type AccountType = "Savings" | "Checking" | "Business" | "Investment" | "Student" | "Joint";
-type AccountStatus = "Active" | "Inactive" | "Pending";
+import type { Account, AccountType, AccountStatus } from "@/types";
 
 const accountTypeColors: Record<AccountType, string> = {
   Savings: "green",
@@ -29,17 +27,6 @@ const accountStatusColors: Record<AccountStatus, string> = {
   Active: "green",
   Inactive: "red",
   Pending: "orange",
-};
-
-export type Account = {
-  accountId: string;
-  clientId: string;
-  accountType: AccountType;
-  accountStatus: AccountStatus;
-  openingDate: string;
-  initialDeposit: number;
-  currency: string;
-  branchId: string;
 };
 
 const columns: ColumnsType<Account> = [

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { userService } from "./axios";
-import type { AuthCallbackResponse, DisableForm, LoginResponse, LogoutResponse, CreateUserForm } from "@/types";
+import type { AuthCallbackResponse, DisableForm, LoginResponse, LogoutResponse, CreateUserForm, Pagination } from "@/types";
 
 export function useHealthCheck() {
   return useQuery({
@@ -66,6 +66,7 @@ export function useAuthenticated(access_token: string | null) {
       const status = err?.response?.status;
       return !(status === 401 || status === 403) && count < 2;
     },
+    retry: false, // Do not retry on failure
   });
 }
 
@@ -100,5 +101,17 @@ export function useDisableUser() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
     }
+  });
+}
+
+export function getUsers({ page, size, q }: Pagination) {
+  return useQuery({
+    queryKey: ["users", page, size, q],
+    queryFn: async () => {
+      const response = await userService.get(
+        `/admin/usergroup/admin?page=${page}&size=${size}&q=${q}`
+      );
+      return response.data;
+    },
   });
 }
