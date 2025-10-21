@@ -39,20 +39,26 @@ services:
 
 # this must allow user service to communicate with localstack 
     - LOCALSTACK_COGNITO_CLIENT_ENDPOINT=http://localstack:4566 
-    - PRODUCTION_COGNITO_CLIENT_ENDPOINT=https://cognito-idp.ap-southeast-1.amazonaws.com
+    - PRODUCTION_COGNITO_CLIENT_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com
 # this should be the iss in jwt
-    - LOCALSTACK_COGNITO_ENDPOINT=http://localhost.localstack.cloud:4566 
-    - PRODUCTION_COGNITO_ENDPOINT=https://cognito-idp.ap-southeast-1.amazonaws.com
+    - LOCALSTACK_ISS_ENDPOINT=http://localhost.localstack.cloud:4566 
+    - PRODUCTION_ISS_ENDPOINT=https://cognito-idp.ap-southeast-1.amazonaws.com
+
 # this must be resolvable by client browser
-    - LOCALSTACK_LOGIN_ENDPOINT=http://localhost.localstack.cloud:4566
-    - PRODUCTION_LOGIN_ENDPOINT=https://mydomain.auth.ap-southeast-1.amazoncognito.com
+#     - LOCALSTACK_LOGIN_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/login
+#     - PRODUCTION_LOGIN_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com/oauth2/authorize
+
+#     - LOCALSTACK_LOGOUT_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/
+#     - PRODUCTION_LOGOUT_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com
+
+    # - LOCALSTACK_JWK_ENDPOINT=http://localstack:4566
+    # - PRODUCTION_JWK_ENDPOINT=https://cognito-idp.ap-southeast-1.amazonaws.com
+
     - LOCALSTACK_FE_DOMAIN=http://localhost:5173
     - PRODUCTION_FE_DOMAIN=http://localhost:3000
-    - LOCALSTACK_SELF_DOMAIN=http://localhost:8080
-    - PRODUCTION_SELF_DOMAIN=http://localhost:8080
-    
-    - AWS_COGNITO_USER_POOL_CLIENT_ID=
-    - AWS_COGNITO_USER_POOL_ID=
+
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=0sjd3mhafpgsotuqbtqacbypjf
+    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_2cdc850c3a2a4b978b800ae6329ed919
     - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent

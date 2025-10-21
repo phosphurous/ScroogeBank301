@@ -83,13 +83,9 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
         .await
         .map_err(|e| format!("Failed to set mfa preference: {}", e))?;
 
-    // remove
     let user = get_user_info(&cognito_client, user_pool_id, email).await?;
-    // if true {
     Ok(user)
-    // }
 
-    // Err(format!("user {} already registered", email))
 }
 
 pub async fn get_users(
@@ -110,6 +106,7 @@ pub async fn get_users(
         .send()
         .await
         .map_err(|e| format!{"failed to retrieve admins, {}", e})?;
+    // log::debug!("all_users: {}, {}, {}", role,group_name, res.users().len());
 
     let mut users: Vec<MinUserDetails> = vec!();
     for user in res.users() {
@@ -127,14 +124,13 @@ pub async fn get_users(
     Ok(users)
 }
 
-
 pub async fn login(app_config: &AppConfigWithAwsClients) -> Result<String, String> {
     
-    let (pkce_challenge, _pkce_verifier) = PkceCodeChallenge::new_random_sha256();
+    // let (pkce_challenge, _pkce_verifier) = PkceCodeChallenge::new_random_sha256();
     let oauth_client = &app_config.aws_oauth_client;
     let (auth_url, _csrf_token) = oauth_client
         .authorize_url(CsrfToken::new_random)
-        .set_pkce_challenge(pkce_challenge)
+        // .set_pkce_challenge(pkce_challenge)
         .add_extra_param("prompt", "login")
         .url();
     Ok(auth_url.to_string())
@@ -153,6 +149,7 @@ pub async fn get_token (app_config: &AppConfigWithAwsClients, code:&String) -> R
             .request_async(&http_client)
             .await
             .map_err(|e| e.to_string())?;
+    
     Ok(token_result)
 }
 
@@ -290,7 +287,6 @@ pub fn logout(
     let client_id = &app_config.aws_cognito_user_pool_client_id;
     let logout_uri = format!("{}/auth/logout", app_config.fe_domain);
     
-
     Ok(format!(
         "{}/logout?client_id={}&logout_uri={}", &app_config.logout_endpoint, client_id, logout_uri
     ))
