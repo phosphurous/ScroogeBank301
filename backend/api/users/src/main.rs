@@ -36,8 +36,6 @@ async fn main() -> std::io::Result<()> {
         let cors = Cors::default()
         // dev
             .allowed_origin("http://localhost:5173")
-        //prod
-            .allowed_origin("http://localhost:3000")
             .allow_any_method()
             .allow_any_header()
             // .allowed_headers(vec![header::AUTHORIZATION, header::ACCEPT])
