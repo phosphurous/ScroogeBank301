@@ -81,11 +81,11 @@ module "ec2_instances" {
 
 module "cognito" {
   source = "../modules/cognito"
+  admin_email = var.admin_email
 }
 
 module "lambda_alert" {
   source = "../modules/lambdaAlert"
-  
   teams_webhook_url = var.teams_webhook_url
 }
 

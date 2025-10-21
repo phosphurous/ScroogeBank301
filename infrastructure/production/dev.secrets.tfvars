@@ -1,1 +1,2 @@
 teams_webhook_url=
+admin_email=
