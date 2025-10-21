@@ -22,16 +22,16 @@ resource "aws_cognito_user_pool" "user_pool" {
     }
   }
 
-  schema {
-    name = "custom:field"      # for custom attribute, prefix with "custom:"
-    attribute_data_type = "String"  # or Number, Boolean, DateTime
-    mutable = true                  # can user update after creation?
-    required = false                # is this attribute required during signup?
-    string_attribute_constraints {
-      min_length = 0
-      max_length = 50
-    }
-  }
+  # schema {
+  #   name = "custom:field"      # for custom attribute, prefix with "custom:"
+  #   attribute_data_type = "String"  # or Number, Boolean, DateTime
+  #   mutable = true                  # can user update after creation?
+  #   required = false                # is this attribute required during signup?
+  #   string_attribute_constraints {
+  #     min_length = 0
+  #     max_length = 50
+  #   }
+  # }
 
   password_policy {
     minimum_length    = 6
@@ -69,7 +69,7 @@ resource "aws_cognito_user_pool_client" "user_pool_client" {
 }
 
 resource "aws_cognito_user_pool_domain" "domain" {
-  domain       = "scrooge.bank"
+  domain       = "scrooge-bank"
   user_pool_id = aws_cognito_user_pool.user_pool.id
 }
 
