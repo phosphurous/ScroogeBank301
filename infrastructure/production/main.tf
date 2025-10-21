@@ -66,16 +66,29 @@ module "ec2_instances" {
     }
   }
 
+  backend_chatbot = {
+    instance_type = "t3.micro"
+    subnet_id     = module.vpc.private_subnet_ids[0]
+    ami_id        = "ami-df5de72bdb3b"
+    tags = {
+       env  = "dev"
+       role = "web"
+    }
+  }
+
  }
 }
 
 module "cognito" {
   source = "../modules/cognito"
+  environment = var.environment
+  common_tags =  local.common_tags
+  admin_email = var.admin_email
+  admin_default_password=var.admin_default_password
 }
 
 module "lambda_alert" {
   source = "../modules/lambdaAlert"
-  
   teams_webhook_url = var.teams_webhook_url
 }
 

@@ -28,7 +28,7 @@ async fn main() -> std::io::Result<()> {
     
     // http://localhost:4566/ap-southeast-1_cc3dfb8834a34bb8bf6c20f3d01aa30d/.well-known/jwks.json
     let jwks = fetch_jwks(&updated_app_config).await.unwrap();
-    let issuer = format!("{}/{}", &updated_app_config.cognito_endpoint, &updated_app_config.aws_cognito_user_pool_id);
+    let issuer = format!("{}/{}", &updated_app_config.iss_endpoint, &updated_app_config.aws_cognito_user_pool_id);
 
     env_logger::init();
 
@@ -36,8 +36,6 @@ async fn main() -> std::io::Result<()> {
         let cors = Cors::default()
         // dev
             .allowed_origin("http://localhost:5173")
-        //prod
-            .allowed_origin("http://localhost:3000")
             .allow_any_method()
             .allow_any_header()
             // .allowed_headers(vec![header::AUTHORIZATION, header::ACCEPT])
