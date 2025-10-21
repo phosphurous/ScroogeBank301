@@ -47,6 +47,10 @@ variable "environment" {
   description = "Deployment environment"
   type        = string
 }
+variable "base_tag" {
+  description = "resource base tag"
+  type        = string
+}
 
 variable "teams_webhook_url" {
   description = "Teams webhook URL for alerts"
@@ -58,4 +62,9 @@ variable "admin_email" {
   description = "Email to use when creating admin"
   type        = string
   sensitive   = true
+}
+
+variable "admin_default_password" {
+  description = "Default password to use when creating superadmin"
+  type        = string
 }
