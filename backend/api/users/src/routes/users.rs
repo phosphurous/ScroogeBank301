@@ -36,7 +36,7 @@ pub fn admin_scope(jwks: Jwks, client_id: String, issuer: String) -> actix_web::
 pub fn unauthenticated_scope() -> actix_web::Scope {
     web::scope("/unauthenticated")
         // .service(reset_password)
-        .service(authenticate)
+        // .service(authenticate)
         .service(login)
         .service(logout)
         .service(login_callback)
@@ -167,7 +167,7 @@ async fn disable_user(
 #[get("/usergroup/{role}")]
 async fn get_users(
     req: HttpRequest,
-    path: web::Path<(UserRole)>,
+    path: web::Path<UserRole>,
     query: web::Query<PaginationQuery>,
     config: web::Data<AppConfigWithAwsClients>,
 ) -> Result<HttpResponse, ServiceError> {
@@ -190,10 +190,12 @@ async fn get_users(
 
     let start = pagination_params.offset() as usize;
     let page_size = pagination_params.per_page as usize;
-    
-    match user_service::get_users(&config, &UserRole::Admin).await {
+    log::debug!("page_size {}", page_size);
+
+    match user_service::get_users(&config, &role).await {
         Ok(all_users) => {
-                // Apply manual slicing using pagination data
+            
+            // Apply manual slicing using pagination data
             let length = all_users.len();
             let end = std::cmp::min(start + page_size, length);
             let paginated_json = PaginatedJson::new(all_users[start..end].to_vec(), &pagination_params, length as u32);

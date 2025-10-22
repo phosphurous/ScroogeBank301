@@ -6,6 +6,7 @@
 # Ignore CLI configuration files
 .terraform/
 .terraform.lock.hcl.md5
+.terraform.tfstate.lock.info
 
 # Optional: if you write Terraform plan output to a file
 *.tfplan
