@@ -1,18 +1,15 @@
 resource "aws_cognito_user_pool" "user_pool" {
+  tags = var.common_tags
   name = "user-pool"
 
   email_verification_subject = "Your verification code"
   email_verification_message = "Your verification code is {####}."
   auto_verified_attributes = ["email"]
-  mfa_configuration = "OPTIONAL"
-
+  mfa_configuration = var.environment == "production" ? "ON" : "OFF"
   software_token_mfa_configuration {
     enabled = true
   }
-  email_mfa_configuration {
-    message = "Your MFA code is: {####}"
-    subject = "Your MFA Code"
-  }
+
   email_configuration {
     email_sending_account = "COGNITO_DEFAULT"
   }
@@ -25,16 +22,16 @@ resource "aws_cognito_user_pool" "user_pool" {
     }
   }
 
-  schema {
-    name = "custom:field"      # for custom attribute, prefix with "custom:"
-    attribute_data_type = "String"  # or Number, Boolean, DateTime
-    mutable = true                  # can user update after creation?
-    required = false                # is this attribute required during signup?
-    string_attribute_constraints {
-      min_length = 0
-      max_length = 50
-    }
-  }
+  # schema {
+  #   name = "custom:field"      # for custom attribute, prefix with "custom:"
+  #   attribute_data_type = "String"  # or Number, Boolean, DateTime
+  #   mutable = true                  # can user update after creation?
+  #   required = false                # is this attribute required during signup?
+  #   string_attribute_constraints {
+  #     min_length = 0
+  #     max_length = 50
+  #   }
+  # }
 
   password_policy {
     minimum_length    = 6
@@ -66,13 +63,13 @@ resource "aws_cognito_user_pool_client" "user_pool_client" {
   allowed_oauth_flows        = ["code"]
   allowed_oauth_scopes       = ["openid", "email", "profile"]
   allowed_oauth_flows_user_pool_client = true
-  callback_urls              = ["http://localhost:5173/auth/callback"]
-  logout_urls                = ["http://localhost:5173/auth/logout"]
+  callback_urls              = ["http://localhost:5173/auth/callback", "https://scrooge-bank.example.com"]
+  logout_urls                = ["http://localhost:5173/auth/logout",   "https://scrooge-bank.example.com"]
   supported_identity_providers = ["COGNITO"]
 }
 
 resource "aws_cognito_user_pool_domain" "domain" {
-  domain       = "app-domain"
+  domain       = "scrooge-bank"
   user_pool_id = aws_cognito_user_pool.user_pool.id
 }
 
@@ -98,12 +95,12 @@ resource "aws_cognito_user_group" "user_group" {
 
 resource "aws_cognito_user" "superadmin" {
   user_pool_id = aws_cognito_user_pool.user_pool.id
-  username     = "superadmin@example.com"
+  username     = var.admin_email
   attributes = {
-    email          = "superadmin@example.com"
+    email          = var.admin_email
     # email_verified = "true"
   }
-  temporary_password = "TempPassw0rd!"
+  temporary_password = var.admin_default_password
   force_alias_creation = false
 
   depends_on = [
