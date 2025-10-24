@@ -24,7 +24,7 @@ resource "aws_cloudwatch_event_api_destination" "sync_api" {
 resource "aws_cloudwatch_event_rule" "sync_schedule" {
   name                = "sync-transactions-every-30min"
   description         = "Runs every 30 minutes to sync transactions"
-  schedule_expression = "rate(2 minutes)"
+  schedule_expression = "rate(30 minutes)"
 }
 
 # Target (link rule → API destination)
