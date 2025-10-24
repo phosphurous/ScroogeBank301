@@ -92,6 +92,12 @@ module "lambda_alert" {
   teams_webhook_url = var.teams_webhook_url
 }
 
+module "eventbridge_sync" {
+  source       = "../modules/eventBridge"
+  api_endpoint = var.transactions_sync_api
+  aws_region = "ap-southeast-1"
+}
+
 module "frontend-s3" {
   source="../modules/frontend-s3"
   count = 0 #skip
