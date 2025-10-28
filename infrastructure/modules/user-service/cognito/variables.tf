@@ -1,4 +1,4 @@
-variable "common_tags" {
+variable "service_tags" {
   description = "resource common tags"
   type        = map(string)
 }
@@ -12,5 +12,9 @@ variable "admin_email" {
 }
 variable "admin_default_password" {
   description = "Default password to use when creating superadmin"
+  type        = string
+}
+variable "frontend_domain" {
+  description = "Cloudfront domain of frontend"
   type        = string
 }
