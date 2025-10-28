@@ -21,6 +21,7 @@ provider "aws" {
     elbv2          = "http://localhost:4566"
     es             = "http://localhost:4566"
     elasticache    = "http://localhost:4566"
+    events         = "http://localhost:4566"
     iam            = "http://localhost:4566"
     lambda         = "http://localhost:4566"
     rds            = "http://localhost:4566"
