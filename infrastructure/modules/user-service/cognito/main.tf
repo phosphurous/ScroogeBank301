@@ -1,5 +1,5 @@
 resource "aws_cognito_user_pool" "user_pool" {
-  tags = var.common_tags
+  tags = var.service_tags
   name = "user-pool"
 
   email_verification_subject = "Your verification code"
@@ -63,11 +63,10 @@ resource "aws_cognito_user_pool_client" "user_pool_client" {
   allowed_oauth_flows        = ["code"]
   allowed_oauth_scopes       = ["openid", "email", "profile"]
   allowed_oauth_flows_user_pool_client = true
-  callback_urls              = ["http://localhost:5173/auth/callback", "https://scrooge-bank.example.com"]
-  logout_urls                = ["http://localhost:5173/auth/logout",   "https://scrooge-bank.example.com"]
+  callback_urls              = ["https://${var.frontend_domain}/auth/callback", "http://localhost:5173/auth/callback", "https://scrooge-bank.example.com"]
+  logout_urls                = ["https://${var.frontend_domain}/auth/logout", "http://localhost:5173/auth/logout",   "https://scrooge-bank.example.com"]
   supported_identity_providers = ["COGNITO"]
 }
-
 resource "aws_cognito_user_pool_domain" "domain" {
   domain       = "scrooge-bank"
   user_pool_id = aws_cognito_user_pool.user_pool.id
