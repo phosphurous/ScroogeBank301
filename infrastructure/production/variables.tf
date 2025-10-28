@@ -58,6 +58,11 @@ variable "teams_webhook_url" {
   sensitive   = true
 }
 
+variable "transactions_sync_api" {
+  description = "API for transactions sync where EventBridge will call"
+  type        = string
+}
+
 variable "admin_email" {
   description = "Email to use when creating admin"
   type        = string
