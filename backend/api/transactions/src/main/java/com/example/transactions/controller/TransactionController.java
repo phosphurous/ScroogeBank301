@@ -1,4 +1,4 @@
-package com.example.transaction.controller;
+package com.example.transactions.controller;
 
 import java.util.List;
 
@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.transaction.model.Transaction;
-import com.example.transaction.respository.TransactionRepository;
-import com.example.transaction.service.TransactionService;
+import com.example.transactions.model.Transaction;
+import com.example.transactions.respository.TransactionRepository;
+import com.example.transactions.service.TransactionService;
 
 @RestController
 @RequestMapping("/api/transactions")
