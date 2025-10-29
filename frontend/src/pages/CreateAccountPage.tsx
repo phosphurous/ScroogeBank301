@@ -19,7 +19,7 @@ import {
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createAccount, getClientById } from "../api/clients.query";
 import dayjs from "dayjs";
-import type { Account } from "./ClientPage";
+import type { Account } from "../types";
 import { formLayout, formTailLayout } from "../utils/layout";
 
 const { Option } = Select;
@@ -102,6 +102,7 @@ export default function CreateAccountPage() {
               <Select>
                 <Option value="Savings">Savings</Option>
                 <Option value="Checking">Checking</Option>
+                <Option value="Investment">Investment</Option>
                 <Option value="Business">Business</Option>
               </Select>
             </Form.Item>

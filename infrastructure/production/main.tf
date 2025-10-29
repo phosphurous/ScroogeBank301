@@ -43,7 +43,6 @@ module "ec2_instances" {
        role = "web"
     }
   }
-
  }
 }
 
