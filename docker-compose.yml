@@ -18,7 +18,7 @@ services:
       - "5173:5173"  # Vite's default port
     environment:
       - VITE_CLIENT_SERVICE=http://localhost:8080/api
-      - VITE_CHATBOT_SERVICE=http://localhost:8080
+      - VITE_CHATBOT_SERVICE=http://localhost:8002
       - VITE_USER_SERVICE=http://localhost:8080/api/users
     command: npm run dev -- --host
 
@@ -66,54 +66,69 @@ services:
     networks:
       - shared-net
 
-  # #Transaction Database
-  # transaction-db:
-  #   image: postgres:15
-  #   container_name: postgres-db
-  #   environment:
-  #     POSTGRES_DB: ${POSTGRES_DB}
-  #     POSTGRES_USER: ${POSTGRES_USER}
-  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-  #     TZ: ${TZ}
-  #   ports:
-  #     - "5432:5432"
-  #   volumes:
-  #     - pgdata:/var/lib/postgresql/data
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
-  #     interval: 5s
-  #     retries: 5
-  #   networks:
-  #     - shared-net
+  chatbot-service:
+    container_name: chatbot
+    build:
+      context: ./backend/api/chatbot
+      dockerfile: Dockerfile
+    command: uvicorn main:app --host 0.0.0.0 --port 8002
+    environment:
+      - GEMINI_API_KEY=
+      - FRONTEND_ORIGIN=http://localhost:5173
+    ports:
+      - "8002:8002" 
+    networks:
+      - shared-net
 
-  # #Transaction Service
-  # transaction-service:
-  #   build: 
-  #     context: ./backend/api/transaction
-  #     dockerfile: Dockerfile
-  #   container_name: transaction-service
-  #   depends_on:
-  #     transaction-db:
-  #       condition: service_healthy
-  #   environment:
-  #     SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
-  #     SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
-  #     SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
-  #     SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO}
-  #     SPRING_JPA_SHOW_SQL: ${SPRING_JPA_SHOW_SQL}
-  #     SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: ${SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT}
+  #Transaction Database
+  transaction-db:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      - POSTGRES_DB=transactionsdb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - TZ=Asia/Singapore
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
+    networks:
+      - shared-net
 
-  #     SFTP_HOST: ${SFTP_HOST}
-  #     SFTP_PORT: ${SFTP_PORT}
-  #     SFTP_USER: ${SFTP_USER}
-  #     SFTP_PASSWORD: ${SFTP_PASSWORD}
-  #     SFTP_REMOTE_DIRECTORY: ${SFTP_REMOTE_DIRECTORY}
-  #     SFTP_LOCAL_DIRECTORY: ${SFTP_LOCAL_DIRECTORY}
-  #     SFTP_FILENAME: ${SFTP_FILENAME}
-  #   ports:
-  #     - "8081:8080" 
-  #   networks:
-  #     - shared-net
+  #Transaction Service
+  transaction-service:
+    build: 
+      context: ./backend/api/transactions
+      dockerfile: Dockerfile
+    container_name: transaction-service
+    depends_on:
+      transaction-db:
+        condition: service_healthy
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://transaction-db:5432/transactionsdb
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=create
+      - SPRING_JPA_SHOW_SQL=true
+      - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
+
+      - SFTP_HOST=host.docker.internal
+      - SFTP_PORT=2222
+      - SFTP_USER=demo
+      - SFTP_PASSWORD=password
+      - SFTP_REMOTE_DIRECTORY=/upload
+      - SFTP_LOCAL_DIRECTORY=/downloads
+      - SFTP_FILENAME=transactions.csv
+
+    ports:
+      - "8081:8080" 
+    networks:
+      - shared-net
 
 volumes:
   pgdata:
