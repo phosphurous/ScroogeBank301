@@ -83,7 +83,8 @@ public class TransactionService {
       String line;
       boolean header = true;
       while ((line = reader.readLine()) != null) {
-        if (header) { // skip first line
+        // skip first line
+        if (header) { 
           header = false;
           continue;
         }
