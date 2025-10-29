@@ -1,4 +1,4 @@
-package com.example.transaction.service;
+package com.example.transactions.service;
 
 import java.io.BufferedReader;
 import java.math.BigDecimal;
@@ -9,10 +9,10 @@ import com.jcraft.jsch.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.example.transaction.model.Transaction;
-import com.example.transaction.model.TransactionStatus;
-import com.example.transaction.model.TransactionType;
-import com.example.transaction.respository.TransactionRepository;
+import com.example.transactions.model.Transaction;
+import com.example.transactions.model.TransactionStatus;
+import com.example.transactions.model.TransactionType;
+import com.example.transactions.respository.TransactionRepository;
 
 @Service
 public class TransactionService {
@@ -83,7 +83,8 @@ public class TransactionService {
       String line;
       boolean header = true;
       while ((line = reader.readLine()) != null) {
-        if (header) { // skip first line
+        // skip first line
+        if (header) { 
           header = false;
           continue;
         }
