@@ -16,21 +16,22 @@ jobs:
       packages: write
       id-token: write
 
+    strategy:
+      matrix:
+        service: [users, transaction]
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Log in to GitHub Container Registry
+      - name: Log in to GitHub Container Registry  
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build Docker image
+          
+      - name: Build and Push ${{ matrix.service }} Service
         run: |
-          docker build -f backend/api/users/dockerfile -t ghcr.io/${{ github.repository_owner }}/g4t2-user-service:latest backend/api/users/
-
-      - name: Push Docker image
-        run: |
-          docker push ghcr.io/${{ github.repository_owner }}/g4t2-user-service:latest
+          docker build -f backend/api/${{ matrix.service }}/dockerfile -t ghcr.io/${{ github.repository_owner }}/g4t2-${{ matrix.service }}-service:latest backend/api/${{ matrix.service }}/
+          docker push ghcr.io/${{ github.repository_owner }}/g4t2-${{ matrix.service }}-service:latest
