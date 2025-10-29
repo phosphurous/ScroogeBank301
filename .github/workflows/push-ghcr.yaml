@@ -18,7 +18,7 @@ jobs:
 
     strategy:
       matrix:
-        service: [users, transaction]
+        service: [users, transactions]
 
     steps:
       - name: Checkout code

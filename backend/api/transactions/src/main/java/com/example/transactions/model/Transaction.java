@@ -1,4 +1,4 @@
-package com.example.transaction.model;
+package com.example.transactions.model;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;

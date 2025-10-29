@@ -1,4 +1,4 @@
-package com.example.transaction;
+package com.example.transactions;
 
 import java.util.TimeZone;
 
