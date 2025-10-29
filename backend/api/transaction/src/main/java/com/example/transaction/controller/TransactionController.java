@@ -18,7 +18,7 @@ import com.example.transaction.respository.TransactionRepository;
 import com.example.transaction.service.TransactionService;
 
 @RestController
-@RequestMapping("/transactions")
+@RequestMapping("/api/transactions")
 public class TransactionController {
 
     private final TransactionRepository repository;
