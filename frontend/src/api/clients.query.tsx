@@ -2,12 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { clientService } from "./axios";
 import type { Client } from "@/types";
 import type { Account } from "@/types";
-
-type Pagination = {
-  page: number;
-  size: number;
-  q?: string
-};
+import type { Pagination } from "@/types";
 
 export function getClients({ page, size, q }: Pagination) {
   return useQuery({

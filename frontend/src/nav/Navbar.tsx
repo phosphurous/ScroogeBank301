@@ -13,6 +13,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useLogout } from "../api/user.query";
 import toast from "react-hot-toast";
 import { Spin } from "antd";
+import { useAuth } from "../context/AuthContext";
 
 const navigation = [
   { name: "Manage Users", href: "/users", current: false },
@@ -22,6 +23,7 @@ const navigation = [
 export default function Navbar() {
   const navigate = useNavigate();
   const { data, isLoading, isError, error } = useLogout();
+  const { logout } = useAuth();
 
   if (isError) {
     toast.error(error.message || "An error occurred");
@@ -110,9 +112,7 @@ export default function Navbar() {
                   ) : (
                     <button
                       onClick={() => {
-                        sessionStorage.removeItem("access_token");
-                        sessionStorage.removeItem("refresh_token");
-
+                        logout();
                         if (data?.data.logout_url) {
                           navigate(data?.data.logout_url);
                         }

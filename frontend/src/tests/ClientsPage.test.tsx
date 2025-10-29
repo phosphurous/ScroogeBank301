@@ -16,7 +16,7 @@ jest.mock("../api/clients.query", () => ({
   deleteClient: jest.fn(),
 }));
 
-// Mock AntD Popconfirm to auto-confirm
+// Mock AntD 
 jest.mock("antd", () => {
   const antd = jest.requireActual("antd");
   return {
