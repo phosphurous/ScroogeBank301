@@ -93,6 +93,8 @@ export type AuthCallbackResponse = {
 }
 
 export type CreateUserForm = {
+    first_name: String,
+    last_name: String,
     email: string,
     role: UserRole
 }

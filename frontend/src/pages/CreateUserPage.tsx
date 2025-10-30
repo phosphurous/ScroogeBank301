@@ -1,10 +1,11 @@
 import Button from "@/components/Button";
 import Card from "@/components/Card";
-import { Breadcrumb, Form, Input, Select, Space, type FormProps } from "antd";
+import { Breadcrumb, Form, Input, Select, Space, type FormProps, Alert, message } from "antd";
 import { Link, useNavigate } from "react-router-dom"
 import { requiredRule, validateEmailRule } from "@/utils/helper";
 import { useCreateUser } from "@/api/user.query";
 import type { CreateUserForm } from "@/types";
+import { useState } from "react";
 
 type CurrentUserCtx = {
   role: "admin" | "agent";
@@ -24,11 +25,14 @@ const tailLayout = {
 
 export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
   const currentUserRole: "admin" | "agent" = props?.role ?? "admin";
-  const isRootAdmin: boolean = props?.isRootAdmin ?? false;
+  // const isRootAdmin: boolean = props?.isRootAdmin ?? false;
+  const isRootAdmin: boolean = props?.isRootAdmin ?? true;
 
   const [form] = Form.useForm<CreateUserForm>()
   const { mutate } = useCreateUser();
   const navigate = useNavigate();
+
+  const [submitError, setSubmitError] = useState(null);
   
   if (currentUserRole !== "admin") {
     return (
@@ -59,7 +63,10 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
   }
 
   const onFinish: FormProps<CreateUserForm>["onFinish"] = (values: any) => {
+    setSubmitError(null);
+
     const payload = isRootAdmin ? values : { ...values, role: "agent" as const }
+    console.log(payload)
 
     mutate(payload, {
       onSuccess: (res) => {
@@ -68,13 +75,17 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
         console.log(res)
       },
       onError(error: any) {
-        console.error("Failed to create user: ", error?.message ?? error)
+        const msg = error?.message ?? "Failed to create user.";
+        setSubmitError(msg);
+        message.error(msg);
+        console.error("Failed to create user: ", msg);
       },
     })
   }
 
   const onFinishFailed: FormProps<CreateUserForm>["onFinishFailed"] = (errorInfo: any) => {
-    console.log("Form failed: ", errorInfo)
+    message.error("Please fix the errors below.");
+    console.log("Form failed: ", errorInfo);
   }
 
   return (
@@ -102,6 +113,16 @@ export default function CreateUserPage(props?: Partial<CurrentUserCtx>) {
             <p className="poppins-semibold text-3xl text-center w-full">
               Create User
             </p>
+
+            {submitError && (
+              <Alert
+                type="error"
+                showIcon
+                message="Submission failed"
+                description={submitError}
+                className="w-full"
+              />
+            )}
 
             <Card className="w-full">
               <Form.Item<CreateUserForm>
