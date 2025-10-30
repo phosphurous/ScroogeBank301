@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { userService } from "./axios";
-import type { AuthCallbackResponse, DisableForm, LoginResponse, LogoutResponse, CreateUserForm, Pagination } from "@/types";
+import type { AuthCallbackResponse, DisableForm, LoginResponse, LogoutResponse, CreateUserForm, Pagination, User } from "@/types";
 
 export function useHealthCheck() {
   return useQuery({
@@ -100,14 +100,18 @@ export function useDisableUser() {
   });
 }
 
-export function getUsers({ page, size, q }: Pagination) {
+export function useUsers({ page, size, q = "" }: Pagination) {
+  const qs = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+    q: q ?? ""
+  }).toString();
+
   return useQuery({
     queryKey: ["users", page, size, q],
     queryFn: async () => {
-      const response = await userService.get(
-        `/admin/usergroup/admin?page=${page}&size=${size}&q=${q}`
-      );
-      return response.data;
+      const response = await userService.get(`admin/usergroup/agent?${qs}`);
+      return response.data as { data: User[]; total: number }
     },
-  });
+  })
 }
