@@ -73,3 +73,14 @@ variable "admin_default_password" {
   description = "Default password to use when creating superadmin"
   type        = string
 }
+
+variable "github_user" {
+  description = "GitHub username"
+  type        = string
+}
+
+variable "github_pat" {
+  description = "GitHub personal access token"
+  type        = string
+  sensitive   = true
+}
