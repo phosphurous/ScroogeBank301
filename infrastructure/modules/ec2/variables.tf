@@ -27,3 +27,30 @@ variable "instances" {
    tags          = map(string)
  }))
 }
+
+variable "github_user" {
+  description = "GitHub username for GHCR"
+  type        = string
+}
+
+variable "github_pat" {
+  description = "GitHub personal access token"
+  type        = string
+  sensitive   = true
+}
+
+variable "ghcr_owner" {
+  description = "Owner/org of GHCR image"
+  type        = string
+}
+
+variable "ghcr_image" {
+  description = "Image name in GHCR"
+  type        = string
+}
+
+variable "ghcr_tag" {
+  description = "Image tag"
+  type        = string
+  default     = "latest"
+}
