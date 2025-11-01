@@ -21,6 +21,7 @@ import AuthenticatedPage from "./pages/[Sample]AuthenticatedPage";
 import { ProtectedRoute, ProtectedComponent } from "./context/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { RequireRole } from "./context/RequireRole";
+import MainPage from "./pages/MainPage";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ function App() {
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/authenticated" element={<AuthenticatedPage />} />
             <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<MainPage />} />
               <Route path="/clients" element={<ClientsPage />} />
               <Route path="/clients/:clientId" element={<ClientPage />} />
               <Route
