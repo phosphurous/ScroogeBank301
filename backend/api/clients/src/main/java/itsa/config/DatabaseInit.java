@@ -122,7 +122,7 @@ public class DatabaseInit {
 
                         // Save to DB
                         clientRepo.saveAll(List.of(c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11)); // Cascade saves accounts
-                        System.out.println("Sample data initialised into H2");
+                        System.out.println("Sample data initialised into Postgres");
                 };
         }
 }
