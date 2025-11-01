@@ -1,4 +1,4 @@
-type UserRole = "superadmin" | "admin" | "agent"
+export type UserRole = "superadmin" | "admin" | "agent"
 
 export type AccountType = "Savings" | "Checking" | "Business" | "Investment" | "Student" | "Joint";
 export type AccountStatus = "Active" | "Inactive" | "Pending";
@@ -14,13 +14,10 @@ export type Pagination = {
   q?: string
 };
 
-
 export type User = {
   user_id: string;
-  first_name: string;
-  last_name: string;
   email: string;
-  role: UserRole;
+  roles: UserRole[];
 }
 
 export type Account = {
@@ -93,6 +90,8 @@ export type AuthCallbackResponse = {
 }
 
 export type CreateUserForm = {
+    first_name: String,
+    last_name: String,
     email: string,
     role: UserRole
 }

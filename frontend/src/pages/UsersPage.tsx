@@ -2,17 +2,12 @@ import type { User } from "@/types";
 import Button from "@/components/Button";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Input, Table, Tag } from "antd";
-import { getUsers } from "@/api/user.query";
+import { Alert, Input, Table } from "antd";
+import { useUsers } from "@/api/user.query";
 import Card from "@/components/Card";
 import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 
 const columns: ColumnsType<User> = [
-  {
-    title: "User ID",
-    dataIndex: "username",
-    key: "username",
-  },
   {
     title: "Email",
     dataIndex: "email",
@@ -43,8 +38,8 @@ export default function UsersPage() {
     return () => clearTimeout(handler);
   }, [search]);
 
-  const { data, isPending } = getUsers({ page, size, q: debouncedSearch });
-  console.log(data);
+  const { data, isPending, isError, error } = useUsers({ page, size, q: debouncedSearch });
+  console.log("Users: ", data)
 
   // Pagination handler
   const handleTableChange = (pagination: TablePaginationConfig) => {
@@ -71,19 +66,34 @@ export default function UsersPage() {
           </Button>
         </div>
 
+        {isError && (
+          <Alert 
+            type="error"
+            showIcon
+            message="Failed to load users"
+            description={error?.message ?? "Please try again later"}
+            className="w-full"
+          />
+        )}
+
         <Card className="w-full">
-          <Table
+          <Table<User> 
             dataSource={data?.data ?? []}
             columns={columns}
-            rowKey="username"
-            className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
+            rowKey={r => r.user_id}
             loading={isPending}
             pagination={{
               current: page,
               pageSize: size,
-              total: data?.total,
+              total: data?.total ?? 0,
+              showSizeChanger: true,
+              pageSizeOptions: [10, 20, 50]
             }}
             onChange={handleTableChange}
+            locale={{
+              emptyText: debouncedSearch ? `No users found for "${debouncedSearch}"` : "No users found"
+            }}
+            className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
           />
         </Card>
       </div>
