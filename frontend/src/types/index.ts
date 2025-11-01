@@ -1,4 +1,4 @@
-type UserRole = "superadmin" | "admin" | "agent"
+export type UserRole = "superadmin" | "admin" | "agent"
 
 export type AccountType = "Savings" | "Checking" | "Business" | "Investment" | "Student" | "Joint";
 export type AccountStatus = "Active" | "Inactive" | "Pending";
@@ -13,7 +13,6 @@ export type Pagination = {
   size: number;
   q?: string
 };
-
 
 export type User = {
   user_id: string;
