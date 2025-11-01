@@ -3,7 +3,7 @@ services:
   #Can comment this if using LocalStack
   db:
     image: postgres:15
-    container_name: postgres-db
+    container_name: transaction-db
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
