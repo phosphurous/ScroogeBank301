@@ -15,15 +15,25 @@ import toast from "react-hot-toast";
 import { Spin } from "antd";
 import { useAuth } from "../context/AuthContext";
 
-const navigation = [
-  { name: "Manage Users", href: "/users", current: false },
-  { name: "View Clients", href: "/clients", current: false },
-];
+
 
 export default function Navbar() {
   const navigate = useNavigate();
   const { data, isLoading, isError, error } = useLogout();
-  const { logout } = useAuth();
+  const { logout, hasRole } = useAuth();
+
+  const navigation = [
+    // only agents can view clients
+    // superadmin can view clients for development purpose
+    ...(hasRole("agent", "superadmin") ? [
+      { name: "View Clients", href: "/clients", current: false },
+    ] : []),
+
+    // only admins and superadmins can manage users
+    ...(hasRole("admin", "superadmin") ? [
+      { name: "Manage Users", href: "/users", current: false },
+    ] : [])
+  ];
 
   if (isError) {
     toast.error(error.message || "An error occurred");

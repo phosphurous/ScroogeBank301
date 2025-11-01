@@ -20,6 +20,7 @@ import CreateUserPage from "./pages/CreateUserPage";
 import AuthenticatedPage from "./pages/[Sample]AuthenticatedPage";
 import { ProtectedRoute, ProtectedComponent } from "./context/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
+import { RequireRole } from "./context/Authz";
 
 const queryClient = new QueryClient();
 
@@ -62,8 +63,12 @@ function App() {
                 element={<EditClientPage />}
               />
               <Route path="/clients/create" element={<CreateClientPage />} />
-              <Route path="/users" element={<UsersPage />} />
-              <Route path="/users/create" element={<CreateUserPage />} />
+
+              <Route element={<RequireRole roles={["admin", "superadmin"]} />}>
+                <Route path="/users" element={<UsersPage />} />
+                <Route path="/users/create" element={<CreateUserPage />} />
+              </Route>
+
             </Route>
             <Route path="*" element={<PageNotFoundPage />} />
           </Routes>

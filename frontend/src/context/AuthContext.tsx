@@ -1,5 +1,6 @@
 import { useAuthenticated } from "../api/user.query";
-import { useState, useEffect, useContext, createContext } from "react";
+import { useState, useEffect, useContext, createContext, useMemo } from "react";
+import { type User, type UserRole } from "@/types"
 
 // TO DO: add user role
 interface AuthContextType {
@@ -7,6 +8,8 @@ interface AuthContextType {
   refreshToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  user: User | null;
+  hasRole: (...roles: UserRole[]) => boolean;
   setAuthStatus: (authData: {
     accessToken: string | null;
     refreshToken: string | null;
@@ -20,6 +23,8 @@ const AuthContext = createContext<AuthContextType>({
   refreshToken: null,
   isAuthenticated: false,
   isLoading: true,
+  user: null,
+  hasRole: () => false,
   setAuthStatus: () => {},
   logout: () => {},
 });
@@ -39,7 +44,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   ); 
 
   const isAuthenticated = !!accessToken;
-  const { isError, isLoading } = useAuthenticated(accessToken); // Validate token with user service
+  const { data: me, isError, isLoading } = useAuthenticated(accessToken ?? null); // Validate token with user service
 
   // Function called during the login process to update global state and storage
   const setAuthStatus: AuthContextType['setAuthStatus'] = (authData) => {
@@ -74,11 +79,27 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [accessToken, isError]);
 
+  const user: User | null = useMemo(() => {
+    if (!me) return null;
+    return {
+      user_id: me.user_id,
+      role: me.role,
+      first_name: me.first_name,
+      last_name: me.last_name,
+      email: me.email,
+    };
+  }, [me]);
+
+  const hasRole = (...roles: UserRole[]) =>
+    !!user && roles.includes(user.role);
+
   const contextValue = {
     accessToken,
     refreshToken,
     isLoading,
     isAuthenticated: isAuthenticated && !isError && !isLoading, // Final auth status
+    user,
+    hasRole,
     setAuthStatus,
     logout,
   };
