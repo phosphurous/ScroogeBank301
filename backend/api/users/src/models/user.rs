@@ -4,8 +4,6 @@ use paginator_actix::{PaginationQuery};
 
 #[derive(Serialize, Deserialize)]
 pub struct SignUpForm {
-    pub first_name: Option<String>,
-    pub last_name: Option<String>,
     pub email: String,
     pub role: UserRole
 }
