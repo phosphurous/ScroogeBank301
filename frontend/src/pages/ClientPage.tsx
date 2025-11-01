@@ -6,7 +6,7 @@ import {
   Table,
   type TablePaginationConfig,
 } from "antd";
-import { getClientAccounts, getClientById } from "../api/clients.query";
+import { deleteAccount, getClientAccounts, getClientById } from "../api/clients.query";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import ClientDetailsCard from "../components/ClientDetailsCard";
 import Button from "../components/Button";
@@ -29,7 +29,30 @@ const accountStatusColors: Record<AccountStatus, string> = {
   Pending: "orange",
 };
 
-const columns: ColumnsType<Account> = [
+export default function ClientPage() {
+  const navigate = useNavigate();
+  const { clientId } = useParams<{ clientId: string }>();
+
+  if (!clientId) {
+    return <div>Invalid Client Id</div>;
+  }
+
+  // Fetch client information
+  const { data: client, isPending, error } = getClientById(clientId);
+
+  // Pagination state
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(5);
+
+  // Fetch accounts with pagination
+  const { data: accounts, isPending: accountsIsPending } = getClientAccounts(
+    clientId,
+    { page, size }
+  );
+
+  const deleteMutation = deleteAccount(clientId)
+
+  const columns: ColumnsType<Account> = [
   {
     title: "Account ID",
     dataIndex: "accountId",
@@ -64,7 +87,7 @@ const columns: ColumnsType<Account> = [
   {
     title: "Action",
     key: "action",
-    render: () => (
+    render: (_: any, record: any) => (
       <Popconfirm
         title="Delete Account"
         description="Are you sure you want to delete this account?"
@@ -72,6 +95,7 @@ const columns: ColumnsType<Account> = [
         cancelText="No"
         onConfirm={(e) => {
           e?.stopPropagation(); // Prevent row click
+          deleteMutation.mutate(record.accountId);
         }}
       >
         <a
@@ -86,26 +110,6 @@ const columns: ColumnsType<Account> = [
   },
 ];
 
-export default function ClientPage() {
-  const navigate = useNavigate();
-  const { clientId } = useParams<{ clientId: string }>();
-
-  if (!clientId) {
-    return <div>Invalid Client Id</div>;
-  }
-
-  // Fetch client information
-  const { data: client, isPending, error } = getClientById(clientId);
-
-  // Pagination state
-  const [page, setPage] = useState(0);
-  const [size, setSize] = useState(5);
-
-  // Fetch accounts with pagination
-  const { data: accounts, isPending: accountsIsPending } = getClientAccounts(
-    clientId,
-    { page, size }
-  );
 
   if (isPending) return <Spin />;
   if (error) return <div>{error.message}</div>;

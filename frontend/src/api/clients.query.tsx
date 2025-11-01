@@ -21,7 +21,7 @@ export function getClientAccounts(
   { page, size }: Pagination
 ) {
   return useQuery({
-    queryKey: ["clients", page, size],
+    queryKey: ["accounts", clientId],
     queryFn: async () => {
       const response = await clientService.get(
         `/clients/${clientId}/accounts?page=${page}&size=${size}`
@@ -107,6 +107,21 @@ export function createAccount() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["clients"] });
+    },
+  });
+}
+
+export function deleteAccount(clientId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (accountId: string) => {
+      const response = await clientService.delete(`/accounts/${accountId}`);
+      console.log(response);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["accounts", clientId] });
     },
   });
 }
