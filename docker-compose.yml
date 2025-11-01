@@ -134,7 +134,7 @@ services:
   # Client Database
   client-db:
     image: postgres:16
-    container_name: clientdb
+    container_name: client-db
     environment:
       POSTGRES_DB: clientdb
       POSTGRES_USER: clientuser
@@ -156,7 +156,7 @@ services:
     build:
       context: ./backend/api/clients
       dockerfile: Dockerfile
-    container_name: clientservice
+    container_name: client-service
     depends_on:
       client-db:
         condition: service_healthy
