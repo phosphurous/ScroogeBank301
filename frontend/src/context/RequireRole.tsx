@@ -17,7 +17,7 @@ export const RequireRole = ({
         return <Navigate to="/auth" replace/>
     }
 
-    if(!user || hasRole(roles)) {
+    if(!user || !hasRole(roles)) {
         return <Navigate to={redirectTo} replace />
     }
 
