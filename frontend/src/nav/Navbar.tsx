@@ -25,12 +25,12 @@ export default function Navbar() {
   const navigation = [
     // only agents can view clients
     // superadmin can view clients for development purpose
-    ...(hasRole("agent", "superadmin") ? [
+    ...(hasRole(["agent", "superadmin"]) ? [
       { name: "View Clients", href: "/clients", current: false },
     ] : []),
 
     // only admins and superadmins can manage users
-    ...(hasRole("admin", "superadmin") ? [
+    ...(hasRole(["admin", "superadmin"]) ? [
       { name: "Manage Users", href: "/users", current: false },
     ] : [])
   ];

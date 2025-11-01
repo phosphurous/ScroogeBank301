@@ -1,24 +1,25 @@
-import { Navigate, Outlet, useParams } from "react-router-dom"
+import { Navigate, Outlet } from "react-router-dom"
 import { useAuth } from "./AuthContext"
+import type { UserRole } from "@/types";
 
 
 export const RequireRole = ({
     roles,
     redirectTo = "/",
-    children,
 }: {
-    roles: Array<"superadmin" | "admin" | "agent">;
+    roles: UserRole[];
     redirectTo?: string;
     children?: React.ReactNode;
 }) => {
-    const {isAuthenticated, user} = useAuth();
+    const {isAuthenticated, user, hasRole } = useAuth();
+
     if(!isAuthenticated) {
         return <Navigate to="/auth" replace/>
     }
 
-    if(!user || !roles.includes(user.role)) {
+    if(!user || hasRole(roles)) {
         return <Navigate to={redirectTo} replace />
     }
 
-    return children ? <>{children}</> : <Outlet />;
+    return <Outlet />;
 }
