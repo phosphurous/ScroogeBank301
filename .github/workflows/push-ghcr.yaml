@@ -18,7 +18,7 @@ jobs:
 
     strategy:
       matrix:
-        service: [users, transactions, clients, notification, chatbot]
+        service: [users, transactions, notification, chatbot]
 
     steps:
       - name: Checkout code
