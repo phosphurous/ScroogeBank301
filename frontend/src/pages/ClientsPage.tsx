@@ -13,8 +13,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { getClients, deleteClient } from "../api/clients.query";
 import type { Client } from "@/types";
 
-// TODO: the agent user should see clients under themselves only
-
 export default function ClientsPage() {
   const navigate = useNavigate();
 
