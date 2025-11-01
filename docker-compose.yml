@@ -17,7 +17,7 @@ services:
     ports:
       - "5173:5173"  # Vite's default port
     environment:
-      - VITE_CLIENT_SERVICE=http://localhost:8080/api
+      - VITE_CLIENT_SERVICE=http://localhost:8082/api
       - VITE_CHATBOT_SERVICE=http://localhost:8002
       - VITE_USER_SERVICE=http://localhost:8080/api/users
     command: npm run dev -- --host
