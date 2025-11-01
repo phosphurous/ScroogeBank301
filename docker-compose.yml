@@ -72,8 +72,9 @@ services:
       context: ./backend/api/chatbot
       dockerfile: Dockerfile
     command: uvicorn main:app --host 0.0.0.0 --port 8002
+    env_file:
+      - ./backend/api/chatbot/.env
     environment:
-      - GEMINI_API_KEY=
       - FRONTEND_ORIGIN=http://localhost:5173
     ports:
       - "8002:8002" 
@@ -83,7 +84,7 @@ services:
   #Transaction Database
   transaction-db:
     image: postgres:15
-    container_name: postgres-db
+    container_name: transaction-db
     environment:
       - POSTGRES_DB=transactionsdb
       - POSTGRES_USER=postgres
@@ -92,7 +93,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata-transactions:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
@@ -130,8 +131,48 @@ services:
     networks:
       - shared-net
 
+  # Client Database
+  client-db:
+    image: postgres:16
+    container_name: client-db
+    environment:
+      POSTGRES_DB: clientdb
+      POSTGRES_USER: clientuser
+      POSTGRES_PASSWORD: clientpass
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata-clients:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clientuser -d clientdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shared-net
+
+  # Client Service
+  client-service:
+    build:
+      context: ./backend/api/clients
+      dockerfile: Dockerfile
+    container_name: client-service
+    depends_on:
+      client-db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://client-db:5432/clientdb
+      SPRING_DATASOURCE_USERNAME: clientuser
+      SPRING_DATASOURCE_PASSWORD: clientpass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8082:8080"
+    networks:
+      - shared-net
+
 volumes:
-  pgdata:
+  pgdata-transactions:
+  pgdata-clients:
 
 networks:
   shared-net:

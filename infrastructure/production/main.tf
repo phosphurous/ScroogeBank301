@@ -44,6 +44,12 @@ module "ec2_instances" {
     }
   }
  }
+
+  github_user = var.github_user
+  github_pat  = var.github_pat
+  ghcr_owner  = "my-org"
+  ghcr_image  = "my-app"
+  ghcr_tag    = "latest"
 }
 
 module "lambda_alert" {

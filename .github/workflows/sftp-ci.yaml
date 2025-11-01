@@ -2,9 +2,9 @@ name: SFTP CI
 
 on: 
   push:
-    branches: [ main, sftp-server ]
+    branches: [ sftp-server ]
   pull_request:
-    branches: [ main, sftp-server ]
+    branches: [ sftp-server ]
 
 jobs:
   test:
