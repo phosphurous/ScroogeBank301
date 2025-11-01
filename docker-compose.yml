@@ -72,8 +72,9 @@ services:
       context: ./backend/api/chatbot
       dockerfile: Dockerfile
     command: uvicorn main:app --host 0.0.0.0 --port 8002
+    env_file:
+      - ./backend/api/chatbot/.env
     environment:
-      - GEMINI_API_KEY=
       - FRONTEND_ORIGIN=http://localhost:5173
     ports:
       - "8002:8002" 
