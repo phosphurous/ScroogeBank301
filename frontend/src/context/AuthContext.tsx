@@ -1,6 +1,6 @@
 import { useAuthenticated } from "../api/user.query";
 import { useState, useEffect, useContext, createContext, useMemo } from "react";
-import { type User, type UserRole } from "@/types"
+import { type User, type UserRole } from "@/types";
 
 // TO DO: add user role
 interface AuthContextType {
@@ -9,7 +9,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   user: User | null;
-  hasRole: (...roles: UserRole[]) => boolean;
+  hasRole: (roles: UserRole[]) => boolean;
   setAuthStatus: (authData: {
     accessToken: string | null;
     refreshToken: string | null;
@@ -41,13 +41,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
   const [refreshToken, setRefreshToken] = useState(
     () => sessionStorage.getItem("refresh_token") || null
-  ); 
+  );
 
   const isAuthenticated = !!accessToken;
-  const { data: me, isError, isLoading } = useAuthenticated(accessToken ?? null); // Validate token with user service
+  const {
+    data: me,
+    isError,
+    isLoading,
+  } = useAuthenticated(accessToken ?? null); // Validate token with user service
+  console.log(me);
 
   // Function called during the login process to update global state and storage
-  const setAuthStatus: AuthContextType['setAuthStatus'] = (authData) => {
+  const setAuthStatus: AuthContextType["setAuthStatus"] = (authData) => {
     if (authData.accessToken && authData.refreshToken) {
       // Set Session Storage
       sessionStorage.setItem("access_token", authData.accessToken);
@@ -65,7 +70,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Clear Session Storage
     sessionStorage.removeItem("access_token");
     sessionStorage.removeItem("refresh_token");
-    
+
     // Clear React State (triggers re-render)
     setAccessToken(null);
     setRefreshToken(null);
@@ -82,16 +87,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const user: User | null = useMemo(() => {
     if (!me) return null;
     return {
-      user_id: me.user_id,
-      role: me.role,
-      first_name: me.first_name,
-      last_name: me.last_name,
-      email: me.email,
+      user_id: me.data.username,
+      roles: me.data.groups,
+      email: me.data.attributes.email,
     };
   }, [me]);
 
-  const hasRole = (...roles: UserRole[]) =>
-    !!user && roles.includes(user.role);
+  function hasRole(requiredRoles: UserRole[]) {
+    if (!user || !user.roles || user.roles.length === 0) {
+      return false;
+    }
+
+    requiredRoles.forEach((requiredRole) => {
+      if (user.roles.includes(requiredRole)) {
+        return true
+      }
+    });
+    return false
+  }
 
   const contextValue = {
     accessToken,
