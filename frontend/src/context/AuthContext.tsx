@@ -107,7 +107,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     accessToken,
     refreshToken,
     isLoading,
-    isAuthenticated: isAuthenticated && !isError && !isLoading && user, // Final auth status
+    isAuthenticated: isAuthenticated && !isError && !isLoading && !!user, // Final auth status
     user,
     hasRole,
     setAuthStatus,
