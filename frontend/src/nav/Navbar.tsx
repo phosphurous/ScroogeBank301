@@ -15,8 +15,6 @@ import toast from "react-hot-toast";
 import { Spin } from "antd";
 import { useAuth } from "../context/AuthContext";
 
-
-
 export default function Navbar() {
   const navigate = useNavigate();
   const { data, isLoading, isError, error } = useLogout();
@@ -32,7 +30,7 @@ export default function Navbar() {
     // only admins and superadmins can manage users
     ...(hasRole(["admin", "superadmin"]) ? [
       { name: "Manage Users", href: "/users", current: false },
-    ] : [])
+    ] : []) 
   ];
 
   if (isError) {

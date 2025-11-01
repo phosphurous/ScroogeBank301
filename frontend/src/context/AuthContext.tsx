@@ -98,19 +98,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       return false;
     }
 
-    requiredRoles.forEach((requiredRole) => {
-      if (user.roles.includes(requiredRole)) {
-        return true
-      }
+    return requiredRoles.some((requiredRole) => {
+      return user.roles.includes(requiredRole);
     });
-    return false
   }
 
   const contextValue = {
     accessToken,
     refreshToken,
     isLoading,
-    isAuthenticated: isAuthenticated && !isError && !isLoading, // Final auth status
+    isAuthenticated: isAuthenticated && !isError && !isLoading && user, // Final auth status
     user,
     hasRole,
     setAuthStatus,
