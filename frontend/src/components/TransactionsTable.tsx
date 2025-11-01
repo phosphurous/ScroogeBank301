@@ -40,7 +40,7 @@ export default function TransactionsTable({
       title: "Amount",
       dataIndex: "amount",
       key: "amount",
-      sorter: (a, b) => a.amount = b.amount,
+      sorter: (a, b) => a.amount - b.amount,
       render: (_, r) => (
         <span className={r.transaction === "D" ? "text-emerald-500" : "text-rose-500"}>
           {r.transaction === "D" ? "+" : "-"}

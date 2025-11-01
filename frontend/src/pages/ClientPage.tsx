@@ -13,7 +13,8 @@ import Button from "../components/Button";
 import { useState } from "react";
 import Card from "../components/Card";
 import type { ColumnsType } from "antd/es/table";
-import type { Account, AccountType, AccountStatus } from "@/types";
+import type { Account, AccountType, AccountStatus, Transaction } from "@/types";
+import { useTransactionsByClientAndAccount } from "@/api/transactions.query";
 
 // TODO: the agent should see transactions tied to the client
 
@@ -122,6 +123,8 @@ export default function ClientPage() {
     setPage((pagination.current ?? 1) - 1);
     setSize(pagination.pageSize || 10);
   };
+
+  // 
 
   return (
     <div className="grid grid-cols-12">

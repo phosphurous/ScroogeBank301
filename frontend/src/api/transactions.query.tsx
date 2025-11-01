@@ -55,8 +55,13 @@ export function useTransactionsByClientAndAccount(
     return useQuery({
         queryKey: ["transactions", { clientId, accountId, page, size, q }],
         queryFn: async () => {
-            const res = await transactionsService.get(`/client/${clientId}/account/${accountId}?${qs}`)
-            return res.data as Transaction[]
+            const res = await transactionsService.get(`/client/${clientId}/account/${accountId}`, {
+                params: { page, size, q },
+            });
+            const data = res.data;
+            return Array.isArray(data)
+                ? data
+                : (data?.data || data?.items || []);
         },
         enabled: !!clientId && !!accountId,
     })

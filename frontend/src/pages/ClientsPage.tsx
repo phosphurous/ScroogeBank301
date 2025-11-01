@@ -14,8 +14,6 @@ import { getClients, deleteClient, usePrefetchClientPage } from "../api/clients.
 import type { Client } from "@/types";
 import { useQueryClient } from "@tanstack/react-query";
 
-// TODO: the agent user should see clients under themselves only
-
 export default function ClientsPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
