@@ -15,6 +15,8 @@ import Card from "../components/Card";
 import type { ColumnsType } from "antd/es/table";
 import type { Account, AccountType, AccountStatus } from "@/types";
 
+// TODO: the agent should see transactions tied to the client
+
 const accountTypeColors: Record<AccountType, string> = {
   Savings: "green",
   Checking: "red",
