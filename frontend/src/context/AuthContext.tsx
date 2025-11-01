@@ -1,5 +1,6 @@
 import { useAuthenticated } from "../api/user.query";
-import { useState, useEffect, useContext, createContext } from "react";
+import { useState, useEffect, useContext, createContext, useMemo } from "react";
+import { type User, type UserRole } from "@/types";
 
 // TO DO: add user role
 interface AuthContextType {
@@ -7,6 +8,8 @@ interface AuthContextType {
   refreshToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  user: User | null;
+  hasRole: (roles: UserRole[]) => boolean;
   setAuthStatus: (authData: {
     accessToken: string | null;
     refreshToken: string | null;
@@ -20,6 +23,8 @@ const AuthContext = createContext<AuthContextType>({
   refreshToken: null,
   isAuthenticated: false,
   isLoading: true,
+  user: null,
+  hasRole: () => false,
   setAuthStatus: () => {},
   logout: () => {},
 });
@@ -36,13 +41,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
   const [refreshToken, setRefreshToken] = useState(
     () => sessionStorage.getItem("refresh_token") || null
-  ); 
+  );
 
   const isAuthenticated = !!accessToken;
-  const { isError, isLoading } = useAuthenticated(accessToken); // Validate token with user service
+  const {
+    data: me,
+    isError,
+    isLoading,
+  } = useAuthenticated(accessToken ?? null); // Validate token with user service
+  console.log(me);
 
   // Function called during the login process to update global state and storage
-  const setAuthStatus: AuthContextType['setAuthStatus'] = (authData) => {
+  const setAuthStatus: AuthContextType["setAuthStatus"] = (authData) => {
     if (authData.accessToken && authData.refreshToken) {
       // Set Session Storage
       sessionStorage.setItem("access_token", authData.accessToken);
@@ -60,7 +70,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Clear Session Storage
     sessionStorage.removeItem("access_token");
     sessionStorage.removeItem("refresh_token");
-    
+
     // Clear React State (triggers re-render)
     setAccessToken(null);
     setRefreshToken(null);
@@ -74,11 +84,32 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [accessToken, isError]);
 
+  const user: User | null = useMemo(() => {
+    if (!me) return null;
+    return {
+      user_id: me.data.username,
+      roles: me.data.groups,
+      email: me.data.attributes.email,
+    };
+  }, [me]);
+
+  function hasRole(requiredRoles: UserRole[]) {
+    if (!user || !user.roles || user.roles.length === 0) {
+      return false;
+    }
+
+    return requiredRoles.some((requiredRole) => {
+      return user.roles.includes(requiredRole);
+    });
+  }
+
   const contextValue = {
     accessToken,
     refreshToken,
     isLoading,
-    isAuthenticated: isAuthenticated && !isError && !isLoading, // Final auth status
+    isAuthenticated: isAuthenticated && !isError && !isLoading && user, // Final auth status
+    user,
+    hasRole,
     setAuthStatus,
     logout,
   };

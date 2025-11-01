@@ -20,6 +20,8 @@ import CreateUserPage from "./pages/CreateUserPage";
 import AuthenticatedPage from "./pages/[Sample]AuthenticatedPage";
 import { ProtectedRoute, ProtectedComponent } from "./context/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
+import { RequireRole } from "./context/RequireRole";
+import MainPage from "./pages/MainPage";
 
 const queryClient = new QueryClient();
 
@@ -39,14 +41,7 @@ function App() {
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/authenticated" element={<AuthenticatedPage />} />
             <Route element={<ProtectedRoute />}>
-              <Route
-                path="/"
-                element={
-                  <>
-                    <p>konnichiwa</p>
-                  </>
-                }
-              />
+            <Route path="/" element={<MainPage />} />
               <Route path="/clients" element={<ClientsPage />} />
               <Route path="/clients/:clientId" element={<ClientPage />} />
               <Route
@@ -62,8 +57,12 @@ function App() {
                 element={<EditClientPage />}
               />
               <Route path="/clients/create" element={<CreateClientPage />} />
-              <Route path="/users" element={<UsersPage />} />
-              <Route path="/users/create" element={<CreateUserPage />} />
+
+              <Route element={<RequireRole roles={["admin", "superadmin"]} />}>
+                <Route path="/users" element={<UsersPage />} />
+                <Route path="/users/create" element={<CreateUserPage />} />
+              </Route>
+
             </Route>
             <Route path="*" element={<PageNotFoundPage />} />
           </Routes>
