@@ -45,6 +45,10 @@ pub struct MinUserDetails {
     pub is_enabled: bool,
 }
 
+#[derive(Serialize, Deserialize)]
+pub struct PasswordResetForm {
+    pub email: String,
+}
 #[derive(Serialize)]
 pub struct CodeDeliveryDetails {
     pub destination : Option<String>,
