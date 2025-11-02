@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { userService } from "./axios";
-import type { AuthCallbackResponse, DisableForm, LoginResponse, LogoutResponse, CreateUserForm, Pagination, User } from "@/types";
+import type { AuthCallbackResponse, DisableForm, LoginResponse, LogoutResponse, CreateUserForm, Pagination, User, ResetPasswordForm } from "@/types";
 
 export function useHealthCheck() {
   return useQuery({
@@ -114,4 +114,19 @@ export function useUsers({ page, size, q = "" }: Pagination) {
       return response.data as { data: User[]; total: number }
     },
   })
+}
+
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: async (resetPasswordForm: ResetPasswordForm) => {
+      console.log(resetPasswordForm);
+
+      const response = await userService.post(
+        `/unauthenticated/reset`,
+        resetPasswordForm
+      );
+      return response.data;
+    },
+  });
+  
 }

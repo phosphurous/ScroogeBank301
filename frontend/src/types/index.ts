@@ -90,8 +90,8 @@ export type AuthCallbackResponse = {
 }
 
 export type CreateUserForm = {
-    first_name: String,
-    last_name: String,
+    first_name: string,
+    last_name: string,
     email: string,
     role: UserRole
 }
@@ -101,3 +101,15 @@ export type DisableForm = {
     status: UserStatus
 }
 type UserStatus = "disabled" | "enabled"
+
+export type ResetPasswordForm = {
+    email: string,
+}
+export type ResetPasswordResponse = {
+    message:string,
+    data: {
+        destination: string | null,
+        delivery_medium: string | null,
+        attribute_name: string | null,
+    } 
+}
