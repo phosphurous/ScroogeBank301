@@ -1,5 +1,7 @@
+use std::fmt::format;
+
 use aws_config::default_provider::app_name;
-use aws_sdk_cognitoidentityprovider::{operation::admin_list_groups_for_user, types::{AttributeType, AuthFlowType, ChallengeNameType, SoftwareTokenMfaSettingsType}};
+use aws_sdk_cognitoidentityprovider::{operation::{admin_list_groups_for_user, forgot_password::ForgotPasswordOutput}, types::{AttributeType, AuthFlowType, ChallengeNameType, CodeDeliveryDetailsType, SoftwareTokenMfaSettingsType}};
 use oauth2::{
     basic::BasicTokenType, 
     reqwest, CsrfToken, EmptyExtraTokenFields, PkceCodeChallenge, StandardTokenResponse
@@ -8,9 +10,9 @@ use oauth2::{
 use crate::{
     config::init::AppConfigWithAwsClients, 
     models::user::{
-        AuthenticatedResponse, DisableForm, MinUserDetails, SignUpForm, User, UserConfigStatus
+        self, AuthenticatedResponse, CodeDeliveryDetails, DisableForm, MinUserDetails, SignUpForm, User, UserConfigStatus
     }, 
-    services::user_utils::{get_user_info, UserRole}
+    services::user_utils::{UserRole, get_user_info}
 };
 
 // each user only need email => uid, role => group
@@ -193,93 +195,6 @@ pub async fn change_user_status(
 }
 
 
-pub async fn authenticate_with_mfa(
-    client: &aws_sdk_cognitoidentityprovider::Client,
-    client_id: &str,
-    username: &str,
-    password: &str,
-    mfa_code: Option<String>, // initially None, then Some(code) after challenge
-) -> Result<AuthenticatedResponse, String> {
-    if mfa_code.is_none() {
-        // Step 1: Initiate auth with username & password
-        let resp = client
-            .initiate_auth()
-            .auth_flow(AuthFlowType::UserPasswordAuth)
-            .client_id(client_id)
-            .auth_parameters("USERNAME", username)
-            .auth_parameters("PASSWORD", password)
-            .send()
-            .await
-            .map_err(|e| format!("Failed to initiate auth: {}", e))?;
-
-        if let Some(challenge_name) = resp.challenge_name {
-            match challenge_name {
-                ChallengeNameType::SmsMfa | ChallengeNameType::SoftwareTokenMfa => {
-                    // MFA required: inform your app to ask user for MFA code
-                    return Err("MFA required".into());
-                }
-                _ => return Err(format!("Unexpected challenge: {:?}", challenge_name)),
-            }
-        }
-
-        if let Some(auth_result) = resp.authentication_result {
-            match (
-                auth_result.id_token,
-                auth_result.access_token,
-                auth_result.refresh_token,
-                auth_result.expires_in,
-            ) {
-                (Some(id_token), Some(access_token), Some(refresh_token), expires_in) => {
-                    return Ok(AuthenticatedResponse{
-                        id_token: id_token,
-                        access_token: access_token,
-                        refresh_token: refresh_token,
-                        expires_in: expires_in
-                    })
-                }
-                _ => {
-                    return Err("Missing token fields in authentication result".into());
-                }
-            }
-        }
-
-        Err("Authentication failed: no token returned".into())
-    } else {
-        // Step 4: Respond to MFA challenge with code
-        let resp = client
-            .respond_to_auth_challenge()
-            .client_id(client_id)
-            .challenge_name(ChallengeNameType::SmsMfa) // or SoftwareTokenMfa, depends on your setup
-            .challenge_responses("USERNAME", username)
-            .challenge_responses("SMS_MFA_CODE", mfa_code.unwrap())
-            .send()
-            .await
-            .map_err(|e| format!("Failed to respond to auth challenge: {}", e))?;
-
-        if let Some(auth_result) = resp.authentication_result {
-            match (
-                auth_result.id_token,
-                auth_result.access_token,
-                auth_result.refresh_token,
-                auth_result.expires_in,
-            ) {
-                (Some(id_token), Some(access_token), Some(refresh_token), expires_in) => {
-                    return Ok(AuthenticatedResponse{
-                        id_token: id_token,
-                        access_token: access_token,
-                        refresh_token: refresh_token,
-                        expires_in: expires_in
-                    })
-                }
-                _ => {
-                    return Err("Missing token fields in authentication result".into());
-                }
-            }            
-        }
-        Err("MFA authentication failed".into())
-    }
-}
-
 
 pub fn logout(
     app_config: &AppConfigWithAwsClients
@@ -291,3 +206,29 @@ pub fn logout(
         "{}/logout?client_id={}&logout_uri={}", &app_config.logout_endpoint, client_id, logout_uri
     ))
 }
+
+
+pub async fn reset_password(
+    app_config: &AppConfigWithAwsClients,
+    username: String
+) -> Result<CodeDeliveryDetails, String> {
+    let client_id = &app_config.aws_cognito_user_pool_client_id;
+    let cognito_client = &app_config.aws_cognito_client;
+
+    let response = cognito_client.forgot_password()
+        .client_id(client_id)
+        .username(&username)
+        .send()
+        .await
+        .map_err(|e| format!("failed to initiate forget password, {}", e))?;
+    
+    match response.code_delivery_details() {
+        Some(code_delivery_details) => Ok(CodeDeliveryDetails {
+            destination: code_delivery_details.destination().map(|c| c.to_string()),
+            delivery_medium: code_delivery_details.delivery_medium().map(|m| m.to_string()),
+            attribute_name: code_delivery_details.attribute_name().map(|a| a.to_string())
+        }),
+        None => Err(format!("no code delivery details"))
+    }
+}
+

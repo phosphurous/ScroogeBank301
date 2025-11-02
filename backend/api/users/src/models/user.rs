@@ -1,6 +1,5 @@
 use serde::{Deserialize, Serialize};
 use crate::services::user_utils::UserRole;
-use paginator_actix::{PaginationQuery};
 
 #[derive(Serialize, Deserialize)]
 pub struct SignUpForm {
@@ -31,14 +30,6 @@ pub struct User {
 }
 
 #[derive(Serialize, Deserialize)]
-pub struct LoginForm {
-    pub client_id: String,
-    pub username: String,
-    pub password: String,
-    pub mfa_code: Option<String>
-}
-
-#[derive(Serialize, Deserialize)]
 pub struct AuthenticatedResponse {
     pub id_token: String,
     pub access_token: String,
@@ -54,7 +45,16 @@ pub struct MinUserDetails {
     pub is_enabled: bool,
 }
 
-
+#[derive(Serialize, Deserialize)]
+pub struct PasswordResetForm {
+    pub email: String,
+}
+#[derive(Serialize)]
+pub struct CodeDeliveryDetails {
+    pub destination : Option<String>,
+    pub delivery_medium : Option<String>,
+    pub attribute_name : Option<String>,
+}
 
 // #[derive(Deserialize)]
 // pub struct UserQuery {
