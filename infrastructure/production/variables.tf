@@ -74,6 +74,17 @@ variable "admin_default_password" {
   type        = string
 }
 
+# SES configuration: domain/email to verify with SES
+variable "ses_domain" {
+  description = "Domain for SES verification (e.g. example.com)"
+  type        = string
+}
+
+variable "ses_email" {
+  description = "Email address to verify with SES (e.g. noreply@example.com)"
+  type        = string
+}
+
 
 variable "db_username" {
   description = "Database username for transaction-service"
