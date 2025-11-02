@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.transactions.model.Transaction;
+import com.example.transactions.messaging.TransactionEventPublisher;
+import com.example.transactions.messaging.EmailService;
 import com.example.transactions.respository.TransactionRepository;
 import com.example.transactions.service.TransactionService;
 
@@ -23,10 +25,17 @@ public class TransactionController {
 
     private final TransactionRepository repository;
     private final TransactionService transactionService;
+    private final TransactionEventPublisher publisher;
+    private final EmailService emailService;
 
-    public TransactionController(TransactionRepository repository, TransactionService transactionService) {
+    public TransactionController(TransactionRepository repository,
+                                 TransactionService transactionService,
+                                 TransactionEventPublisher publisher,
+                                 EmailService emailService) {
         this.repository = repository;
         this.transactionService = transactionService;
+        this.publisher = publisher;
+        this.emailService = emailService;
     }
 
     // FOR SFTP
@@ -78,6 +87,8 @@ public class TransactionController {
     @PostMapping
     public ResponseEntity<Transaction> create(@RequestBody Transaction transaction) {
         Transaction saved = repository.save(transaction);
+        publisher.publishCreated(saved);
+        emailService.sendSimple(null, "Transaction Created", "Transaction created: " + saved.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
@@ -102,6 +113,8 @@ public class TransactionController {
                         existing.setStatus(transaction.getStatus());
                     }
                     repository.save(existing);
+                    publisher.publishUpdated(existing);
+                    emailService.sendSimple(null, "Transaction Updated", "Transaction updated: " + existing.getId());
                     return ResponseEntity.ok(existing);
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -114,6 +127,8 @@ public class TransactionController {
             return ResponseEntity.notFound().build();
         }
         repository.deleteById(id);
+        publisher.publishDeleted(id);
+        emailService.sendSimple(null, "Transaction Deleted", "Transaction deleted: " + id);
         return ResponseEntity.noContent().build();
     }
 }
