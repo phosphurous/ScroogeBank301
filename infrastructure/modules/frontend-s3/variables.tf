@@ -12,3 +12,14 @@ variable "domain_name" {
   description = "Domain name for the CloudFront distribution"
   type        = string
 }
+variable "access_key" {
+  description = "AWS access key"
+  type        = string
+  sensitive   = true
+}
+
+variable "secret_key" {
+  description = "AWS secret key"
+  type        = string
+  sensitive   = true
+}
