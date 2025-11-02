@@ -73,3 +73,14 @@ variable "admin_default_password" {
   description = "Default password to use when creating superadmin"
   type        = string
 }
+
+# SES configuration: domain/email to verify with SES
+variable "ses_domain" {
+  description = "Domain for SES verification (e.g. example.com)"
+  type        = string
+}
+
+variable "ses_email" {
+  description = "Email address to verify with SES (e.g. noreply@example.com)"
+  type        = string
+}

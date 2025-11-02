@@ -67,6 +67,18 @@ module "frontend-s3" {
   domain_name = "scrooge-g4t2.com"
 }
 
+module "SQS" {
+  source = "../modules/sqs"
+  queue_name = "transaction-queue"
+}
+
+module "SES" {
+  source = "../modules/ses"
+  # Pass the SES-specific variables required by the module
+  ses_domain = var.ses_domain
+  ses_email  = var.ses_email
+}
+
 module "user-service" {
   source = "../modules/user-service"
   common_tags = local.common_tags
