@@ -179,40 +179,32 @@ resource "aws_cloudfront_distribution" "frontend" {
   }
 
   viewer_certificate {
-    acm_certificate_arn = data.aws_acm_certificate.frontend.arn
+    # acm_certificate_arn = data.aws_acm_certificate.frontend.arn
     ssl_support_method  = "sni-only"
   }
 }
 
-# ACM Certificate 
-data "aws_acm_certificate" "frontend" {
-  domain   = "*.${var.domain_name}"
-  statuses = ["ISSUED"]
-}
-
-# resource "aws_acm_certificate" "frontend" {
-#   domain_name       = var.domain_name
-#   validation_method = "DNS"
-
-#   lifecycle {
-#     create_before_destroy = true
-#   }
+# # ACM Certificate 
+# data "aws_acm_certificate" "frontend" {
+#   region   = "ap-southeast-1"
+#   domain   = "*.${var.domain_name}"
+#   statuses = ["ISSUED"]
 # }
 
-# Create Route53 records for the CloudFront distribution aliases
-resource "aws_route53_zone" "frontend" {
-  name = var.domain_name
-}
+# # Create Route53 records for the CloudFront distribution aliases
+# data "aws_route53_zone" "my_domain" {
+#   name = var.domain_name
+# }
 
-resource "aws_route53_record" "cloudfront" {
-  for_each = aws_cloudfront_distribution.frontend.aliases
-  zone_id  = aws_route53_zone.frontend.zone_id
-  name     = each.value
-  type     = "A"
+# resource "aws_route53_record" "cloudfront" {
+#   for_each = aws_cloudfront_distribution.frontend.aliases
+#   zone_id  = data.aws_route53_zone.my_domain.zone_id
+#   name     = each.value
+#   type     = "A"
 
-  alias {
-    name                   = aws_cloudfront_distribution.frontend.domain_name
-    zone_id                = aws_cloudfront_distribution.frontend.hosted_zone_id
-    evaluate_target_health = false
-  }
-}
+#   alias {
+#     name                   = aws_cloudfront_distribution.frontend.domain_name
+#     zone_id                = aws_cloudfront_distribution.frontend.hosted_zone_id
+#     evaluate_target_health = false
+#   }
+# }
