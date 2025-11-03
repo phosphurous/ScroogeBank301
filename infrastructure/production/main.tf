@@ -56,8 +56,9 @@ module "frontend-s3" {
 
   bucket_name = "g4t2-frontend-bucket"
   build_path  = "../../frontend/dist"
-  access_key = aws.access_key
-  secret_key = aws.secret_key
+  domain_name = "scrooge-g4t2.com"
+  access_key = var.access_key
+  secret_key = var.secret_key
 }
 
 module "user-service" {
