@@ -2,7 +2,6 @@ package com.example.transactions.service;
 
 import java.io.BufferedReader;
 import java.math.BigDecimal;
-import java.nio.channels.Channel;
 import java.nio.file.*;
 import java.time.LocalDate;
 import com.jcraft.jsch.*;
