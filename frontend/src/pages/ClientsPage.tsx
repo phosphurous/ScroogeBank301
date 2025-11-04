@@ -10,10 +10,12 @@ import {
 } from "antd";
 import { Input } from "@headlessui/react";
 import { Link, useNavigate } from "react-router-dom";
-import { getClients, deleteClient } from "../api/clients.query";
+import { getClients, deleteClient, usePrefetchClientPage } from "../api/clients.query";
 import type { Client } from "@/types";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function ClientsPage() {
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   // Pagination state
@@ -134,6 +136,8 @@ export default function ClientsPage() {
             onRow={(record) => ({
               onClick: () => navigate(`/clients/${record.clientId}`),
               style: { cursor: "pointer" },
+              onMouseEnter: () => 
+                usePrefetchClientPage(queryClient, record.clientId, { page: 0, size: 5})
             })}
             loading={isPending}
             pagination={{
