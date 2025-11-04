@@ -63,8 +63,8 @@ resource "aws_cognito_user_pool_client" "user_pool_client" {
   allowed_oauth_flows        = ["code"]
   allowed_oauth_scopes       = ["openid", "email", "profile"]
   allowed_oauth_flows_user_pool_client = true
-  callback_urls              = ["https://${var.frontend_domain}/auth/callback", "http://localhost:5173/auth/callback", "https://scrooge-bank.example.com"]
-  logout_urls                = ["https://${var.frontend_domain}/auth/logout", "http://localhost:5173/auth/logout",   "https://scrooge-bank.example.com"]
+  callback_urls              = ["${var.frontend_domain}/auth/callback", "http://localhost:5173/auth/callback", "https://example.com"]
+  logout_urls                = ["${var.frontend_domain}/auth/logout", "http://localhost:5173/auth/logout",   "https://example.com"]
   supported_identity_providers = ["COGNITO"]
 }
 resource "aws_cognito_user_pool_domain" "domain" {

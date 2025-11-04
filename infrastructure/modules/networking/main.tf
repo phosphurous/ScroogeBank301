@@ -2,19 +2,37 @@
 # -------------------------------
 # PUBLIC FACING
 # -------------------------------
+# Create IGW
 resource "aws_internet_gateway" "this" {
   vpc_id = var.vpc_id
   tags = {
     Name = "${var.vpc_name}-igw"
   }
 }
-resource "aws_eip" "nat_a" {
-  domain   = "vpc"
+# Create RT to use IGW
+resource "aws_route_table" "public" {
+  vpc_id = var.vpc_id
+}
+resource "aws_route" "internet_access" {
+  route_table_id         = aws_route_table.public.id
+  destination_cidr_block = "0.0.0.0/0"
+  gateway_id             = aws_internet_gateway.this.id
+}
+# public RT should tag to public subnets
+resource "aws_route_table_association" "public_assoc_1" {
+  subnet_id      = var.public_subnets[0]
+  route_table_id = aws_route_table.public.id
 }
 
-resource "aws_eip" "nat_b" {
-  domain   = "vpc"
+resource "aws_route_table_association" "public_assoc_2" {
+  subnet_id      = var.public_subnets[1]
+  route_table_id = aws_route_table.public.id
 }
+
+# place nat in the public subnet
+resource "aws_eip" "nat_a" {}
+
+resource "aws_eip" "nat_b" {}
 # CREATE NAT GATEWAY so that private resources can access AWS SERVICES thru NAT
 resource "aws_nat_gateway" "nat_a" {
   allocation_id = aws_eip.nat_a.id
@@ -28,72 +46,125 @@ resource "aws_nat_gateway" "nat_b" {
   depends_on = [aws_internet_gateway.this]
 }
 
-# Route table for public subnet (direct IGW)
-resource "aws_route_table" "public" {
-  vpc_id = var.vpc_id
 
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.this.id
-  }
-}
 # -------------------------------
 # PRIVATE FACING
 # -------------------------------
 
 
-resource "aws_route_table" "private" {
+resource "aws_route_table" "privateA" {
+  vpc_id = var.vpc_id
+  tags = {
+    Name = "${var.vpc_name}-private-rt"
+  }
+}
+resource "aws_route_table" "privateB" {
   vpc_id = var.vpc_id
   tags = {
     Name = "${var.vpc_name}-private-rt"
   }
 }
 
-resource "aws_route" "internet_access" {
-  route_table_id         = aws_route_table.private.id
+resource "aws_route" "private_internet_access_a" {
+  route_table_id         = aws_route_table.privateA.id
   destination_cidr_block = "0.0.0.0/0"
-  gateway_id             = aws_internet_gateway.this.id
+  nat_gateway_id         = aws_nat_gateway.nat_a.id
+}
+
+resource "aws_route" "private_internet_access_b" {
+  route_table_id         = aws_route_table.privateB.id
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id         = aws_nat_gateway.nat_b.id
 }
 
 resource "aws_route_table_association" "private_assoc_1" {
   subnet_id      = var.private_subnets[0]
-  route_table_id = aws_route_table.private.id
+  route_table_id = aws_route_table.privateA.id
 }
 
 resource "aws_route_table_association" "private_assoc_2" {
   subnet_id      = var.private_subnets[1]
-  route_table_id = aws_route_table.private.id
+  route_table_id = aws_route_table.privateB.id
 }
-
-
 
 # -------------------------------
 # 3️⃣ ALB (public)
 # -------------------------------
+resource "aws_security_group" "alb_sg" {
+  name        = "alb-sg"
+  description = "Allow inbound HTTP/HTTPS from internal network"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    description = "Allow HTTP from internal CIDR"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"] # or specific SG IDs of calling services
+  }
+
+  ingress {
+    description = "Allow HTTPS from internal CIDR"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    description = "Allow ALB to reach backend targets"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
 resource "aws_lb" "alb" {
-  name               = "private-backend-alb"
+  name               = "public-backend-alb"
   load_balancer_type = "application"
-  security_groups    = [] # attach your security group
+  security_groups    = [aws_security_group.alb_sg.id] # attach your security group
   subnets            = [
     var.public_subnets[0],
     var.public_subnets[1]
   ]
 }
 
-resource "aws_lb_target_group" "tg" {
-  name     = "private-backend-tg"
-  port     = 80
-  protocol = "HTTP"
-  vpc_id   = var.vpc_id
-}
-
-resource "aws_lb_listener" "listener" {
+resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.alb.arn
   port              = "80"
   protocol          = "HTTP"
 
   default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.tg.arn
+    type = "fixed-response"
+    fixed_response {
+      content_type = "text/plain"
+      message_body = "Service not found"
+      status_code  = "404"
+    }
+  }
+}
+
+resource "aws_lb_target_group" "users_tg" {
+  name     = "users-tg"
+  port     = 8080
+  protocol = "HTTP"
+  vpc_id   = var.vpc_id
+  health_check {
+    path = "/api/users/health"
+    port = 8080
+  }
+}
+
+resource "aws_lb_listener_rule" "users" {
+  listener_arn = aws_lb_listener.http.arn
+  action {
+    type = "forward"
+    target_group_arn = aws_lb_target_group.users_tg.arn
+  }
+  condition {
+    path_pattern {
+      values = ["/api/users/*"]
+    }
   }
 }
