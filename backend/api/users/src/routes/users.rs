@@ -187,7 +187,7 @@ async fn get_users(
             error_message: format!("{}", e),
         }
     })?;
-    authorisation_check(&UserRole::Admin, &user_roles)?;
+    authorisation_check(&role, &user_roles)?;
 
     let start = pagination_params.offset() as usize;
     let page_size = pagination_params.per_page as usize;
