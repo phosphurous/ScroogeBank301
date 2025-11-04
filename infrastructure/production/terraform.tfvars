@@ -16,7 +16,7 @@ vpc_name              = "production-vpc"
 
 # local or production
 environment           = "local"
-base_tag              = "[G4T2]"
+base_tag              = "G4T2"
 
 # user_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/user-service:latest-v8"
 # product_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/product-service:latest-v7"

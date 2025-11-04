@@ -34,4 +34,15 @@ variable "subnet_az2" {
   description = "availability zone 2 subnet id"
   type        = string
 }
-
+variable "vpc_id" {
+  description = "id of vpc"
+  type        = string
+}
+variable "target_group_arn" {
+  description = "arn of target group for users"
+  type        = string
+}
+variable "alb_sg_id" {
+  description = "id of alb's security group"
+  type        = string
+}

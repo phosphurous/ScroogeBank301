@@ -21,3 +21,7 @@ variable "common_tags" {
   description = "Common tags inherited from the root module"
   type        = map(string)
 }
+variable "vpc_cidr_block" {
+  description = "vpc cidr block"
+  type        = string
+}
