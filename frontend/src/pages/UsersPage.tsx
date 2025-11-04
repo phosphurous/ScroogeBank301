@@ -2,25 +2,59 @@ import type { User } from "@/types";
 import Button from "@/components/Button";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Alert, Input, Table } from "antd";
-import { useUsers } from "@/api/user.query";
+import { Alert, Input, Popconfirm, Table, Tag } from "antd";
+import { useDisableUser, useUsers } from "@/api/user.query";
 import Card from "@/components/Card";
 import type { ColumnsType, TablePaginationConfig } from "antd/es/table";
 
-const columns: ColumnsType<User> = [
-  {
-    title: "Email",
-    dataIndex: "email",
-    key: "email",
-  },
-  {
-    title: "Action",
-    key: "action",
-    render: () => <a>Disable</a>,
-  },
-];
-
 export default function UsersPage() {
+  const disableUser = useDisableUser();
+
+  const columns: ColumnsType<User> = [
+    {
+      title: "Email",
+      dataIndex: "email",
+      key: "email",
+    },
+    {
+      title: "Status",
+      dataIndex: "is_enabled",
+      key: "is_enabled",
+      render: (is_enabled: boolean) =>
+        is_enabled ? <Tag color="green">Active</Tag> : <Tag>Disabled</Tag>,
+    },
+    {
+      title: "Action",
+      key: "action",
+      render: (_: any, record: any) =>
+        record.is_enabled ? (
+          <Popconfirm
+            title="Disable User"
+            description="Are you sure you want to disable this user?"
+            okText="Yes"
+            cancelText="No"
+            onConfirm={(e) => {
+              e?.stopPropagation();
+              disableUser.mutate({
+                username: record.username,
+                status: "disabled",
+              });
+            }}
+          >
+            <a
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+            >
+              Disable
+            </a>
+          </Popconfirm>
+        ) : (
+          <></>
+        ),
+    },
+  ];
+
   // Pagination state
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(5);
@@ -38,8 +72,12 @@ export default function UsersPage() {
     return () => clearTimeout(handler);
   }, [search]);
 
-  const { data, isPending, isError, error } = useUsers({ page, size, q: debouncedSearch });
-  console.log("Users: ", data)
+  const { data, isPending, isError, error } = useUsers({
+    page,
+    size,
+    q: debouncedSearch,
+  });
+  console.log("Users: ", data);
 
   // Pagination handler
   const handleTableChange = (pagination: TablePaginationConfig) => {
@@ -67,7 +105,7 @@ export default function UsersPage() {
         </div>
 
         {isError && (
-          <Alert 
+          <Alert
             type="error"
             showIcon
             message="Failed to load users"
@@ -77,21 +115,23 @@ export default function UsersPage() {
         )}
 
         <Card className="w-full">
-          <Table<User> 
+          <Table<User>
             dataSource={data?.data ?? []}
             columns={columns}
-            rowKey={r => r.user_id}
+            rowKey={(r) => r.user_id}
             loading={isPending}
             pagination={{
               current: page,
               pageSize: size,
               total: data?.total ?? 0,
               showSizeChanger: true,
-              pageSizeOptions: [10, 20, 50]
+              pageSizeOptions: [10, 20, 50],
             }}
             onChange={handleTableChange}
             locale={{
-              emptyText: debouncedSearch ? `No users found for "${debouncedSearch}"` : "No users found"
+              emptyText: debouncedSearch
+                ? `No users found for "${debouncedSearch}"`
+                : "No users found",
             }}
             className="[&_th]:!bg-white [&_.ant-table-cell]:!border-l-0 [&_.ant-table-cell]:!border-r-0"
           />
