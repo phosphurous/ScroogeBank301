@@ -97,21 +97,21 @@ public class TransactionService {
         String[] cols = line.split(",");
         Transaction tx = new Transaction(
             // trans_id
-            cols[0],
+            // Integer.parseInt(cols[0]),
             // client_id
-            cols[1],
+            cols[0],
             // transaction D/W
-            TransactionType.valueOf(cols[2]),
+            TransactionType.valueOf(cols[1]),
             // amount
-            new BigDecimal(cols[3]),
+            new BigDecimal(cols[2]),
             // date
-            LocalDate.parse(cols[4]),
+            LocalDate.parse(cols[3]),
             // status
-            TransactionStatus.valueOf(cols[5].toUpperCase()),
+            TransactionStatus.valueOf(cols[4].toUpperCase()),
             // account ID
-            cols[6]);
+            cols[5]);
         transactionRepository.save(tx);
-        System.out.println("Saved transaction: " + tx.getId() + " | client: " + tx.getClientId());
+        System.out.println("Saved transaction: client: " + tx.getClientId());
       }
     }
 
