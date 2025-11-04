@@ -10,7 +10,8 @@ public class Transaction {
 
     @Id
     @Column(name = "trans_id", nullable = false, length = 64)
-    private String id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
 
     @Column(name = "client_id", nullable = false, length = 64)
     private String clientId;
@@ -43,9 +44,8 @@ public class Transaction {
     public Transaction() {
     }
 
-    public Transaction(String id, String clientId, TransactionType transaction, BigDecimal amount, LocalDate date,
+    public Transaction(String clientId, TransactionType transaction, BigDecimal amount, LocalDate date,
         TransactionStatus status, String accountId) {
-      this.id = id;
       this.clientId = clientId;
       this.transaction = transaction;
       this.amount = amount;
@@ -54,12 +54,8 @@ public class Transaction {
       this.accountId = accountId;
     }
 
-    public String getId() {
+    public Integer getId() {
       return id;
-    }
-
-    public void setId(String id) {
-      this.id = id;
     }
 
     public String getClientId() {
