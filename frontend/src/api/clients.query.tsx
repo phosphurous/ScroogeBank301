@@ -13,6 +13,7 @@ export function getClients({ page, size, q }: Pagination) {
       );
       return response.data;
     },
+    staleTime: 30000
   });
 }
 
