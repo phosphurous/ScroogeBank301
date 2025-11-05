@@ -7,6 +7,7 @@ variable "aws_region" {
 variable "ses_domain" {
   description = "Domain for SES verification"
   type        = string
+  default     = ""
 }
 
 variable "ses_email" {
