@@ -1,7 +1,7 @@
 provider "aws" {
-  access_key                  = "test"
-  secret_key                  = "test"
-  region                      = "ap-southeast-1"
+  access_key                  = var.access_key
+  secret_key                  = var.secret_key
+  region                      = var.region
   s3_use_path_style           = false
   skip_credentials_validation = true
   skip_metadata_api_check     = true

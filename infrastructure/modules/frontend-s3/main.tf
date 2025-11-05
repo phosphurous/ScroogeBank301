@@ -1,7 +1,41 @@
 provider "aws" {
-  region = var.aws_region
-  access_key = var.access_key
-  secret_key = var.secret_key
+  access_key                  = var.access_key
+  secret_key                  = var.secret_key
+  region                      = var.aws_region
+  s3_use_path_style           = false
+  skip_credentials_validation = true
+  skip_metadata_api_check     = true
+  skip_requesting_account_id  = true
+
+  endpoints {
+    apigateway      = "http://localhost:4566"
+    apigatewayv2    = "http://localhost:4566"
+    autoscaling     = "http://localhost:4566"
+    cloudformation  = "http://localhost:4566"
+    cloudfront      = "http://localhost:4566"
+    cloudwatch      = "http://localhost:4566"
+    cognitoidentity = "http://localhost:4566"
+    cognitoidp      = "http://localhost:4566"
+    dynamodb        = "http://localhost:4566"
+    ec2             = "http://localhost:4566"
+    elbv2           = "http://localhost:4566"
+    es              = "http://localhost:4566"
+    elasticache     = "http://localhost:4566"
+    events          = "http://localhost:4566"
+    iam             = "http://localhost:4566"
+    lambda          = "http://localhost:4566"
+    rds             = "http://localhost:4566"
+    route53         = "http://localhost:4566"
+    s3              = "http://s3.localhost.localstack.cloud:4566"
+    secretsmanager  = "http://localhost:4566"
+    ses             = "http://localhost:4566"
+    sesv2           = "http://localhost:4566"
+    sns             = "http://localhost:4566"
+    sqs             = "http://localhost:4566"
+    ssm             = "http://localhost:4566"
+    stepfunctions   = "http://localhost:4566"
+    sts             = "http://localhost:4566"
+  }
 }
 
 # ============================================================================
@@ -41,7 +75,7 @@ resource "aws_s3_bucket_ownership_controls" "frontend" {
 
 resource "aws_s3_bucket_acl" "frontend" {
   depends_on = [aws_s3_bucket_ownership_controls.frontend]
-  
+
   bucket = aws_s3_bucket.frontend.id
   acl    = "private"
 }
@@ -108,7 +142,7 @@ resource "aws_cloudfront_distribution" "frontend" {
   comment             = "CloudFront distribution for ${var.bucket_name}"
   default_root_object = "index.html"
   price_class         = var.cloudfront_price_class
-  
+
   # Aliases (custom domain names)
   aliases = var.domain_names
 
@@ -176,45 +210,45 @@ resource "aws_cloudfront_distribution" "frontend" {
 
 resource "aws_s3_object" "frontend" {
   for_each = fileset(var.build_path, "**/*")
-  
-  bucket       = aws_s3_bucket.frontend.id
-  key          = each.value
-  source       = "${var.build_path}/${each.value}"
-  etag         = filemd5("${var.build_path}/${each.value}")
-  
+
+  bucket = aws_s3_bucket.frontend.id
+  key    = each.value
+  source = "${var.build_path}/${each.value}"
+  etag   = filemd5("${var.build_path}/${each.value}")
+
   # Set content type based on file extension
   content_type = lookup(
     {
-      "html" = "text/html"
-      "css"  = "text/css"
-      "js"   = "application/javascript"
-      "json" = "application/json"
-      "png"  = "image/png"
-      "jpg"  = "image/jpeg"
-      "jpeg" = "image/jpeg"
-      "gif"  = "image/gif"
-      "svg"  = "image/svg+xml"
-      "ico"  = "image/x-icon"
-      "woff" = "font/woff"
+      "html"  = "text/html"
+      "css"   = "text/css"
+      "js"    = "application/javascript"
+      "json"  = "application/json"
+      "png"   = "image/png"
+      "jpg"   = "image/jpeg"
+      "jpeg"  = "image/jpeg"
+      "gif"   = "image/gif"
+      "svg"   = "image/svg+xml"
+      "ico"   = "image/x-icon"
+      "woff"  = "font/woff"
       "woff2" = "font/woff2"
-      "ttf"  = "font/ttf"
+      "ttf"   = "font/ttf"
     },
     split(".", each.value)[length(split(".", each.value)) - 1],
     "application/octet-stream"
   )
-  
+
   # Cache control headers
   cache_control = lookup(
     {
-      "html" = "no-cache, no-store, must-revalidate"
-      "css"  = "max-age=31536000, immutable"
-      "js"   = "max-age=31536000, immutable"
-      "png"  = "max-age=31536000, immutable"
-      "jpg"  = "max-age=31536000, immutable"
-      "jpeg" = "max-age=31536000, immutable"
-      "svg"  = "max-age=31536000, immutable"
-      "ico"  = "max-age=31536000, immutable"
-      "woff" = "max-age=31536000, immutable"
+      "html"  = "no-cache, no-store, must-revalidate"
+      "css"   = "max-age=31536000, immutable"
+      "js"    = "max-age=31536000, immutable"
+      "png"   = "max-age=31536000, immutable"
+      "jpg"   = "max-age=31536000, immutable"
+      "jpeg"  = "max-age=31536000, immutable"
+      "svg"   = "max-age=31536000, immutable"
+      "ico"   = "max-age=31536000, immutable"
+      "woff"  = "max-age=31536000, immutable"
       "woff2" = "max-age=31536000, immutable"
     },
     split(".", each.value)[length(split(".", each.value)) - 1],
@@ -226,14 +260,14 @@ resource "aws_s3_object" "frontend" {
 # CLOUDFRONT CACHE INVALIDATION (Optional - for CI/CD)
 # ============================================================================
 
-resource "null_resource" "cloudfront_invalidation" {
-  depends_on = [aws_s3_object.frontend]
-  
-  triggers = {
-    build_hash = sha256(join("", [for f in fileset(var.build_path, "**/*") : filemd5("${var.build_path}/${f}")]))
-  }
+# resource "null_resource" "cloudfront_invalidation" {
+#   depends_on = [aws_s3_object.frontend]
 
-  provisioner "local-exec" {
-    command = "aws cloudfront create-invalidation --distribution-id ${aws_cloudfront_distribution.frontend.id} --paths '/*'"
-  }
-}
+#   triggers = {
+#     build_hash = sha256(join("", [for f in fileset(var.build_path, "**/*") : filemd5("${var.build_path}/${f}")]))
+#   }
+
+#   provisioner "local-exec" {
+#     command = "aws cloudfront create-invalidation --distribution-id ${aws_cloudfront_distribution.frontend.id} --paths '/*'"
+#   }
+# }
