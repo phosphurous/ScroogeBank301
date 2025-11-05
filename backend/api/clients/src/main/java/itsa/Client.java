@@ -6,22 +6,69 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
 public class Client {
 	@Id
 	private String clientId;
+
+	@NotNull(message = "firstName is required")
+	@NotBlank(message = "firstName is required")
+	@Size(min = 2, max = 50, message = "firstName must be between 2 and 50 characters.")
 	private String firstName;
+
+	@NotNull(message = "lastName is required")
+	@NotBlank(message = "lastName is required")
+	@Size(min = 2, max = 50, message = "lastName must be between 2 and 50 characters.")
 	private String lastName;
+
+	@NotNull(message = "dob is required")
 	private Date dob;
+
+	@NotNull(message = "gender is required")
+	@NotBlank(message = "gender is required")
+	@Pattern(
+        regexp = "^(Male|Female|Non-binary|Prefer not to say)$",
+        message = "Gender must be one of the valid options: Male, Female, Non-binary, Prefer not to say."
+    )
 	private String gender;
+
+	@NotBlank(message = "email is required.")
+	@Email(message = "Please provide a valid email address.")
 	private String email;
+
+	@NotNull(message = "countryCode is required")
+	@NotBlank(message = "countryCode is required")
 	private String countryCode;
+
+	@NotNull(message = "phoneNo is required")
+	@NotBlank(message = "phoneNo is required")
 	private String phoneNo;
+
+	@NotNull(message = "address is required")
+	@NotBlank(message = "address is required")
+	@Size(min = 5, max = 100, message = "address must be between 5 and 100 characters.")
 	private String address;
+
+	@NotNull(message = "city is required")
+	@NotBlank(message = "city is required")
+	@Size(min = 2, max = 50, message = "city must be between 2 and 50 characters.")
 	private String city;
+
+	@NotNull(message = "state is required")
+	@NotBlank(message = "state is required")
+	@Size(min = 2, max = 50, message = "state must be between 2 and 50 characters.")
 	private String state;
+
+	@NotNull(message = "country is required")
+	@NotBlank(message = "country is required")
+	@Size(min = 2, max = 50, message = "country must be between 2 and 50 characters.")
 	private String country;
+
+	@NotNull(message = "postalCode is required")
+	@NotBlank(message = "postalCode is required")
+	@Size(min = 4, max = 10, message = "postalCode must be between 4 and 10 characters.")
 	private String postalCode;
 
 	@OneToMany(mappedBy = "client", cascade = CascadeType.ALL, orphanRemoval = true)
