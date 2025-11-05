@@ -35,7 +35,7 @@ public class TransactionService {
 
   @Value("${SFTP_LOCAL_DIRECTORY}")
   private String localDirectory;
-  
+
   @Value("${SFTP_FILENAME}")
   private String sftpFileName;
 
@@ -48,7 +48,7 @@ public class TransactionService {
   }
 
   public void syncTransactionsFromSftp(String fileName) throws Exception {
-  
+
     // 1. Connect to SFTP
     JSch jsch = new JSch();
     System.out.println("Opening Session...");
@@ -72,11 +72,17 @@ public class TransactionService {
     Files.createDirectories(localPath.getParent());
 
     System.out.println("Downloading file: " + remoteFile + " → " + localPath + "...");
-    sftp.get(remoteFile, localPath.toString());
-
-    sftp.exit();
-    session.disconnect();
-    System.out.println("File downloaded successfully!");
+    // sftp.get(remoteFile, localPath.toString());
+    try {
+      sftp.get(remoteFile, localPath.toString());
+      sftp.exit();
+      session.disconnect();
+      System.out.println("File downloaded successfully!");
+    } catch (SftpException e) {
+      System.err.println("Failed to download file: " + e.getMessage());
+      e.printStackTrace();
+    }
+    // System.out.println("File downloaded successfully!");
 
     // 3. Parse CSV and save to DB
     try (BufferedReader reader = Files.newBufferedReader(localPath)) {
@@ -84,29 +90,28 @@ public class TransactionService {
       boolean header = true;
       while ((line = reader.readLine()) != null) {
         // skip first line
-        if (header) { 
+        if (header) {
           header = false;
           continue;
         }
         String[] cols = line.split(",");
         Transaction tx = new Transaction(
             // trans_id
-            cols[0],
+            // Integer.parseInt(cols[0]),
             // client_id
-            cols[1],
+            cols[0],
             // transaction D/W
-            TransactionType.valueOf(cols[2]),
+            TransactionType.valueOf(cols[1]),
             // amount
-            new BigDecimal(cols[3]),
+            new BigDecimal(cols[2]),
             // date
-            LocalDate.parse(cols[4]), 
-            //status
-            TransactionStatus.valueOf(cols[5].toUpperCase()),
-            //account ID
-            cols[6]
-        );
+            LocalDate.parse(cols[3]),
+            // status
+            TransactionStatus.valueOf(cols[4].toUpperCase()),
+            // account ID
+            cols[5]);
         transactionRepository.save(tx);
-        System.out.println("Saved transaction: " + tx.getId() + " | client: " + tx.getClientId());
+        System.out.println("Saved transaction: client: " + tx.getClientId());
       }
     }
 
