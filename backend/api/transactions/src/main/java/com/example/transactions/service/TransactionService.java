@@ -4,6 +4,8 @@ import java.io.BufferedReader;
 import java.math.BigDecimal;
 import java.nio.file.*;
 import java.time.LocalDate;
+import java.util.Optional;
+
 import com.jcraft.jsch.*;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -94,24 +96,29 @@ public class TransactionService {
           header = false;
           continue;
         }
+
         String[] cols = line.split(",");
-        Transaction tx = new Transaction(
-            // trans_id
-            // Integer.parseInt(cols[0]),
-            // client_id
-            cols[0],
-            // transaction D/W
-            TransactionType.valueOf(cols[1]),
-            // amount
-            new BigDecimal(cols[2]),
-            // date
-            LocalDate.parse(cols[3]),
-            // status
-            TransactionStatus.valueOf(cols[4].toUpperCase()),
-            // account ID
-            cols[5]);
-        transactionRepository.save(tx);
-        System.out.println("Saved transaction: client: " + tx.getClientId());
+
+        String clientId = cols[0].trim();
+        TransactionType transType = TransactionType.valueOf(cols[1].trim());
+        BigDecimal amount = new BigDecimal(cols[2].trim());
+        LocalDate date = LocalDate.parse(cols[3].trim());
+        TransactionStatus status = TransactionStatus.valueOf(cols[4].trim().toUpperCase());
+        String accountId = cols[5].trim();
+
+        
+        // Check if exact row exists
+        Optional<Transaction> existing = transactionRepository
+            .findByClientIdAndAccountIdAndDateAndAmountAndTransaction(
+              clientId, accountId, date, amount, transType);
+        
+        if (existing.isEmpty()) {
+          Transaction tx = new Transaction(clientId, transType, amount, date, status, accountId);
+          transactionRepository.save(tx);
+          System.out.println("Saved transaction: client: " + tx.getClientId());
+        } else {
+          System.out.println("Skipped duplicate: " + clientId + " | " + amount);
+        }
       }
     }
 

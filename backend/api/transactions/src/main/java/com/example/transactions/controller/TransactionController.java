@@ -68,7 +68,7 @@ public class TransactionController {
 
     // GET by transaction ID
     @GetMapping("/{id}")
-    public ResponseEntity<Transaction> getById(@PathVariable String id) {
+    public ResponseEntity<Transaction> getById(@PathVariable Integer id) {
         return repository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -83,7 +83,7 @@ public class TransactionController {
 
     // PUT update transaction
     @PutMapping("/{id}")
-    public ResponseEntity<Transaction> update(@PathVariable String id, @RequestBody Transaction transaction) {
+    public ResponseEntity<Transaction> update(@PathVariable Integer id, @RequestBody Transaction transaction) {
         return repository.findById(id)
                 .map(existing -> {
                     if (transaction.getClientId() != null) {
@@ -109,7 +109,7 @@ public class TransactionController {
 
     // DELETE transaction
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id) {
         if (!repository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
