@@ -114,13 +114,9 @@ export function createAccount() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (accountData: Account) => {
-      const response = await clientService.post(
-        `/clients/${accountData.clientId}/accounts`,
-        accountData
-      );
-      console.log(response);
-      return response.data;
+    mutationFn: async ({ clientId, payload }: { clientId: string, payload: any }) => {
+      const res = await clientService.post(`/clients/${clientId}/accounts`, payload);
+      return res.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["clients"] });
