@@ -120,6 +120,9 @@ public class TransactionService {
           System.out.println("Skipped duplicate: " + clientId + " | " + amount);
         }
       }
+    } catch (Exception e) {
+      System.err.println("Failed to parse file: " + e.getMessage());
+      e.printStackTrace();
     }
 
     System.out.println("Transactions synced successfully!");

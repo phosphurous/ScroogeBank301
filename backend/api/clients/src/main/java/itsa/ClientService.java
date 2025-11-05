@@ -97,6 +97,10 @@ public class ClientService {
                 Client client = clientRepository.findById(clientId).orElse(null);
                 if (client == null)
                         throw new NoSuchElementException("Client not found: " + clientId);
+
+                if (account.getAccountId() == null || account.getAccountId().isEmpty()) {
+                        account.setAccountId(UUID.randomUUID().toString());
+                }
                 client.addAccount(account);
                 clientRepository.save(client);
                 return account;

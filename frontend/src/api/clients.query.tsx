@@ -1,4 +1,9 @@
-import { useQuery, useMutation, useQueryClient, QueryClient } from "@tanstack/react-query";
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  QueryClient,
+} from "@tanstack/react-query";
 import { clientService } from "./axios";
 import type { Client } from "@/types";
 import type { Pagination } from "@/types";
@@ -12,7 +17,7 @@ export function getClients({ page, size, q }: Pagination) {
       );
       return response.data;
     },
-    staleTime: 30000
+    staleTime: 30000,
   });
 }
 
@@ -26,10 +31,13 @@ async function fetchClientAccounts(
   return response.data;
 }
 
-export function getClientAccounts(clientId: string, pagination: Pagination) {
+export function getClientAccounts(
+  clientId: string,
+  { page, size, q }: Pagination
+) {
   return useQuery({
-    queryKey: ["accounts", clientId],
-    queryFn: async () => fetchClientAccounts(clientId, pagination),
+    queryKey: ["accounts", clientId, page, size, q],
+    queryFn: async () => fetchClientAccounts(clientId, { page, size, q }),
   });
 }
 
@@ -46,7 +54,11 @@ export function getClientById(clientId: string) {
   });
 }
 
-export async function usePrefetchClientPage(queryClient: QueryClient, clientId: string, pagination: Pagination) {
+export async function usePrefetchClientPage(
+  queryClient: QueryClient,
+  clientId: string,
+  pagination: Pagination
+) {
   await queryClient.prefetchQuery({
     queryKey: ["client", clientId],
     queryFn: async () => fetchClientById(clientId),
@@ -113,8 +125,17 @@ export function createAccount() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ clientId, payload }: { clientId: string, payload: any }) => {
-      const res = await clientService.post(`/clients/${clientId}/accounts`, payload);
+    mutationFn: async ({
+      clientId,
+      payload,
+    }: {
+      clientId: string;
+      payload: any;
+    }) => {
+      const res = await clientService.post(
+        `/clients/${clientId}/accounts`,
+        payload
+      );
       return res.data;
     },
     onSuccess: () => {

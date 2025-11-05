@@ -57,6 +57,10 @@ public class Account {
         return accountId;
     }
 
+    public void setAccountId(String accountId) {
+        this.accountId = accountId;
+    }
+
     public Client getClient() {
         return client;
     }

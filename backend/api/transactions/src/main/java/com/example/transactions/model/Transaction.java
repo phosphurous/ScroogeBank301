@@ -38,7 +38,7 @@ public class Transaction {
      // COMPLETED / PENDING / FAILED
     private TransactionStatus status;
 
-    @Column(name = "account_id", nullable = false, length = 10)
+    @Column(name = "account_id", nullable = false, length = 64)
     private String accountId;
 
     public Transaction() {
