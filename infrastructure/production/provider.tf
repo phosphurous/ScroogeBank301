@@ -18,6 +18,7 @@ provider "aws" {
     cognitoidp     = "http://localhost:4566"
     dynamodb       = "http://localhost:4566"
     ec2            = "http://localhost:4566"
+    elb            = "http://localhost:4566"
     elbv2          = "http://localhost:4566"
     es             = "http://localhost:4566"
     elasticache    = "http://localhost:4566"
