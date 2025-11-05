@@ -22,3 +22,7 @@ base_tag              = "G4T2"
 # product_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/product-service:latest-v7"
 # transaction_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/product-service:latest-v7"
 
+# SES configuration for email sending
+ses_email  = 1nnumitestX@gmail.com"   # replace with your Gmail to verify in SES
+ses_domain = ""                # leave empty since you can't verify gmail.com domain
+

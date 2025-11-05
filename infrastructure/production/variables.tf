@@ -78,6 +78,7 @@ variable "admin_default_password" {
 variable "ses_domain" {
   description = "Domain for SES verification (e.g. example.com)"
   type        = string
+  default     = ""
 }
 
 variable "ses_email" {
