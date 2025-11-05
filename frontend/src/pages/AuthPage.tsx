@@ -19,7 +19,7 @@ export default function AuthPage() {
             />
           )}
           {isLoading ? (
-            <Spin />
+            <Spin data-testid="spinner" />
           ) : (
             <>
               <h1 className="poppins-bold text-3xl text-center w-full tracking-tight">
