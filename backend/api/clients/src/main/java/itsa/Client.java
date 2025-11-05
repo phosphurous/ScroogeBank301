@@ -7,7 +7,6 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
-
 @Entity
 public class Client {
 	@Id
@@ -168,5 +167,25 @@ public class Client {
 	public void removeAccount(Account account) {
 		account.setClient(null);
 		this.accounts.remove(account);
+	}
+
+	@Override
+	public String toString() {
+		return "Client{" +
+				"clientId='" + clientId + '\'' +
+				", firstName='" + firstName + '\'' +
+				", lastName='" + lastName + '\'' +
+				", dob=" + dob +
+				", gender='" + gender + '\'' +
+				", email='" + email + '\'' +
+				", countryCode='" + countryCode + '\'' +
+				", phoneNo='" + phoneNo + '\'' +
+				", address='" + address + '\'' +
+				", city='" + city + '\'' +
+				", state='" + state + '\'' +
+				", country='" + country + '\'' +
+				", postalCode='" + postalCode + '\'' +
+				", accounts=" + accounts.size() + " account(s)" +
+				'}';
 	}
 }
