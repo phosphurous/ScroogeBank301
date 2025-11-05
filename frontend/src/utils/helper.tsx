@@ -51,3 +51,20 @@ export const validateDateRule: Rule = {
     return Promise.resolve();
   },
 };
+
+export function getJwtPayload<T = Record<string, any>>(token?: string | null): T | null {
+  if (!token) {
+    return null
+  }
+  const [, payload] = token.split(".")
+  return JSON.parse(atob(payload)) as T
+}
+
+export function getUserIdFromToken(token?: string | null): string | null {
+  const p = getJwtPayload(token)
+  if (!p) {
+    return null
+  }
+  console.log(p)
+  return null
+}

@@ -42,18 +42,33 @@ export default function CreateAccountPage() {
   if (error) return <div>{error.message}</div>;
   if (!client) return <div>Client not found</div>;
 
-  const onFinish: FormProps<Account>["onFinish"] = (values: Account) => {
-    values.clientId = clientId;
-    console.log(values)
-    mutate(values, {
-      onSuccess: () => {
-        form.resetFields();
-        navigate("/clients");
-      },
-      onError: (error: Error) => {
-        console.log(error.message);
-      },
-    });
+  const onFinish: FormProps<Account>["onFinish"] = (values: Account & { openingDate?: any }) => {
+    if (!clientId) return;
+
+    const payload = {
+      clientId: values.clientId,
+      branchId: values.branchId,
+      currency: values.currency,
+      accountType: String(values.accountType).toUpperCase(),
+      accountStatus: String(values.accountStatus).toUpperCase(),
+      openingDate: values.openingDate
+        ? dayjs(values.openingDate).format("YYYY-MM-DD") // or .toISOString() if LocalDateTime
+        : null,
+      initialDeposit: Number(values.initialDeposit ?? 0),
+    };
+
+    mutate(
+      { clientId, payload },
+      {
+        onSuccess: () => {
+          form.resetFields();
+          navigate(`/clients/${clientId}`); // go back to the client page
+        },
+        onError: (err: any) => {
+          console.error(err?.response?.data || err.message);
+        },
+      }
+    );
   };
 
   const onFinishFailed: FormProps<Account>["onFinishFailed"] = (errorInfo) => {

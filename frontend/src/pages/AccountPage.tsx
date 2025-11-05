@@ -4,23 +4,26 @@ import TransactionsTable from "../components/TransactionsTable";
 import type { Transaction } from "@/types";
 import { getClientById } from "../api/clients.query";
 import { Breadcrumb, Spin } from "antd";
-
-const demo: Transaction[] = [
-  { id: "t1", clientId: "c1", accountId: "SG-1234-5678", transaction: "D", amount: 5423, date: new Date("2025-08-01"), status: "completed" },
-  { id: "t2", clientId: "c1", accountId: "SG-1234-5678", transaction: "W", amount: 1893, date: new Date("2025-08-04"), status: "pending" },
-  { id: "t3", clientId: "c1", accountId: "SG-1234-5678", transaction: "W", amount: 189,  date: new Date("2025-08-06"), status: "failed" },
-];
+import { useTransactionsByClientAndAccount } from "@/api/transactions.query";
 
 export default function AccountPage() {
   const {clientId, accountId} = useParams()
 
   if(!clientId) return <div>Invalid Client ID</div>
+  if (!accountId) return <div>Invalid Account ID</div>;
 
-  const {data, isPending, error} = getClientById(clientId)
+  const {data: clientData, isPending: clientIsPending, error} = getClientById(clientId)
 
-  if(isPending) return <Spin />
+  const {data: txData, isPending: txIsPending} = useTransactionsByClientAndAccount(clientId, accountId, { page: 0, size: 50, q: "" })
+
+  if(clientIsPending) return <Spin />
   if(error) return <div>{error.message}</div>
-  if(!data) return <div>Client not found</div>
+  if(!clientData) return <div>Client not found</div>
+
+  const rows: Transaction[] = (txData ?? []).map((t: Transaction) => ({
+    ...t,
+    date: t.date instanceof Date ? t.date : new Date(t.date)
+  }))
 
   return (
     <div className="grid grid-cols-12">
@@ -28,7 +31,7 @@ export default function AccountPage() {
         <Breadcrumb 
           items={[
             {"title": <a href="/clients">Clients</a>},
-            {"title": <a href={`/clients/${clientId}`}>{data.firstName} {data.lastName}</a>},
+            {"title": <a href={`/clients/${clientId}`}>{clientData.firstName} {clientData.lastName}</a>},
             {"title": `Account ${accountId}`}
           ]}
         />
@@ -41,7 +44,7 @@ export default function AccountPage() {
         </div>
         <Card className="p-0 overflow-hidden w-full">
           <div className="mt-2 px-2 sm:px-8 pb-2">
-            <TransactionsTable rows={demo}/>
+            <TransactionsTable rows={rows} loading={txIsPending}/>
           </div>
         </Card>
       </div>
