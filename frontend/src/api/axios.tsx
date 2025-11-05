@@ -1,50 +1,52 @@
-import axios from "axios";
+import axios, { type AxiosInstance } from "axios";
 
-/* ***************** SERVICES ******************** */
-export const clientService = axios.create({
-  baseURL: import.meta.env.VITE_CLIENT_SERVICE,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
+type AppCfg = {
+  API_BASE?: string;
+  USERS_PATH?: string;
+  TRANSACTIONS_PATH?: string;
+  CLIENTS_PATH?: string;
+  CHATBOT_PATH?: string;
+};
 
-export const chatbotService = axios.create({
-  baseURL: import.meta.env.VITE_CHATBOT_SERVICE,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
+const cfg: AppCfg = (window as any).__APP_CFG__ || {};
 
-export const userService = axios.create({
-  baseURL: import.meta.env.VITE_USER_SERVICE,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
+const join = (base: string, path: string) =>
+  `${base.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
 
-export const transactionsService = axios.create({
-  baseURL: import.meta.env.VITE_TRANSACTIONS_SERVICE,
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-/* ***************** SERVICES ******************** */
+const API_BASE =
+  cfg.API_BASE ??
+  String(import.meta.env.VITE_API_BASE || "");
 
+function makeService(path: string): AxiosInstance {
+  const instance = axios.create({
+    baseURL: join(API_BASE, path),
+    headers: { "Content-Type": "application/json" },
+  });
 
-const services = [clientService, chatbotService, userService, transactionsService]
-
-services.forEach(service => {
-  // Use an interceptor to dynamically set the header
-  service.interceptors.request.use(
+  instance.interceptors.request.use(
     (config) => {
-      const accessToken = sessionStorage.getItem("access_token");
-      if (accessToken) {
-        config.headers.Authorization = `Bearer ${accessToken}`;
-      }
+      const token = sessionStorage.getItem("access_token");
+      if (token) config.headers.Authorization = `Bearer ${token}`;
       return config;
     },
-    (error) => {
-      return Promise.reject(error);
-    }
+    (error) => Promise.reject(error)
   );
-})
+
+  return instance;
+}
+
+export const clientService = makeService(
+  cfg.CLIENTS_PATH ?? String(import.meta.env.VITE_CLIENTS_PATH || "/api/clients")
+);
+
+export const chatbotService = makeService(
+  cfg.CHATBOT_PATH ?? String(import.meta.env.VITE_CHATBOT_PATH || "/api/chatbot")
+);
+
+export const userService = makeService(
+  cfg.USERS_PATH ?? String(import.meta.env.VITE_USERS_PATH || "/api/users")
+);
+
+export const transactionsService = makeService(
+  cfg.TRANSACTIONS_PATH ?? String(import.meta.env.VITE_TRANSACTIONS_PATH || "/api/transactions")
+);
