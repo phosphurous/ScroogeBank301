@@ -1,26 +1,33 @@
-
 provider "aws" {
-  region = "us-east-1"
+  region = var.aws_region
   access_key = var.access_key
   secret_key = var.secret_key
 }
 
-# S3 Bucket
+# ============================================================================
+# S3 BUCKET
+# ============================================================================
+
 resource "aws_s3_bucket" "frontend" {
-    bucket = var.bucket_name
-    force_destroy = true
+  bucket        = var.bucket_name
+  force_destroy = true
 }
 
-# S3 Website Configuration
-resource "aws_s3_bucket_website_configuration" "frontend" {
-  bucket = var.bucket_name
+# ============================================================================
+# S3 BUCKET VERSIONING (Optional but recommended)
+# ============================================================================
 
-  index_document {
-    suffix = "index.html"
+resource "aws_s3_bucket_versioning" "frontend" {
+  bucket = aws_s3_bucket.frontend.id
+  versioning_configuration {
+    status = "Enabled"
   }
 }
 
-# Private S3 ACL policy
+# ============================================================================
+# S3 BUCKET OWNERSHIP CONTROLS (For ACL)
+# ============================================================================
+
 resource "aws_s3_bucket_ownership_controls" "frontend" {
   bucket = aws_s3_bucket.frontend.id
   rule {
@@ -28,191 +35,205 @@ resource "aws_s3_bucket_ownership_controls" "frontend" {
   }
 }
 
-resource "aws_s3_bucket_acl" "frontend" {
-depends_on = [
-    aws_s3_bucket_ownership_controls.frontend
-  ]
+# ============================================================================
+# S3 BUCKET ACL - Private (Only CloudFront can access)
+# ============================================================================
 
+resource "aws_s3_bucket_acl" "frontend" {
+  depends_on = [aws_s3_bucket_ownership_controls.frontend]
+  
   bucket = aws_s3_bucket.frontend.id
   acl    = "private"
 }
 
-# Upload React build
-resource "aws_s3_object" "frontend" {
-  for_each = fileset(var.build_path, "**/*")
-  bucket   = aws_s3_bucket.frontend.id
-  key      = each.value
-  source   = "${var.build_path}/${each.value}"
-  etag     = filemd5("${var.build_path}/${each.value}")
+# ============================================================================
+# S3 BUCKET PUBLIC ACCESS BLOCK (Security best practice)
+# ============================================================================
+
+resource "aws_s3_bucket_public_access_block" "frontend" {
+  bucket = aws_s3_bucket.frontend.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
 }
 
-# Only allow access to the bucket from cloudfront
-# See https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html
-resource "aws_s3_bucket_policy" "frontend" {
-  bucket = aws_s3_bucket.frontend.bucket
-  policy = data.aws_iam_policy_document.frontend.json
-}
+# ============================================================================
+# CLOUDFRONT ORIGIN ACCESS CONTROL (OAC) - Modern approach
+# ============================================================================
 
-data "aws_iam_policy_document" "frontend" {
-  statement {
-    sid    = "AllowCloudFrontServicePrincipalReadWrite"
-    effect = "Allow"
-
-    principals {
-      type        = "Service"
-      identifiers = ["cloudfront.amazonaws.com"]
-    }
-
-    actions = [
-      "s3:GetObject",
-    ]
-
-    resources = [
-      "${aws_s3_bucket.frontend.arn}/*",
-    ]
-
-    condition {
-      test     = "StringEquals"
-      variable = "AWS:SourceArn"
-      values   = [aws_cloudfront_distribution.frontend.arn]
-    }
-  }
-}
-
-# CloudFront Distribution
 resource "aws_cloudfront_origin_access_control" "frontend" {
-  name                              = "default-oac"
+  name                              = "${var.bucket_name}-oac"
+  description                       = "OAC for ${var.bucket_name}"
   origin_access_control_origin_type = "s3"
   signing_behavior                  = "always"
   signing_protocol                  = "sigv4"
 }
 
-resource "aws_cloudfront_distribution" "frontend" {
-  origin {
-    domain_name              = aws_s3_bucket.frontend.bucket_regional_domain_name
-    origin_access_control_id = aws_cloudfront_origin_access_control.frontend.id
-    origin_id                = aws_s3_bucket.frontend.id
-  }
+# ============================================================================
+# S3 BUCKET POLICY - Allow CloudFront access via OAC
+# ============================================================================
 
+resource "aws_s3_bucket_policy" "frontend" {
+  bucket = aws_s3_bucket.frontend.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "AllowCloudFrontServicePrincipal"
+        Effect = "Allow"
+        Principal = {
+          Service = "cloudfront.amazonaws.com"
+        }
+        Action   = "s3:GetObject"
+        Resource = "${aws_s3_bucket.frontend.arn}/*"
+        Condition = {
+          StringEquals = {
+            "AWS:SourceArn" = aws_cloudfront_distribution.frontend.arn
+          }
+        }
+      }
+    ]
+  })
+}
+
+# ============================================================================
+# CLOUDFRONT DISTRIBUTION
+# ============================================================================
+
+resource "aws_cloudfront_distribution" "frontend" {
   enabled             = true
   is_ipv6_enabled     = true
-  comment             = "Some comment"
+  comment             = "CloudFront distribution for ${var.bucket_name}"
   default_root_object = "index.html"
+  price_class         = var.cloudfront_price_class
+  
+  # Aliases (custom domain names)
+  aliases = var.domain_names
 
-  aliases = ["mysite.${var.domain_name}", "yoursite.${var.domain_name}"]
+  # S3 Origin
+  origin {
+    domain_name              = aws_s3_bucket.frontend.bucket_regional_domain_name
+    origin_id                = "S3-${var.bucket_name}"
+    origin_access_control_id = aws_cloudfront_origin_access_control.frontend.id
+  }
 
+  # Default Cache Behavior
   default_cache_behavior {
-    allowed_methods  = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
-    cached_methods   = ["GET", "HEAD"]
-    target_origin_id = aws_s3_bucket.frontend.id
-
-    forwarded_values {
-      query_string = false
-
-      cookies {
-        forward = "none"
-      }
-    }
-
-    viewer_protocol_policy = "allow-all"
-    min_ttl                = 0
-    default_ttl            = 3600
-    max_ttl                = 86400
-  }
-
-  # Cache behavior with precedence 0
-  ordered_cache_behavior {
-    path_pattern     = "/content/immutable/*"
     allowed_methods  = ["GET", "HEAD", "OPTIONS"]
-    cached_methods   = ["GET", "HEAD", "OPTIONS"]
-    target_origin_id = aws_s3_bucket.frontend.id
+    cached_methods   = ["GET", "HEAD"]
+    target_origin_id = "S3-${var.bucket_name}"
 
     forwarded_values {
       query_string = false
-      headers      = ["Origin"]
-
       cookies {
         forward = "none"
       }
     }
 
-    min_ttl                = 0
-    default_ttl            = 86400
-    max_ttl                = 31536000
-    compress               = true
     viewer_protocol_policy = "redirect-to-https"
-  }
-
-  # Cache behavior with precedence 1
-  ordered_cache_behavior {
-    path_pattern     = "/content/*"
-    allowed_methods  = ["GET", "HEAD", "OPTIONS"]
-    cached_methods   = ["GET", "HEAD"]
-    target_origin_id = aws_s3_bucket.frontend.id
-
-    forwarded_values {
-      query_string = false
-
-      cookies {
-        forward = "none"
-      }
-    }
-
     min_ttl                = 0
     default_ttl            = 3600
     max_ttl                = 86400
     compress               = true
-    viewer_protocol_policy = "redirect-to-https"
   }
 
-  price_class = "PriceClass_200"
+  # Custom Error Responses (for SPA routing)
+  custom_error_response {
+    error_code            = 403
+    response_code         = 200
+    response_page_path    = "/index.html"
+    error_caching_min_ttl = 300
+  }
 
+  custom_error_response {
+    error_code            = 404
+    response_code         = 200
+    response_page_path    = "/index.html"
+    error_caching_min_ttl = 300
+  }
+
+  # Restrictions
   restrictions {
     geo_restriction {
-      restriction_type = "whitelist"
-      locations        = ["US", "CA", "GB", "DE"]
+      restriction_type = "none"
     }
   }
 
-  tags = {
-    Environment = "production"
-  }
-
+  # SSL Certificate
   viewer_certificate {
-    acm_certificate_arn = data.aws_acm_certificate.frontend.arn
-    ssl_support_method  = "sni-only"
+    cloudfront_default_certificate = var.use_custom_domain ? false : true
+    acm_certificate_arn            = var.use_custom_domain ? var.acm_certificate_arn : null
+    ssl_support_method             = var.use_custom_domain ? "sni-only" : null
+    minimum_protocol_version       = "TLSv1.2_2021"
   }
 }
 
-# ACM Certificate 
-data "aws_acm_certificate" "frontend" {
-  domain   = "*.${var.domain_name}"
-  statuses = ["ISSUED"]
+# ============================================================================
+# UPLOAD FRONTEND BUILD TO S3
+# ============================================================================
+
+resource "aws_s3_object" "frontend" {
+  for_each = fileset(var.build_path, "**/*")
+  
+  bucket       = aws_s3_bucket.frontend.id
+  key          = each.value
+  source       = "${var.build_path}/${each.value}"
+  etag         = filemd5("${var.build_path}/${each.value}")
+  
+  # Set content type based on file extension
+  content_type = lookup(
+    {
+      "html" = "text/html"
+      "css"  = "text/css"
+      "js"   = "application/javascript"
+      "json" = "application/json"
+      "png"  = "image/png"
+      "jpg"  = "image/jpeg"
+      "jpeg" = "image/jpeg"
+      "gif"  = "image/gif"
+      "svg"  = "image/svg+xml"
+      "ico"  = "image/x-icon"
+      "woff" = "font/woff"
+      "woff2" = "font/woff2"
+      "ttf"  = "font/ttf"
+    },
+    split(".", each.value)[length(split(".", each.value)) - 1],
+    "application/octet-stream"
+  )
+  
+  # Cache control headers
+  cache_control = lookup(
+    {
+      "html" = "no-cache, no-store, must-revalidate"
+      "css"  = "max-age=31536000, immutable"
+      "js"   = "max-age=31536000, immutable"
+      "png"  = "max-age=31536000, immutable"
+      "jpg"  = "max-age=31536000, immutable"
+      "jpeg" = "max-age=31536000, immutable"
+      "svg"  = "max-age=31536000, immutable"
+      "ico"  = "max-age=31536000, immutable"
+      "woff" = "max-age=31536000, immutable"
+      "woff2" = "max-age=31536000, immutable"
+    },
+    split(".", each.value)[length(split(".", each.value)) - 1],
+    "max-age=3600"
+  )
 }
 
-# resource "aws_acm_certificate" "frontend" {
-#   domain_name       = var.domain_name
-#   validation_method = "DNS"
+# ============================================================================
+# CLOUDFRONT CACHE INVALIDATION (Optional - for CI/CD)
+# ============================================================================
 
-#   lifecycle {
-#     create_before_destroy = true
-#   }
-# }
+resource "null_resource" "cloudfront_invalidation" {
+  depends_on = [aws_s3_object.frontend]
+  
+  triggers = {
+    build_hash = sha256(join("", [for f in fileset(var.build_path, "**/*") : filemd5("${var.build_path}/${f}")]))
+  }
 
-# Create Route53 records for the CloudFront distribution aliases
-resource "aws_route53_zone" "frontend" {
-  name = var.domain_name
-}
-
-resource "aws_route53_record" "cloudfront" {
-  for_each = aws_cloudfront_distribution.frontend.aliases
-  zone_id  = aws_route53_zone.frontend.zone_id
-  name     = each.value
-  type     = "A"
-
-  alias {
-    name                   = aws_cloudfront_distribution.frontend.domain_name
-    zone_id                = aws_cloudfront_distribution.frontend.hosted_zone_id
-    evaluate_target_health = false
+  provisioner "local-exec" {
+    command = "aws cloudfront create-invalidation --distribution-id ${aws_cloudfront_distribution.frontend.id} --paths '/*'"
   }
 }
