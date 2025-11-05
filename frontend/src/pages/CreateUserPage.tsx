@@ -125,7 +125,7 @@ export default function CreateUserPage() {
                   : "Only Root Admins can create Admins"
               }
             >
-              <Select disabled>
+              <Select>
                 <Option value="agent" disabled={isRootAdmin}>
                   Agent
                 </Option>

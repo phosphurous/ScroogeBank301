@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, QueryClient } from "@tanstack/react-query";
 import { clientService } from "./axios";
 import type { Client } from "@/types";
 import type { Account } from "@/types";
@@ -13,32 +13,49 @@ export function getClients({ page, size, q }: Pagination) {
       );
       return response.data;
     },
+    staleTime: 30000
   });
 }
 
-export function getClientAccounts(
+async function fetchClientAccounts(
   clientId: string,
   { page, size }: Pagination
 ) {
+  const response = await clientService.get(
+    `/clients/${clientId}/accounts?page=${page}&size=${size}`
+  );
+  return response.data;
+}
+
+export function getClientAccounts(clientId: string, pagination: Pagination) {
   return useQuery({
     queryKey: ["accounts", clientId],
-    queryFn: async () => {
-      const response = await clientService.get(
-        `/clients/${clientId}/accounts?page=${page}&size=${size}`
-      );
-      return response.data;
-    },
+    queryFn: async () => fetchClientAccounts(clientId, pagination),
   });
+}
+
+async function fetchClientById(clientId: string) {
+  const response = await clientService.get(`/clients/${clientId}`);
+  return response.data;
 }
 
 export function getClientById(clientId: string) {
   return useQuery({
     queryKey: ["client", clientId],
-    queryFn: async () => {
-      const response = await clientService.get(`/clients/${clientId}`);
-      return response.data;
-    },
+    queryFn: async () => fetchClientById(clientId),
     enabled: !!clientId,
+  });
+}
+
+export async function usePrefetchClientPage(queryClient: QueryClient, clientId: string, pagination: Pagination) {
+  await queryClient.prefetchQuery({
+    queryKey: ["client", clientId],
+    queryFn: async () => fetchClientById(clientId),
+  });
+
+  await queryClient.prefetchQuery({
+    queryKey: ["accounts", clientId],
+    queryFn: async () => fetchClientAccounts(clientId, pagination),
   });
 }
 
