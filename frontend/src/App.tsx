@@ -41,7 +41,7 @@ function App() {
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/authenticated" element={<AuthenticatedPage />} />
             <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<MainPage />} />
+              <Route path="/" element={<MainPage />} />
               <Route path="/clients" element={<ClientsPage />} />
               <Route path="/clients/:clientId" element={<ClientPage />} />
               <Route
@@ -62,9 +62,8 @@ function App() {
                 <Route path="/users" element={<UsersPage />} />
                 <Route path="/users/create" element={<CreateUserPage />} />
               </Route>
-
+              <Route path="*" element={<PageNotFoundPage />} />
             </Route>
-            <Route path="*" element={<PageNotFoundPage />} />
           </Routes>
         </div>
       </AuthProvider>

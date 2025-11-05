@@ -73,3 +73,15 @@ variable "admin_default_password" {
   description = "Default password to use when creating superadmin"
   type        = string
 }
+
+variable "secret_key" {
+  description = "AWS secret key"
+  type        = string
+  sensitive   = true
+}
+
+variable "access_key" {
+  description = "AWS access key"
+  type        = string
+  sensitive   = true
+}

@@ -65,8 +65,8 @@ module "frontend-s3" {
 
   bucket_name = "g4t2-frontend-bucket"
   build_path  = "../../frontend/dist"
-  access_key = aws.access_key
-  secret_key = aws.secret_key
+  access_key = var.access_key
+  secret_key = var.secret_key
 }
 
 module "user-service" {
@@ -75,7 +75,7 @@ module "user-service" {
   environment = var.environment
   admin_email = var.admin_email
   admin_default_password=var.admin_default_password
-  frontend_domain = module.frontend-s3.cloudfront_url
+  frontend_domain = module.frontend-s3.website_url
   ami         = "ami-df5de72bdb3b"
   instance_type = "t3.micro"  
   vpc_id = module.vpc.vpc_id  

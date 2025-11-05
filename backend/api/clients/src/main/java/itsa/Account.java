@@ -1,6 +1,8 @@
 package itsa;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+
 import java.time.LocalDate;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 
@@ -16,12 +18,26 @@ public class Account {
     @JsonBackReference
     private Client client;
 
+    @NotNull(message = "accountType is required")
+	@NotBlank(message = "accountType is required")
     private String accountType;   // e.g., Savings, Checking, Business
+
+    @NotNull(message = "accountStatus is required")
+	@NotBlank(message = "accountStatus is required")
     private String accountStatus; // e.g., Active, Inactive, Pending
 
+    @NotNull(message = "openingDate is required")
     private LocalDate openingDate;    // Date when account was opened
+
+    @NotNull(message = "initialDeposit is required")
     private Double initialDeposit;    // Initial deposit amount
+
+    @NotNull(message = "currency is required")
+	@NotBlank(message = "currency is required")
     private String currency;          // e.g., SGD
+
+    @NotNull(message = "branchId is required")
+	@NotBlank(message = "branchId is required")
     private String branchId;          // Identifier for branch
 
     public Account() {}
@@ -39,6 +55,10 @@ public class Account {
 
     public String getAccountId() {
         return accountId;
+    }
+
+    public void setAccountId(String accountId) {
+        this.accountId = accountId;
     }
 
     public Client getClient() {

@@ -113,6 +113,9 @@ public class TransactionService {
         transactionRepository.save(tx);
         System.out.println("Saved transaction: client: " + tx.getClientId());
       }
+    } catch (Exception e) {
+      System.err.println("Failed to parse file: " + e.getMessage());
+      e.printStackTrace();
     }
 
     System.out.println("Transactions synced successfully!");
