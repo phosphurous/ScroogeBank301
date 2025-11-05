@@ -256,6 +256,20 @@ resource "aws_s3_object" "frontend" {
   )
 }
 
+# Runtime config consumed by the SPA at /config.json
+resource "aws_s3_object" "runtime_config" {
+  bucket       = aws_s3_bucket.frontend.id
+  key          = "config.json"
+  content_type = "application/json"
+  content = jsonencode({
+    API_BASE           = var.api_base_url
+    USERS_PATH         = "/api/users"
+    TRANSACTIONS_PATH  = "/api/transactions"
+    CLIENTS_PATH       = "/api/clients"
+    CHATBOT_PATH       = "/api/chatbot"
+  })
+}
+
 # ============================================================================
 # CLOUDFRONT CACHE INVALIDATION (Optional - for CI/CD)
 # ============================================================================

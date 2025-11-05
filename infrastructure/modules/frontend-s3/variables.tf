@@ -17,7 +17,6 @@ variable "access_key" {
 variable "bucket_name" {
   description = "Name of the S3 bucket (must be globally unique)"
   type        = string
-  default     = "g4t2-frontend-bucket"
 
   validation {
     condition     = can(regex("^[a-z0-9][a-z0-9-]*[a-z0-9]$", var.bucket_name))
@@ -28,7 +27,12 @@ variable "bucket_name" {
 variable "build_path" {
   description = "Path to the frontend build directory (e.g., ./frontend/out or ./frontend/.next)"
   type        = string
-  default     = "../../frontend/dist"
+  default     = "../frontend/out"
+}
+
+variable "api_base_url" {
+  description = "Base URL the SPA should call (e.g., http(s)://<alb-host> or custom domain)"
+  type        = string
 }
 
 # ============================================================================
