@@ -13,6 +13,7 @@
 
 
 .env
+secrets.tfvars
 localstack/*
 production/secrets.tfvars
 modules/frontend-s3/frontend.tfvars

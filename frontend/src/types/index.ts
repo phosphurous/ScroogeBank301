@@ -99,3 +99,15 @@ export type DisableForm = {
     status: UserStatus
 }
 type UserStatus = "disabled" | "enabled"
+
+export type ResetPasswordForm = {
+    email: string,
+}
+export type ResetPasswordResponse = {
+    message:string,
+    data: {
+        destination: string | null,
+        delivery_medium: string | null,
+        attribute_name: string | null,
+    } 
+}

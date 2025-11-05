@@ -19,6 +19,7 @@ module "networking" {
   private_subnets = module.vpc.private_subnet_ids
   common_tags = local.common_tags
   vpc_id = module.vpc.vpc_id
+  vpc_cidr_block = var.vpc_cidr_block
 }
 
 module "ec2_instances" {
@@ -45,11 +46,6 @@ module "ec2_instances" {
   }
  }
 
-  github_user = var.github_user
-  github_pat  = var.github_pat
-  ghcr_owner  = "my-org"
-  ghcr_image  = "my-app"
-  ghcr_tag    = "latest"
 }
 
 module "lambda_alert" {
@@ -81,7 +77,10 @@ module "user-service" {
   admin_default_password=var.admin_default_password
   frontend_domain = module.frontend-s3.cloudfront_url
   ami         = "ami-df5de72bdb3b"
-  instance_type = "t3.micro"
+  instance_type = "t3.micro"  
+  vpc_id = module.vpc.vpc_id  
   subnet_az1     = module.vpc.private_subnet_ids[0]
   subnet_az2     = module.vpc.private_subnet_ids[1]
+  target_group_arn = module.networking.users_tg_arn
+  alb_sg_id = module.networking.alb_sg_id
 }

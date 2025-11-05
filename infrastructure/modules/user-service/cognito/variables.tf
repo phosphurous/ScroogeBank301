@@ -18,3 +18,4 @@ variable "frontend_domain" {
   description = "Cloudfront domain of frontend"
   type        = string
 }
+
