@@ -1,22 +1,17 @@
 package itsa;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Date;
+import java.util.UUID;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
-import org.modelmapper.ModelMapper;
+
 
 @Service
 public class ClientService {
         private final ClientRepository clientRepository;
         private final AccountRepository accountRepository;
-        private final ModelMapper mapper = new ModelMapper();
 
         public ClientService(ClientRepository clientRepository, AccountRepository accountRepository) {
                 this.clientRepository = clientRepository;
@@ -62,6 +57,9 @@ public class ClientService {
         }
 
         public Client addClient(Client client) {
+                if (client.getClientId() == null || client.getClientId().isEmpty()) {
+                        client.setClientId(UUID.randomUUID().toString());
+                }
                 clientRepository.save(client);
                 return client;
         }
@@ -73,11 +71,22 @@ public class ClientService {
         }
 
         public Client updateClient(String clientId, Client updatedClient) {
-                Client existing = clientRepository.findById(clientId)
-                .orElseThrow(() -> new NoSuchElementException("Client not found: " + clientId));
+                Client existing = clientRepository.findById(clientId).orElseThrow(() -> new NoSuchElementException("Client not found: " + clientId));
 
-                mapper.map(updatedClient, existing);
+                existing.setFirstName(updatedClient.getFirstName());
+                existing.setLastName(updatedClient.getLastName());
+                existing.setDob(updatedClient.getDob());
+                existing.setGender(updatedClient.getGender());
+                existing.setEmail(updatedClient.getEmail());
+                existing.setPhoneNo(updatedClient.getPhoneNo());
+                existing.setCountryCode(updatedClient.getCountryCode());
+                existing.setAddress(updatedClient.getAddress());
+                existing.setCity(updatedClient.getCity());
+                existing.setCountry(updatedClient.getCountry());
+                existing.setPostalCode(updatedClient.getPostalCode());
+
                 return clientRepository.save(existing);
+                
         }
 
         public void deleteClient(String clientId) {
