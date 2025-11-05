@@ -77,7 +77,7 @@ module "user-service" {
   environment = var.environment
   admin_email = var.admin_email
   admin_default_password=var.admin_default_password
-  frontend_domain = module.frontend-s3.cloudfront_url
+  frontend_domain = module.frontend-s3.website_url
   ami         = "ami-df5de72bdb3b"
   instance_type = "t3.micro"  
   vpc_id = module.vpc.vpc_id  
