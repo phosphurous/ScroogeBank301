@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -52,7 +55,7 @@ public class ClientController {
     }
 
     @PostMapping("/api/clients")
-    public ResponseEntity<?> addClient(@RequestBody Client client) {
+    public ResponseEntity<?> addClient(@Valid @RequestBody Client client) {
         try {
             Client saved = clientService.addClient(client);
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
@@ -77,7 +80,7 @@ public class ClientController {
     }
 
     @PutMapping("/api/clients/{clientId}")
-    public ResponseEntity<?> updateClient(@PathVariable String clientId, @RequestBody Client client) {
+    public ResponseEntity<?> updateClient(@Valid @PathVariable String clientId, @RequestBody Client client) {
         try {
             Client updated = clientService.updateClient(clientId, client);
             return ResponseEntity.status(HttpStatus.CREATED).body(updated);
@@ -99,7 +102,7 @@ public class ClientController {
     }
 
     @PostMapping("/api/clients/{clientId}/accounts")
-    public ResponseEntity<?> addAccountToClient(@PathVariable String clientId, @RequestBody Account account) {
+    public ResponseEntity<?> addAccountToClient(@PathVariable String clientId, @Valid @RequestBody Account account) {
         try {
             Account saved = clientService.addAccountToClient(clientId, account);
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
