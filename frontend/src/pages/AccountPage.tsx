@@ -16,7 +16,7 @@ export default function AccountPage() {
 
   const {data: txData, isPending: txIsPending} = useTransactionsByClientAndAccount(clientId, accountId, { page: 0, size: 50, q: "" })
 
-  if(clientIsPending) return <Spin />
+  if(clientIsPending) return <Spin data-testid="spinner"/>
   if(error) return <div>{error.message}</div>
   if(!clientData) return <div>Client not found</div>
 
@@ -32,7 +32,7 @@ export default function AccountPage() {
           items={[
             {"title": <a href="/clients">Clients</a>},
             {"title": <a href={`/clients/${clientId}`}>{clientData.firstName} {clientData.lastName}</a>},
-            {"title": `Account ${accountId}`}
+            {"title": `Account`}
           ]}
         />
       </div>

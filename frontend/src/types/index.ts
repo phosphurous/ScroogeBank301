@@ -4,7 +4,7 @@ export type AccountType = "Savings" | "Checking" | "Business" | "Investment" | "
 export type AccountStatus = "Active" | "Inactive" | "Pending";
 
 export type TransactionType = "D" | "W"; // D = deposit, W = withdrawal
-export type TransactionStatus = "completed" | "pending" | "failed";
+export type TransactionStatus = "COMPLETED" | "PENDING" | "FAILED";
 
 export type CrudOperation = "create" | "read" | "update" | "delete";
 

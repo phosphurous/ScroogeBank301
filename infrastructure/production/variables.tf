@@ -85,3 +85,15 @@ variable "ses_email" {
   description = "Email address to verify with SES (e.g. noreply@example.com)"
   type        = string
 }
+
+variable "secret_key" {
+  description = "AWS secret key"
+  type        = string
+  sensitive   = true
+}
+
+variable "access_key" {
+  description = "AWS access key"
+  type        = string
+  sensitive   = true
+}

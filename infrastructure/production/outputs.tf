@@ -10,5 +10,5 @@ output "user_pool_id" {
 
 output "frontend_url_localstack" {
   description = "The access URL for the static frontend via CloudFront/LocalStack."
-  value = "http://${module.frontend-s3.cloudfront_url}:4566/"
+  value = module.frontend-s3.website_url
 }

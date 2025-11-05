@@ -1,7 +1,0 @@
-com\example\transaction\service\TransactionService.class
-com\example\transaction\controller\TransactionController.class
-com\example\transaction\model\Transaction.class
-com\example\transaction\TransactionApplication.class
-com\example\transaction\model\TransactionType.class
-com\example\transaction\model\TransactionStatus.class
-com\example\transaction\respository\TransactionRepository.class

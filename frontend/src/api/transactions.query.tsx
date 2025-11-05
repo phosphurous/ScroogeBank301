@@ -46,12 +46,6 @@ export function useTransactionsByClientAndAccount(
     accountId: string,
     { page, size, q = "" }: Pagination
 ) {
-    const qs = new URLSearchParams({
-        page: String(page),
-        size: String(size),
-        q: q ?? ""
-    }).toString();
-
     return useQuery({
         queryKey: ["transactions", { clientId, accountId, page, size, q }],
         queryFn: async () => {
