@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { userService } from "./axios";
 import type { AuthCallbackResponse, DisableForm, LoginResponse, LogoutResponse, CreateUserForm, Pagination, User, ResetPasswordForm } from "@/types";
 
@@ -87,6 +87,8 @@ export function useCreateUser() {
 }
 
 export function useDisableUser() {
+  const queryClient = useQueryClient();
+  
   return useMutation({
     mutationFn: async (disableForm: DisableForm) => {
       console.log(disableForm);
@@ -96,6 +98,9 @@ export function useDisableUser() {
         disableForm
       );
       return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });
 }
