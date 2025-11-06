@@ -86,11 +86,21 @@ variable "ses_email" {
   type        = string
 }
 
+variable "secret_key" {
+  description = "AWS secret key"
+  type        = string
+  sensitive   = true
+}
+
+variable "access_key" {
+  description = "AWS access key"
+  type        = string
+  sensitive   = true
+}
 
 variable "db_username" {
   description = "Database username for transaction-service"
   type        = string
-  default     = "postgresadmin"
 }
 
 variable "db_password" {
@@ -110,16 +120,4 @@ variable "github_username" {
 
 variable "github_token" {
   type = string
-}
-
-variable "access_key" {
-  description = "AWS access key"
-  type        = string
-  sensitive   = true
-}
-
-variable "secret_key" {
-  description = "AWS secret key"
-  type        = string
-  sensitive   = true
 }

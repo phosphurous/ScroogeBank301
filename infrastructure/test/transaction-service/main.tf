@@ -10,7 +10,7 @@ terraform {
 }
 
 provider "aws" {
-  region = "ap-southeast-1"
+  region  = "ap-southeast-1"
 }
 
 module "vpc" {
@@ -62,8 +62,9 @@ module "transaction-service" {
 # put in public subnet only for testing
   #subnet_az1     = module.vpc.public_subnet_ids[0]
   #subnet_az2     = module.vpc.public_subnet_ids[1]
-  #subnet_az1       = module.vpc.private_subnet_ids[0]
-  #subnet_az2       = module.vpc.private_subnet_ids[1]
+
+  subnet_az1       = module.vpc.private_subnet_ids[0]
+  subnet_az2       = module.vpc.private_subnet_ids[1]
   target_group_arn = module.networking.transactions_tg_arn
   alb_sg_id        = module.networking.alb_sg_id
 

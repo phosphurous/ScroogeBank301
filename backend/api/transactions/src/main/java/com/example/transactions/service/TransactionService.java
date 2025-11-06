@@ -2,7 +2,6 @@ package com.example.transactions.service;
 
 import java.io.BufferedReader;
 import java.math.BigDecimal;
-import java.nio.channels.Channel;
 import java.nio.file.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -87,7 +86,6 @@ public class TransactionService {
       System.err.println("Failed to download file: " + e.getMessage());
       e.printStackTrace();
     }
-    // System.out.println("File downloaded successfully!");
     // sftp.get(remoteFile, localPath.toString());
     try {
       sftp.get(remoteFile, localPath.toString());
@@ -98,7 +96,6 @@ public class TransactionService {
       System.err.println("Failed to download file: " + e.getMessage());
       e.printStackTrace();
     }
-    // System.out.println("File downloaded successfully!");
 
     // 3. Parse CSV and save to DB
     try (BufferedReader reader = Files.newBufferedReader(localPath)) {
@@ -124,7 +121,6 @@ public class TransactionService {
         TransactionStatus status = TransactionStatus.valueOf(cols[4].trim().toUpperCase());
         String accountId = cols[5].trim();
 
-        
         // Check if exact row exists
         Optional<Transaction> existing = transactionRepository
             .findByClientIdAndAccountIdAndDateAndAmountAndTransaction(
