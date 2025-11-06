@@ -38,6 +38,7 @@ public class TransactionService {
   @Value("${SFTP_LOCAL_DIRECTORY}")
   private String localDirectory;
 
+
   @Value("${SFTP_FILENAME}")
   private String sftpFileName;
 
@@ -74,6 +75,17 @@ public class TransactionService {
     Files.createDirectories(localPath.getParent());
 
     System.out.println("Downloading file: " + remoteFile + " → " + localPath + "...");
+    // sftp.get(remoteFile, localPath.toString());
+    try {
+      sftp.get(remoteFile, localPath.toString());
+      sftp.exit();
+      session.disconnect();
+      System.out.println("File downloaded successfully!");
+    } catch (SftpException e) {
+      System.err.println("Failed to download file: " + e.getMessage());
+      e.printStackTrace();
+    }
+    // System.out.println("File downloaded successfully!");
     // sftp.get(remoteFile, localPath.toString());
     try {
       sftp.get(remoteFile, localPath.toString());
