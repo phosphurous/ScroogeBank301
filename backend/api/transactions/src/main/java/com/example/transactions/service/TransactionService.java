@@ -2,8 +2,10 @@ package com.example.transactions.service;
 
 import java.io.BufferedReader;
 import java.math.BigDecimal;
+import java.nio.channels.Channel;
 import java.nio.file.*;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 import com.jcraft.jsch.*;
@@ -114,7 +116,11 @@ public class TransactionService {
         String clientId = cols[0].trim();
         TransactionType transType = TransactionType.valueOf(cols[1].trim());
         BigDecimal amount = new BigDecimal(cols[2].trim());
-        LocalDate date = LocalDate.parse(cols[3].trim());
+        // LocalDate date = LocalDate.parse(cols[3].trim());
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("[yyyy-MM-dd][dd/M/yyyy]");
+        LocalDate date = LocalDate.parse(cols[3].trim(), formatter);
+
         TransactionStatus status = TransactionStatus.valueOf(cols[4].trim().toUpperCase());
         String accountId = cols[5].trim();
 

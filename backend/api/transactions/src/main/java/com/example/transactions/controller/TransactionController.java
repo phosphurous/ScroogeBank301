@@ -38,6 +38,12 @@ public class TransactionController {
         this.emailService = emailService;
     }
 
+    @GetMapping("/health")
+    public ResponseEntity<String> health() {
+        return ResponseEntity.ok("OK");
+    }
+
+
     // FOR SFTP
     @GetMapping("/sync")
     public ResponseEntity<String> syncTransactions() {

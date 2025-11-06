@@ -13,21 +13,6 @@ variable "env" {
   default     = "dev"
 }
 
-#variable "vpc_id" {
-#  description = "VPC ID where EC2 and RDS will be launched"
-#  type        = string
-#}
-
-#variable "subnet_az1" {
-#  description = "Subnet ID for availability zone 1"
-#  type        = string
-#}
-
-#variable "subnet_az2" {
-#  description = "Subnet ID for availability zone 2"
-#  type        = string
-#}
-
 variable "instance_type" {
   description = "EC2 instance type"
   type        = string
@@ -53,4 +38,29 @@ variable "github_username" {
 variable "github_token" {
   type      = string
   sensitive = true
+}
+
+variable "vpc_id" {
+  description = "Custom VPC ID"
+  type        = string
+}
+
+variable "alb_sg_id" {
+  description = "ALB security group ID"
+  type        = string
+}
+
+variable "target_group_arn" {
+  description = "ALB target group ARN"
+  type        = string
+}
+
+variable "subnet_az1" {
+  description = "Private subnet ID for AZ1"
+  type        = string
+}
+
+variable "subnet_az2" {
+  description = "Private subnet ID for AZ2"
+  type        = string
 }

@@ -1,21 +1,14 @@
-# Get default VPC
-data "aws_vpc" "default" {
-  default = true
-}
-
 # RDS Security Group
 resource "aws_security_group" "rds_sg" {
   name        = "transaction-rds-sg"
   description = "SG for RDS PostgreSQL"
-  vpc_id      = data.aws_vpc.default.id
+  vpc_id      = var.vpc_id
 
   ingress {
     from_port       = 5432
     to_port         = 5432
     protocol        = "tcp"
-    #security_groups = [var.ec2_security_group_id] # Allow from EC2 SG
-    cidr_blocks     = ["0.0.0.0/0"]
-    #cidr_blocks      = ["${var.ec2_private_ip}/32"]
+    cidr_blocks     = ["10.0.0.0/16"]
   }
 
   egress {
@@ -26,18 +19,11 @@ resource "aws_security_group" "rds_sg" {
   }
 }
 
-# Get default subnets in default VPC
-data "aws_subnets" "default" {
-  filter {
-    name   = "vpc-id"
-    values = [data.aws_vpc.default.id]
-  }
-}
 
 # RDS Subnet Group using default subnets
 resource "aws_db_subnet_group" "transaction_db" {
   name       = "transaction-db-subnet-group"
-  subnet_ids = data.aws_subnets.default.ids
+  subnet_ids = [var.subnet_az1, var.subnet_az2]
 
   tags = {
     Name = "transaction-db-subnet-group"
@@ -55,7 +41,7 @@ resource "aws_db_instance" "postgres" {
   username                = var.db_username
   password                = var.db_password
   port                    = 5432
-  publicly_accessible     = true
+  publicly_accessible     = false
   multi_az                = false
   backup_retention_period = 7
   skip_final_snapshot     = true

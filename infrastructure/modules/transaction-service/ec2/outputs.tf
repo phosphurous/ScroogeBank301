@@ -20,3 +20,7 @@ output "instance_id" {
 output "ec2_private_ip" {
   value = aws_instance.transaction_service.private_ip
 }
+
+output "transaction_sg_id" {
+  value = aws_security_group.transaction_sg.id
+}

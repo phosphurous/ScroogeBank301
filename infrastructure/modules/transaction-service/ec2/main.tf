@@ -1,8 +1,3 @@
-# Get default VPC
-data "aws_vpc" "default" {
-  default = true
-}
-
 # Get latest Amazon Linux 2023 AMI
 data "aws_ami" "amazon_linux_2023" {
   most_recent = true
@@ -19,10 +14,15 @@ data "aws_ami" "amazon_linux_2023" {
   }
 }
 
+variable "vpc_id" {
+  description = "VPC ID for the transaction service"
+  type        = string
+}
+
 resource "aws_security_group" "transaction_sg" {
   name        = "transaction-service-sg"
   description = "Transaction service SecGroup"
-  vpc_id      = data.aws_vpc.default.id
+  vpc_id      = var.vpc_id
 
   ingress {
     from_port   = 22
@@ -35,7 +35,8 @@ resource "aws_security_group" "transaction_sg" {
     from_port   = 8080
     to_port     = 8080
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    #cidr_blocks = ["0.0.0.0/0"]
+    security_groups = [var.alb_sg_id]
   }
 
   egress {
@@ -57,8 +58,10 @@ resource "aws_instance" "transaction_service" {
   ami                    = data.aws_ami.amazon_linux_2023.id
   instance_type          = var.instance_type
   vpc_security_group_ids = [aws_security_group.transaction_sg.id]
+  subnet_id              = var.subnet_az1
 
-  associate_public_ip_address = true
+  key_name = "km-ec2-access"
+  #associate_public_ip_address = true
 
   # Userdata to install Docker and pull GHCR image
   user_data = <<-EOF
@@ -115,13 +118,16 @@ resource "aws_instance" "transaction_service" {
       -e SPRING_DATASOURCE_PASSWORD=${var.db_password} \
       -e SPRING_JPA_HIBERNATE_DDL_AUTO=create \
       -e SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect \
-      -e SFTP_HOST=sftp-server \
-      -e SFTP_PORT=22 \
       ghcr.io/cs301-itsa/g4t2-transactions-service:latest
     EOF
 
   tags = {
     Name        = "transaction-service"
     #Environment = var.environment
+  }
+
+  root_block_device {
+    volume_size = 8
+    volume_type = "gp3"
   }
 }

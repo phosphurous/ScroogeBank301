@@ -16,8 +16,17 @@ variable "tags" {
   default     = {}
 }
 
-#FOR EC2 SEC GROUP - to allow ec2 only
-#variable "ec2_security_group_id" {
-#  description = "EC2 security group ID for RDS ingress"
-#  type        = string
-#}
+variable "vpc_id" {
+  description = "Custom VPC ID"
+  type        = string
+}
+
+variable "subnet_az1" {
+  description = "Private subnet ID for AZ1"
+  type        = string
+}
+
+variable "subnet_az2" {
+  description = "Private subnet ID for AZ2"
+  type        = string
+}

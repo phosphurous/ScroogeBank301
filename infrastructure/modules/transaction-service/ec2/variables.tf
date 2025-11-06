@@ -76,3 +76,13 @@ variable "db_name" {
   type = string
   default = "transactionsdb"
 }
+
+variable "subnet_az1" {
+  description = "Private subnet ID for AZ1"
+  type        = string
+}
+
+variable "alb_sg_id" {
+  description = "ALB security group ID"
+  type        = string
+}

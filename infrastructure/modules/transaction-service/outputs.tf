@@ -21,7 +21,18 @@ output "ec2_private_ip" {
   value = module.ec2.ec2_private_ip
 }
 
-#output "rds_sg_id" {
-#  description = "RDS security group ID"
-#  value       = module.rds.rds_sg_id
-#}
+output "instance_id" {
+  value = module.ec2.instance_id 
+}
+
+output "instance_public_ip" {
+  value = module.ec2.public_ip
+}
+
+output "instance_private_ip" {
+  value = module.ec2.ec2_private_ip
+}
+
+output "transaction_sg_id" {
+  value = module.ec2.transaction_sg_id
+}
