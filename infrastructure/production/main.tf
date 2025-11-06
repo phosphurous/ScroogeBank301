@@ -88,13 +88,9 @@ module "user-service" {
   alb_sg_id = module.networking.alb_sg_id
 }
 
+
 module "transaction-service" {
-  source = "../modules/transaction-service"
-  
-  # Networking 
-  #vpc_id     = module.vpc.vpc_id
-  #subnet_az1 = module.vpc.private_subnet_ids[0]
-  #subnet_az2 = module.vpc.private_subnet_ids[1]
+  source = "../../modules/transaction-service"
   
   # EC2 configuration
   instance_type = var.instance_type
@@ -107,7 +103,14 @@ module "transaction-service" {
   db_username = var.db_username
   db_password = var.db_password
   
-  # Tags and environment (rename to match module variables)
+  # Tags and environment
   tags = local.common_tags
   env  = var.environment
+
+  vpc_id = module.vpc.vpc_id
+
+  subnet_az1       = module.vpc.private_subnet_ids[0]
+  subnet_az2       = module.vpc.private_subnet_ids[1]
+  target_group_arn = module.networking.transactions_tg_arn
+  alb_sg_id        = module.networking.alb_sg_id  
 }
