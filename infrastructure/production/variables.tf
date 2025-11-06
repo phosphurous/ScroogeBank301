@@ -52,16 +52,16 @@ variable "base_tag" {
   type        = string
 }
 
-variable "teams_webhook_url" {
-  description = "Teams webhook URL for alerts"
-  type        = string
-  sensitive   = true
-}
+#variable "teams_webhook_url" {
+#  description = "Teams webhook URL for alerts"
+#  type        = string
+#  sensitive   = true
+#}
 
-variable "transactions_sync_api" {
-  description = "API for transactions sync where EventBridge will call"
-  type        = string
-}
+#variable "transactions_sync_api" {
+#  description = "API for transactions sync where EventBridge will call"
+#  type        = string
+#}
 
 variable "admin_email" {
   description = "Email to use when creating admin"
@@ -96,4 +96,28 @@ variable "access_key" {
   description = "AWS access key"
   type        = string
   sensitive   = true
+}
+
+variable "db_username" {
+  description = "Database username for transaction-service"
+  type        = string
+}
+
+variable "db_password" {
+  description = "Database password for transaction-service"
+  type        = string
+  sensitive   = true
+}
+
+variable "instance_type" {
+  type    = string
+  default = "t3.micro"
+}
+
+variable "github_username" {
+  type = string
+}
+
+variable "github_token" {
+  type = string
 }
