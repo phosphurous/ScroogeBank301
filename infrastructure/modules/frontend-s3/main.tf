@@ -1,4 +1,8 @@
 provider "aws" {
+  region = "ap-southeast-1"
+}
+
+provider "aws" {
   access_key                  = var.access_key
   secret_key                  = var.secret_key
   region                      = var.aws_region
@@ -115,7 +119,7 @@ resource "aws_s3_bucket_policy" "frontend" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "AllowCloudFrontServicePrincipal"
+        Sid    = "AllowCloudFrontServiceReadViaOAC"
         Effect = "Allow"
         Principal = {
           Service = "cloudfront.amazonaws.com"
@@ -124,12 +128,28 @@ resource "aws_s3_bucket_policy" "frontend" {
         Resource = "${aws_s3_bucket.frontend.arn}/*"
         Condition = {
           StringEquals = {
-            "AWS:SourceArn" = aws_cloudfront_distribution.frontend.arn
+#            "AWS:SourceArn" = aws_cloudfront_distribution.frontend.arn
+            "s3:authType" = "REST-HEADER"
           }
         }
       }
     ]
   })
+}
+
+resource "aws_cloudfront_cache_policy" "api_no_cache" {
+  name        = "${var.bucket_name}-api-no-cache"
+  default_ttl = var.api_cache_disable ? 0 : 1
+  max_ttl     = var.api_cache_disable ? 1 : 60
+  min_ttl     = 0
+
+  parameters_in_cache_key_and_forwarded_to_origin {
+    enable_accept_encoding_brotli = true
+    enable_accept_encoding_gzip   = true
+    headers_config         { header_behavior = "none" }
+    cookies_config         { cookie_behavior = "all" }
+    query_strings_config   { query_string_behavior = "all" }
+  }
 }
 
 # ============================================================================
@@ -153,6 +173,18 @@ resource "aws_cloudfront_distribution" "frontend" {
     origin_access_control_id = aws_cloudfront_origin_access_control.frontend.id
   }
 
+  # ALB Origin
+  origin {
+    domain_name = var.api_alb_dns_name
+    origin_id = "alb-api"
+    custom_origin_config {
+      http_port = 80
+      https_port = 443
+      origin_protocol_policy = var.api_alb_use_https ? "https-only" : "http-only"
+      origin_ssl_protocols = ["TLSv1.2"]
+    }
+  }
+
   # Default Cache Behavior
   default_cache_behavior {
     allowed_methods  = ["GET", "HEAD", "OPTIONS"]
@@ -171,6 +203,19 @@ resource "aws_cloudfront_distribution" "frontend" {
     default_ttl            = 3600
     max_ttl                = 86400
     compress               = true
+  }
+
+  # Ordered Cache Behavior
+  ordered_cache_behavior {
+    path_pattern = "/api/*"
+    target_origin_id = "alb-api"
+    viewer_protocol_policy = "redirect-to-https"
+
+    allowed_methods        = ["GET","HEAD","OPTIONS","PUT","POST","PATCH","DELETE"]
+    cached_methods         = ["GET","HEAD","OPTIONS"]
+
+    cache_policy_id          = aws_cloudfront_cache_policy.api_no_cache.id
+    compress                 = true
   }
 
   # Custom Error Responses (for SPA routing)

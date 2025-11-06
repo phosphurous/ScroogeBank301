@@ -81,3 +81,26 @@ variable "aws_region" {
   type        = string
   default     = "us-east-1"
 }
+
+# ============================================================================
+# ALB VARIABLES
+# ============================================================================
+# Public DNS name of the ALB
+variable "api_alb_dns_name" {
+  description = "ALB DNS used by CloudFront to forward /api/*"
+  type        = string
+}
+
+# CF -> ALB protocol (set true if your ALB has HTTPS listener + ACM cert)
+variable "api_alb_use_https" {
+  description = "Use HTTPS from CloudFront to ALB origin"
+  type        = bool
+  default     = false
+}
+
+# Recommended: disable caching for /api/*
+variable "api_cache_disable" {
+  description = "Disable caching on /api/* CloudFront behavior"
+  type        = bool
+  default     = true
+}

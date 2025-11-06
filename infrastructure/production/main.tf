@@ -67,7 +67,12 @@ module "frontend-s3" {
   build_path  = "../../frontend/dist"
   access_key = var.access_key
   secret_key = var.secret_key
-  api_base_url = module.networking.alb
+  api_alb_dns_name     = module.networking.alb_dns_name
+  api_alb_use_https    = false        # flip true if ALB has HTTPS listener
+  api_cache_disable    = true
+
+  # SPA should call via CloudFront path
+  api_base_url         = "/api"
 }
 
 module "user-service" {
