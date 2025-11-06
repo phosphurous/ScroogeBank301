@@ -67,6 +67,7 @@ module "frontend-s3" {
   build_path  = "../../frontend/dist"
   access_key = var.access_key
   secret_key = var.secret_key
+  api_base_url = module.networking.alb
 }
 
 module "user-service" {
