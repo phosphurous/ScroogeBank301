@@ -1,0 +1,194 @@
+services:
+  frontend:
+    container_name: frontend
+    # build:
+    #   context: ./frontend
+    #   args:
+    #     VITE_BACKEND_DOMAIN: http://localhost:8080
+    #     VITE_DEPLOYMENT: PRODUCTION
+    # ports:
+    #   - "3000:80" 
+    build:
+      context: ./frontend
+      dockerfile: dockerfile.dev  # separate dev Dockerfile
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules  # prevent overwriting node_modules
+    ports:
+      - "5173:5173"  # Vite's default port
+    environment:
+      - VITE_CLIENT_SERVICE=http://localhost:8080/api
+      - VITE_CHATBOT_SERVICE=http://localhost:8080
+      - VITE_USER_SERVICE=http://localhost:8080/api/users
+      - VITE_TRANSACTIONS_SERVICE=http://localhost:8080/api/transactions
+    command: npm run dev -- --host
+
+  user-service:
+    container_name: user
+    build:
+      context: ./backend/api/users
+      dockerfile: dockerfile
+    ports:
+      - "8080:8080" # Adjust based on your app
+    volumes:
+      - ./backend/api/users:/app  # Optional: mount code for live reload
+    environment:
+    - DEPLOY_ENV=local
+    - AWS_ACCESS_KEY_ID=test
+    - AWS_SECRET_ACCESS_KEY=test
+    - AWS_REGION=ap-southeast-1 
+
+# this must allow user service to communicate with localstack 
+    - LOCALSTACK_COGNITO_CLIENT_ENDPOINT=http://localstack:4566 
+    - PRODUCTION_COGNITO_CLIENT_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com
+# this should be the iss in jwt
+    - LOCALSTACK_ISS_ENDPOINT=http://localhost.localstack.cloud:4566 
+    - PRODUCTION_ISS_ENDPOINT=https://cognito-idp.ap-southeast-1.amazonaws.com
+
+# this must be resolvable by client browser
+#     - LOCALSTACK_LOGIN_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/login
+#     - PRODUCTION_LOGIN_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com/oauth2/authorize
+
+#     - LOCALSTACK_LOGOUT_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/
+#     - PRODUCTION_LOGOUT_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com
+
+    # - LOCALSTACK_JWK_ENDPOINT=http://localstack:4566
+    # - PRODUCTION_JWK_ENDPOINT=https://cognito-idp.ap-southeast-1.amazonaws.com
+
+    - LOCALSTACK_FE_DOMAIN=http://localhost:5173
+    - PRODUCTION_FE_DOMAIN=http://localhost:3000 
+
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=t9tlu2982is8ac2n3y0kuyh5ei
+    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_da05bbe6616f4900bee1cfad3a325022
+    - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
+    - AWS_COGNITO_ADMIN_GROUP_NAME=admin
+    - AWS_COGNITO_AGENT_GROUP_NAME=agent
+
+    networks:
+      - shared-net
+
+  chatbot-service:
+    container_name: chatbot
+    build:
+      context: ./backend/api/chatbot
+      dockerfile: Dockerfile
+    command: uvicorn main:app --host 0.0.0.0 --port 8002
+    env_file:
+      - ./backend/api/chatbot/.env
+    environment:
+      - FRONTEND_ORIGIN=http://localhost:5173
+    ports:
+      - "8002:8002" 
+    networks:
+      - shared-net
+
+  #Transaction Database
+  transaction-db:
+    image: postgres:15
+    container_name: transaction-db
+    environment:
+      - POSTGRES_DB=transactionsdb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - TZ=Asia/Singapore
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata-transactions:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
+    networks:
+      - shared-net
+
+  #Transaction Service
+  transaction-service:
+    build: 
+      context: ./backend/api/transactions
+      dockerfile: Dockerfile
+    container_name: transaction-service
+    depends_on:
+      transaction-db:
+        condition: service_healthy
+      sftp-server:
+        condition: service_healthy
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://transaction-db:5432/transactionsdb
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=create
+      - SPRING_JPA_SHOW_SQL=true
+      - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
+
+      - SFTP_HOST=host.docker.internal
+      - SFTP_PORT=2222
+      - SFTP_USER=demo
+      - SFTP_PASSWORD=password
+      - SFTP_REMOTE_DIRECTORY=/upload
+      - SFTP_LOCAL_DIRECTORY=/downloads
+      - SFTP_FILENAME=transactions.csv
+
+    ports:
+      - "8081:8080" 
+    networks:
+      - shared-net
+
+  # Client Database
+  client-db:
+    image: postgres:16
+    container_name: client-db
+    environment:
+      POSTGRES_DB: clientdb
+      POSTGRES_USER: clientuser
+      POSTGRES_PASSWORD: clientpass
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata-clients:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clientuser -d clientdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shared-net
+
+  # Client Service
+  client-service:
+    build:
+      context: ./backend/api/clients
+      dockerfile: Dockerfile
+    container_name: client-service
+    depends_on:
+      client-db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://client-db:5432/clientdb
+      SPRING_DATASOURCE_USERNAME: clientuser
+      SPRING_DATASOURCE_PASSWORD: clientpass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "8082:8080"
+    networks:
+      - shared-net
+
+  # SFTP Server
+  sftp:
+    image: atmoz/sftp
+    container_name: sftp-server
+    ports:
+      - "2222:22"
+    volumes:
+      - ./backend/sftp-server/sftp-data:/home/demo/upload
+      - ./keys/authorized_keys:/home/demo/.ssh/authorized_keys:ro
+    command: demo:password:1000:1000:upload
+
+volumes:
+  pgdata-transactions:
+  pgdata-clients:
+
+networks:
+  shared-net:
+    external: true
+    name: shared-localstack-net
