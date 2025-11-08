@@ -17,10 +17,10 @@ services:
     ports:
       - "5173:5173"  # Vite's default port
     environment:
-      - VITE_CLIENT_SERVICE=http://localhost:8082/api
-      - VITE_CHATBOT_SERVICE=http://localhost:8002
+      - VITE_CLIENT_SERVICE=http://localhost:8080/api
+      - VITE_CHATBOT_SERVICE=http://localhost:8080
       - VITE_USER_SERVICE=http://localhost:8080/api/users
-      - VITE_TRANSACTIONS_SERVICE=http://localhost:8081/api/transactions
+      - VITE_TRANSACTIONS_SERVICE=http://localhost:8080/api/transactions
     command: npm run dev -- --host
 
   user-service:
@@ -59,8 +59,8 @@ services:
     - PRODUCTION_FE_DOMAIN=http://localhost:3000 
     - PRODUCTION_FE_DOMAIN=http://localhost:3000 
 
-    - AWS_COGNITO_USER_POOL_CLIENT_ID=9qqnok76avhfrjkwdhq8m8t8om
-    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_57046bded24e46dfa8398f4db4f4927f
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=
+    - AWS_COGNITO_USER_POOL_ID=
     - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent
