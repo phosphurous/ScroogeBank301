@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
@@ -115,7 +115,7 @@ describe("ClientsPage", () => {
       isPending: false,
     } as any);
 
-    mockUsePrefetchClientPage.mockReturnValue(undefined);
+    mockUsePrefetchClientPage.mockReturnValue(Promise.resolve());
 
     const { useNavigate } = require("react-router-dom");
     useNavigate.mockReturnValue(mockNavigate);
