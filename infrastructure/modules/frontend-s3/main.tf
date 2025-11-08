@@ -18,7 +18,8 @@ provider "aws" {
     cognitoidp      = "http://localhost:4566"
     dynamodb        = "http://localhost:4566"
     ec2             = "http://localhost:4566"
-    elbv2           = "http://localhost:4566"
+    elb            = "http://localhost:4566"
+    elbv2          = "http://localhost:4566"
     es              = "http://localhost:4566"
     elasticache     = "http://localhost:4566"
     events          = "http://localhost:4566"
@@ -56,6 +57,7 @@ resource "aws_s3_bucket_versioning" "frontend" {
   versioning_configuration {
     status = "Enabled"
   }
+  depends_on = [aws_s3_bucket.frontend]
 }
 
 # ============================================================================
@@ -67,6 +69,7 @@ resource "aws_s3_bucket_ownership_controls" "frontend" {
   rule {
     object_ownership = "BucketOwnerPreferred"
   }
+  depends_on = [aws_s3_bucket.frontend]
 }
 
 # ============================================================================
@@ -74,7 +77,10 @@ resource "aws_s3_bucket_ownership_controls" "frontend" {
 # ============================================================================
 
 resource "aws_s3_bucket_acl" "frontend" {
-  depends_on = [aws_s3_bucket_ownership_controls.frontend]
+  depends_on = [
+    aws_s3_bucket.frontend,
+    aws_s3_bucket_ownership_controls.frontend
+  ]
 
   bucket = aws_s3_bucket.frontend.id
   acl    = "private"
@@ -91,6 +97,7 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
+  depends_on = [aws_s3_bucket.frontend]
 }
 
 # ============================================================================
@@ -130,6 +137,11 @@ resource "aws_s3_bucket_policy" "frontend" {
       }
     ]
   })
+  depends_on = [
+    aws_s3_bucket.frontend,
+    aws_cloudfront_distribution.frontend,
+    aws_s3_bucket_public_access_block.frontend
+  ]
 }
 
 # ============================================================================
@@ -202,6 +214,44 @@ resource "aws_cloudfront_distribution" "frontend" {
     ssl_support_method             = var.use_custom_domain ? "sni-only" : null
     minimum_protocol_version       = "TLSv1.2_2021"
   }
+
+  depends_on = [
+    aws_s3_bucket.frontend,
+    aws_cloudfront_origin_access_control.frontend
+  ]
+}
+
+# ============================================================================
+# BUILD FRONTEND WITH ALB URL
+# ============================================================================
+
+resource "null_resource" "build_frontend" {
+  # Rebuild when ALB DNS changes or frontend code changes
+  triggers = {
+    alb_dns_name     = var.alb_dns_name
+    package_json     = filemd5("${var.frontend_source_path}/package.json")
+    package_lock     = fileexists("${var.frontend_source_path}/package-lock.json") ? filemd5("${var.frontend_source_path}/package-lock.json") : ""
+    # Add trigger for source code changes (optional, can be expensive for large projects)
+    # src_hash = sha256(join("", [for f in fileset("${var.frontend_source_path}/src", "**/*") : filemd5("${var.frontend_source_path}/src/${f}")]))
+  }
+
+  provisioner "local-exec" {
+    command = <<-EOF
+      cd ${var.frontend_source_path}
+      echo "Installing dependencies..."
+      npm ci
+      echo "Building frontend with API_URL=http://${var.alb_dns_name}"
+      export VITE_CLIENT_SERVICE=http://${var.alb_dns_name}/api/client
+      export VITE_CHATBOT_SERVICE=http://${var.alb_dns_name}/api/chatbot
+      export VITE_USER_SERVICE=http://${var.alb_dns_name}/api/users
+      export VITE_TRANSACTIONS_SERVICE=http://${var.alb_dns_name}/api/transactions
+      npm run build
+      echo "Frontend build complete!"
+    EOF
+    
+    # Use bash for better compatibility
+    interpreter = ["/bin/bash", "-c"]
+  }
 }
 
 # ============================================================================
@@ -254,6 +304,14 @@ resource "aws_s3_object" "frontend" {
     split(".", each.value)[length(split(".", each.value)) - 1],
     "max-age=3600"
   )
+
+   depends_on = [
+    null_resource.build_frontend,
+    aws_s3_bucket.frontend,
+    aws_s3_bucket_ownership_controls.frontend,
+    aws_s3_bucket_acl.frontend,
+    aws_s3_bucket_public_access_block.frontend
+  ]
 }
 
 # ============================================================================

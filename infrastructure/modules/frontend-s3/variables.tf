@@ -11,7 +11,7 @@ variable "access_key" {
 }
 
 # ============================================================================
-# REQUIRED VARIABLES
+# BUCKET VARIABLES
 # ============================================================================
 
 variable "bucket_name" {
@@ -25,10 +25,25 @@ variable "bucket_name" {
   }
 }
 
+# ============================================================================
+# BUILD FRONTEND VARIABLES
+# ============================================================================
+
 variable "build_path" {
   description = "Path to the frontend build directory (e.g., ./frontend/out or ./frontend/.next)"
   type        = string
   default     = "../../frontend/dist"
+}
+
+variable "alb_dns_name" {
+  description = "DNS name of the Application Load Balancer"
+  type        = string
+}
+
+variable "frontend_source_path" {
+  description = "Path to the frontend source code directory"
+  type        = string
+  default     = "../../frontend"
 }
 
 # ============================================================================
@@ -83,3 +98,4 @@ variable "environment" {
   type        = string
   default     = "local"
 }
+
