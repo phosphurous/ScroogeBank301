@@ -81,7 +81,7 @@ tools = types.Tool(function_declarations=[get_all_clients_function, generate_dra
 config = types.GenerateContentConfig(tools=[tools])
 
 
-@app.get("/")
+@app.get("/api/chatbot")
 async def root():
     return {"message": "Hello World"}
 
@@ -90,7 +90,7 @@ class ChatRequest(BaseModel):
     message: str
 
 
-@app.post("/chat")
+@app.post("/api/chatbot/chat")
 async def chat(req: ChatRequest):
     # Define user prompt
     contents = [types.Content(role="user", parts=[types.Part(text=req.message)])]

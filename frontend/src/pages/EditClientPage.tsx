@@ -58,7 +58,7 @@ export default function EditClientPage() {
   const { data: client, isPending, isError, error } = getClientById(clientId);
 
   if (isPending) {
-    return <Spin />;
+    return <Spin data-testid="spinner" />;
   }
 
   if (isError) {
