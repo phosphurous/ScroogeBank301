@@ -28,7 +28,7 @@ jobs:
       
       - name: Run frontend tests
         working-directory: frontend
-        run: npm run test
+        run: npm run test -- --ci
 
       - name: Build frontend
         working-directory: frontend
@@ -54,7 +54,7 @@ jobs:
         run: mvn test
 
   transaction-service-test:
-    name: Backend API Client Test
+    name: Backend API Transaction Test
     runs-on: ubuntu-latest
     
     steps:
