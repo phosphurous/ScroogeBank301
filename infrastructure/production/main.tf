@@ -23,6 +23,13 @@ module "networking" {
   environment = var.environment
 }
 
+module "client_service" {
+  source            = "../modules/client-service"
+  vpc_id            = module.vpc.vpc_id
+  public_subnet_ids = module.vpc.public_subnet_ids
+  private_subnet_ids= module.vpc.private_subnet_ids
+}
+
 module "ec2_instances" {
  source = "../modules/ec2"
  instances = {
@@ -60,6 +67,18 @@ module "frontend-s3" {
   access_key = var.access_key
   secret_key = var.secret_key
   environment = var.environment
+}
+
+module "SQS" {
+  source = "../modules/sqs"
+  queue_name = "transaction-queue"
+}
+
+module "SES" {
+  source = "../modules/ses"
+  # Pass the SES-specific variables required by the module
+  ses_domain = var.ses_domain
+  ses_email  = var.ses_email
 }
 
 module "SQS" {

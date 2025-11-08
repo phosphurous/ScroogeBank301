@@ -30,9 +30,3 @@ variable "subnet_az2" {
   description = "Private subnet ID for AZ2"
   type        = string
 }
-
-variable "env" {
-  description = "Environment name used for resource name suffix (e.g., local, dev, prod)"
-  type        = string
-  default     = "local"
-}

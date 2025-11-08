@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.transactions.model.Transaction;
+import com.example.transactions.messaging.TransactionEventPublisher;
+import com.example.transactions.messaging.EmailService;
 import com.example.transactions.respository.TransactionRepository;
 import com.example.transactions.service.TransactionService;
 
@@ -23,11 +25,24 @@ public class TransactionController {
 
     private final TransactionRepository repository;
     private final TransactionService transactionService;
+    private final TransactionEventPublisher publisher;
+    private final EmailService emailService;
 
-    public TransactionController(TransactionRepository repository, TransactionService transactionService) {
+    public TransactionController(TransactionRepository repository,
+                                 TransactionService transactionService,
+                                 TransactionEventPublisher publisher,
+                                 EmailService emailService) {
         this.repository = repository;
         this.transactionService = transactionService;
+        this.publisher = publisher;
+        this.emailService = emailService;
     }
+
+    @GetMapping("/health")
+    public ResponseEntity<String> health() {
+        return ResponseEntity.ok("OK");
+    }
+
 
     // FOR SFTP
     @GetMapping("/sync")
@@ -68,7 +83,7 @@ public class TransactionController {
 
     // GET by transaction ID
     @GetMapping("/{id}")
-    public ResponseEntity<Transaction> getById(@PathVariable String id) {
+    public ResponseEntity<Transaction> getById(@PathVariable Integer id) {
         return repository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -78,12 +93,14 @@ public class TransactionController {
     @PostMapping
     public ResponseEntity<Transaction> create(@RequestBody Transaction transaction) {
         Transaction saved = repository.save(transaction);
+        publisher.publishCreated(saved);
+        emailService.sendSimple(null, "Transaction Created", "Transaction created: " + saved.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     // PUT update transaction
     @PutMapping("/{id}")
-    public ResponseEntity<Transaction> update(@PathVariable String id, @RequestBody Transaction transaction) {
+    public ResponseEntity<Transaction> update(@PathVariable Integer id, @RequestBody Transaction transaction) {
         return repository.findById(id)
                 .map(existing -> {
                     if (transaction.getClientId() != null) {
@@ -102,6 +119,8 @@ public class TransactionController {
                         existing.setStatus(transaction.getStatus());
                     }
                     repository.save(existing);
+                    publisher.publishUpdated(existing);
+                    emailService.sendSimple(null, "Transaction Updated", "Transaction updated: " + existing.getId());
                     return ResponseEntity.ok(existing);
                 })
                 .orElse(ResponseEntity.notFound().build());
@@ -109,11 +128,13 @@ public class TransactionController {
 
     // DELETE transaction
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
+    public ResponseEntity<Void> delete(@PathVariable Integer id) {
         if (!repository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
         repository.deleteById(id);
+        publisher.publishDeleted(id);
+        emailService.sendSimple(null, "Transaction Deleted", "Transaction deleted: " + id);
         return ResponseEntity.noContent().build();
     }
 }

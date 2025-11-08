@@ -131,8 +131,8 @@ services:
     depends_on:
       transaction-db:
         condition: service_healthy
-      # sftp-server:
-      #   condition: service_healthy
+      sftp-server:
+        condition: service_healthy
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://transaction-db:5432/transactionsdb
       - SPRING_DATASOURCE_USERNAME=postgres
