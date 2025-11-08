@@ -34,7 +34,7 @@ jobs:
         working-directory: frontend
         run: npm run build
 
-  backend-test:
+  client-service-test:
     name: Backend API Client Test
     runs-on: ubuntu-latest
     
@@ -52,3 +52,22 @@ jobs:
       - name: Run tests
         working-directory: backend/api/clients
         run: mvn test
+
+    transaction-service-test:
+      name: Backend API Client Test
+      runs-on: ubuntu-latest
+      
+      steps:
+        - name: Checkout code
+          uses: actions/checkout@v4
+        
+        - name: Setup Java
+          uses: actions/setup-java@v4
+          with:
+            distribution: 'temurin'
+            java-version: '17'
+            cache: 'maven'
+        
+        - name: Run tests
+          working-directory: backend/api/transactions
+          run: mvn test
