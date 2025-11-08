@@ -17,10 +17,10 @@ services:
     ports:
       - "5173:5173"  # Vite's default port
     environment:
-      - VITE_CLIENT_SERVICE=http://localhost:8080/api
-      - VITE_CHATBOT_SERVICE=http://localhost:8080
+      - VITE_CLIENT_SERVICE=http://localhost:8082/api
+      - VITE_CHATBOT_SERVICE=http://localhost:8002
       - VITE_USER_SERVICE=http://localhost:8080/api/users
-      - VITE_TRANSACTIONS_SERVICE=http://localhost:8080/api/transactions
+      - VITE_TRANSACTIONS_SERVICE=http://localhost:8081/api/transactions
     command: npm run dev -- --host
 
   user-service:
@@ -57,9 +57,10 @@ services:
 
     - LOCALSTACK_FE_DOMAIN=http://localhost:5173
     - PRODUCTION_FE_DOMAIN=http://localhost:3000 
+    - PRODUCTION_FE_DOMAIN=http://localhost:3000 
 
-    - AWS_COGNITO_USER_POOL_CLIENT_ID=t9tlu2982is8ac2n3y0kuyh5ei
-    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_da05bbe6616f4900bee1cfad3a325022
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=9qqnok76avhfrjkwdhq8m8t8om
+    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_57046bded24e46dfa8398f4db4f4927f
     - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent
@@ -79,6 +80,22 @@ services:
       - FRONTEND_ORIGIN=http://localhost:5173
     ports:
       - "8002:8002" 
+    networks:
+      - shared-net
+
+  # Logging service: consumes SQS messages and writes to container logs
+  logging:
+    container_name: logging
+    build:
+      context: ./backend/api/logging
+      dockerfile: Dockerfile
+    environment:
+      - SQS_QUEUE_URL=http://localstack:4566/000000000000/my-queue
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - LOG_LEVEL=INFO
     networks:
       - shared-net
 
@@ -111,8 +128,8 @@ services:
     depends_on:
       transaction-db:
         condition: service_healthy
-      sftp-server:
-        condition: service_healthy
+      # sftp-server:
+      #   condition: service_healthy
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://transaction-db:5432/transactionsdb
       - SPRING_DATASOURCE_USERNAME=postgres
@@ -128,6 +145,24 @@ services:
       - SFTP_REMOTE_DIRECTORY=/upload
       - SFTP_LOCAL_DIRECTORY=/downloads
       - SFTP_FILENAME=transactions.csv
+      # SQS publishing to logging service (LocalStack)
+      - SQS_QUEUE_URL=http://localstack:4566/000000000000/my-queue
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_ENDPOINT=http://localstack:4566
+      # SES email configuration
+      - SES_SENDER_EMAIL=noreply@example.com
+      - SES_TO_EMAIL=demo@example.com
+      # SQS publishing to logging service (LocalStack)
+      - SQS_QUEUE_URL=http://localstack:4566/000000000000/my-queue
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_ENDPOINT=http://localstack:4566
+      # SES email configuration
+      - SES_SENDER_EMAIL=noreply@example.com
+      - SES_TO_EMAIL=demo@example.com
 
     ports:
       - "8081:8080" 
@@ -154,7 +189,7 @@ services:
     networks:
       - shared-net
 
-  # Client Service
+  #Client Service
   client-service:
     build:
       context: ./backend/api/clients
@@ -168,6 +203,7 @@ services:
       SPRING_DATASOURCE_USERNAME: clientuser
       SPRING_DATASOURCE_PASSWORD: clientpass
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://localhost:4566/ap-southeast-1_cc3dfb8834a34bb8bf6c20f/.well-known/jwks.json
     ports:
       - "8082:8080"
     networks:
@@ -192,3 +228,7 @@ networks:
   shared-net:
     external: true
     name: shared-localstack-net
+
+
+
+
