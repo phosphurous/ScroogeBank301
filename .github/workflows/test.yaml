@@ -50,5 +50,5 @@ jobs:
           cache: 'maven'
       
       - name: Run tests
-        working-directory: backend/api/client
+        working-directory: backend/api/clients
         run: mvn test
