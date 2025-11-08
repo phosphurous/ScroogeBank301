@@ -52,16 +52,16 @@ variable "base_tag" {
   type        = string
 }
 
-variable "teams_webhook_url" {
-  description = "Teams webhook URL for alerts"
-  type        = string
-  sensitive   = true
-}
+#variable "teams_webhook_url" {
+#  description = "Teams webhook URL for alerts"
+#  type        = string
+#  sensitive   = true
+#}
 
-variable "transactions_sync_api" {
-  description = "API for transactions sync where EventBridge will call"
-  type        = string
-}
+#variable "transactions_sync_api" {
+#  description = "API for transactions sync where EventBridge will call"
+#  type        = string
+#}
 
 variable "admin_email" {
   description = "Email to use when creating admin"
@@ -71,6 +71,18 @@ variable "admin_email" {
 
 variable "admin_default_password" {
   description = "Default password to use when creating superadmin"
+  type        = string
+}
+
+# SES configuration: domain/email to verify with SES
+variable "ses_domain" {
+  description = "Domain for SES verification (e.g. example.com)"
+  type        = string
+  default     = ""
+}
+
+variable "ses_email" {
+  description = "Email address to verify with SES (e.g. noreply@example.com)"
   type        = string
 }
 
@@ -84,4 +96,28 @@ variable "access_key" {
   description = "AWS access key"
   type        = string
   sensitive   = true
+}
+
+variable "db_username" {
+  description = "Database username for transaction-service"
+  type        = string
+}
+
+variable "db_password" {
+  description = "Database password for transaction-service"
+  type        = string
+  sensitive   = true
+}
+
+variable "instance_type" {
+  type    = string
+  default = "t3.micro"
+}
+
+variable "github_username" {
+  type = string
+}
+
+variable "github_token" {
+  type = string
 }

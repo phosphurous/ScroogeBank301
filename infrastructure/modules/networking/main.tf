@@ -121,7 +121,7 @@ resource "aws_security_group" "alb_sg" {
 }
 
 resource "aws_lb" "alb" {
-  name               = "public-backend-alb"
+  name               = "public-backend-alb-${var.environment}"
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb_sg.id] # attach your security group
   subnets            = [
@@ -146,12 +146,23 @@ resource "aws_lb_listener" "http" {
 }
 
 resource "aws_lb_target_group" "users_tg" {
-  name     = "users-tg"
+  name     = "users-tg-${var.environment}"
   port     = 8080
   protocol = "HTTP"
   vpc_id   = var.vpc_id
   health_check {
     path = "/api/users/health"
+    port = 8080
+  }
+}
+
+resource "aws_lb_target_group" "transactions_tg" {
+  name     = "transactions-tg-${var.environment}"
+  port     = 8080
+  protocol = "HTTP"
+  vpc_id   = var.vpc_id
+  health_check {
+    path = "/api/transactions/health"
     port = 8080
   }
 }
@@ -165,6 +176,19 @@ resource "aws_lb_listener_rule" "users" {
   condition {
     path_pattern {
       values = ["/api/users/*"]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "transactions" {
+  listener_arn = aws_lb_listener.http.arn
+  action {
+    type = "forward"
+    target_group_arn = aws_lb_target_group.transactions_tg.arn
+  }
+  condition {
+    path_pattern {
+      values = ["/api/transactions*"]
     }
   }
 }

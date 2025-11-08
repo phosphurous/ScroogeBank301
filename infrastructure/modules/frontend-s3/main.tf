@@ -98,7 +98,7 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
 # ============================================================================
 
 resource "aws_cloudfront_origin_access_control" "frontend" {
-  name                              = "${var.bucket_name}-oac"
+  name                              = "${var.bucket_name}-${var.environment}-oac"
   description                       = "OAC for ${var.bucket_name}"
   origin_access_control_origin_type = "s3"
   signing_behavior                  = "always"

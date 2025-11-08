@@ -20,20 +20,12 @@ module "networking" {
   common_tags = local.common_tags
   vpc_id = module.vpc.vpc_id
   vpc_cidr_block = var.vpc_cidr_block
+  environment = var.environment
 }
 
 module "ec2_instances" {
  source = "../modules/ec2"
  instances = {
-  backend_transaction = {
-    instance_type = "t3.micro"
-    subnet_id     = module.vpc.private_subnet_ids[0]
-    ami_id        = "ami-df5de72bdb3b"
-    tags = {
-      env  = "dev"
-      role = "web"
-    }
-  }
 
   backend_chatbot = {
     instance_type = "t3.micro"
@@ -48,16 +40,16 @@ module "ec2_instances" {
 
 }
 
-module "lambda_alert" {
-  source = "../modules/lambdaAlert"
-  teams_webhook_url = var.teams_webhook_url
-}
+#module "lambda_alert" {
+#  source = "../modules/lambdaAlert"
+#  teams_webhook_url = var.teams_webhook_url
+#}
 
-module "eventbridge_sync" {
-  source       = "../modules/eventBridge"
-  api_endpoint = var.transactions_sync_api
-  aws_region = "ap-southeast-1"
-}
+#module "eventbridge_sync" {
+#  source       = "../modules/eventBridge"
+#  api_endpoint = var.transactions_sync_api
+#  aws_region = "ap-southeast-1"
+#}
 
 module "frontend-s3" {
   source="../modules/frontend-s3"
@@ -67,6 +59,19 @@ module "frontend-s3" {
   build_path  = "../../frontend/dist"
   access_key = var.access_key
   secret_key = var.secret_key
+  environment = var.environment
+}
+
+module "SQS" {
+  source = "../modules/sqs"
+  queue_name = "transaction-queue"
+}
+
+module "SES" {
+  source = "../modules/ses"
+  # Pass the SES-specific variables required by the module
+  ses_domain = var.ses_domain
+  ses_email  = var.ses_email
 }
 
 module "user-service" {
@@ -83,4 +88,31 @@ module "user-service" {
   subnet_az2     = module.vpc.private_subnet_ids[1]
   target_group_arn = module.networking.users_tg_arn
   alb_sg_id = module.networking.alb_sg_id
+}
+
+
+module "transaction-service" {
+  source = "../modules/transaction-service"
+  
+  # EC2 configuration
+  instance_type = var.instance_type
+  
+  # GHCR/Docker configuration
+  github_username  = var.github_username
+  github_token     = var.github_token
+  
+  # Database credentials
+  db_username = var.db_username
+  db_password = var.db_password
+  
+  # Tags and environment
+  tags = local.common_tags
+  env  = var.environment
+
+  vpc_id = module.vpc.vpc_id
+
+  subnet_az1       = module.vpc.private_subnet_ids[0]
+  subnet_az2       = module.vpc.private_subnet_ids[1]
+  target_group_arn = module.networking.transactions_tg_arn
+  alb_sg_id        = module.networking.alb_sg_id  
 }
