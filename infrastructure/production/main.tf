@@ -22,6 +22,13 @@ module "networking" {
   vpc_cidr_block = var.vpc_cidr_block
 }
 
+module "client_service" {
+  source            = "../modules/client-service"
+  vpc_id            = module.vpc.vpc_id
+  public_subnet_ids = module.vpc.public_subnet_ids
+  private_subnet_ids= module.vpc.private_subnet_ids
+}
+
 module "ec2_instances" {
  source = "../modules/ec2"
  instances = {
@@ -90,7 +97,7 @@ module "user-service" {
 
 
 module "transaction-service" {
-  source = "../../modules/transaction-service"
+  source = "../modules/transaction-service"
   
   # EC2 configuration
   instance_type = var.instance_type
