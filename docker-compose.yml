@@ -58,8 +58,8 @@ services:
     - LOCALSTACK_FE_DOMAIN=http://localhost:5173
     - PRODUCTION_FE_DOMAIN=http://localhost:3000 
 
-    - AWS_COGNITO_USER_POOL_CLIENT_ID=t9tlu2982is8ac2n3y0kuyh5ei
-    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_da05bbe6616f4900bee1cfad3a325022
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=jsm2seo38km3vioxmggiebso6z
+    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_3193a19aef9e4146a065b2ab33ed7617
     - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent
@@ -111,7 +111,7 @@ services:
     depends_on:
       transaction-db:
         condition: service_healthy
-      sftp-server:
+      sftp:
         condition: service_healthy
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://transaction-db:5432/transactionsdb

@@ -23,4 +23,3 @@ reqwest = {version = "0.12.23",features = ["json"]}
 paginator-actix = {version = "0.2.0"}
 paginator-rs = "0.2"
 paginator-utils = "0.2"
-blake3 = "1.8.2"
