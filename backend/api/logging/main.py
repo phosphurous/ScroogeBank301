@@ -17,8 +17,13 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 sqs = boto3.client("sqs", region_name=AWS_REGION)
 engine = create_engine(DB_URL)
 
-def process_message(message_body):
-    """Insert message data into database"""
+def process_message(message_body: str, sqs_message_id: str | None = None):
+    """Persist the message. Prefer the SQS MessageId if payload lacks an id.
+
+    Args:
+        message_body: The SQS message body string.
+        sqs_message_id: The SQS-assigned MessageId to use as a stable key when payload has no id.
+    """
     try:
         data = json.loads(message_body)
         with engine.begin() as conn:
