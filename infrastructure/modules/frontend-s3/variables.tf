@@ -77,3 +77,9 @@ variable "aws_region" {
   type        = string
   default     = "us-east-1"
 }
+
+variable "environment" {
+  description = "Deployment environment (e.g., local, dev, prod) used to suffix names to avoid collisions"
+  type        = string
+  default     = "local"
+}

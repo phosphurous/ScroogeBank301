@@ -22,11 +22,11 @@ resource "aws_security_group" "rds_sg" {
 
 # RDS Subnet Group using default subnets
 resource "aws_db_subnet_group" "transaction_db" {
-  name       = "transaction-db-subnet-group"
+  name       = "transaction-db-subnet-group-${var.env}"
   subnet_ids = [var.subnet_az1, var.subnet_az2]
 
   tags = {
-    Name = "transaction-db-subnet-group"
+    Name = "transaction-db-subnet-group-${var.env}"
   }
 }
 

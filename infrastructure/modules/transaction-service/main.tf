@@ -33,6 +33,7 @@ module "rds" {
   vpc_id      = var.vpc_id
   subnet_az1  = var.subnet_az1
   subnet_az2  = var.subnet_az2
+  env         = var.env
 }
 
 resource "aws_lb_target_group_attachment" "transaction" {

@@ -47,14 +47,47 @@ resource "aws_security_group" "transaction_sg" {
   }
 }
 
-data "aws_iam_role" "ec2_role" {
+resource "aws_iam_role" "ec2_role" {
   name = "SFTP_S3Role_ReadOnlyAccess"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Effect = "Allow",
+        Principal = { Service = "ec2.amazonaws.com" },
+        Action = "sts:AssumeRole"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "s3_readonly" {
+  name = "S3ReadOnlyForSftp"
+  role = aws_iam_role.ec2_role.id
+  policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Effect = "Allow",
+        Action = ["s3:GetObject", "s3:ListBucket"],
+        Resource = [
+          "arn:aws:s3:::g4t2-sftp-service",
+          "arn:aws:s3:::g4t2-sftp-service/*"
+        ]
+      }
+    ]
+  })
+}
+
+resource "aws_iam_instance_profile" "ec2_profile" {
+  name = "SFTP_S3Role_ReadOnlyAccess"
+  role = aws_iam_role.ec2_role.name
 }
 
 # Single EC2 Instance
 resource "aws_instance" "transaction_service" {
   #to have EC2 access S3
-  iam_instance_profile   = "SFTP_S3Role_ReadOnlyAccess"
+  iam_instance_profile   = aws_iam_instance_profile.ec2_profile.name
   ami                    = data.aws_ami.amazon_linux_2023.id
   instance_type          = var.instance_type
   vpc_security_group_ids = [aws_security_group.transaction_sg.id]

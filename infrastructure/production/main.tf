@@ -20,6 +20,7 @@ module "networking" {
   common_tags = local.common_tags
   vpc_id = module.vpc.vpc_id
   vpc_cidr_block = var.vpc_cidr_block
+  environment = var.environment
 }
 
 module "client_service" {
@@ -65,6 +66,19 @@ module "frontend-s3" {
   build_path  = "../../frontend/dist"
   access_key = var.access_key
   secret_key = var.secret_key
+  environment = var.environment
+}
+
+module "SQS" {
+  source = "../modules/sqs"
+  queue_name = "transaction-queue"
+}
+
+module "SES" {
+  source = "../modules/ses"
+  # Pass the SES-specific variables required by the module
+  ses_domain = var.ses_domain
+  ses_email  = var.ses_email
 }
 
 module "SQS" {
