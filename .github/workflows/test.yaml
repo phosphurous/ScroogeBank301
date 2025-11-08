@@ -28,7 +28,9 @@ jobs:
       
       - name: Run frontend tests
         working-directory: frontend
-        run: npm run test -- --ci
+        run: npm run test
+        env:
+          CI: true
 
       - name: Build frontend
         working-directory: frontend
