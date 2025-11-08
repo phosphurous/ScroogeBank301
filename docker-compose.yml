@@ -17,10 +17,10 @@ services:
     ports:
       - "5173:5173"  # Vite's default port
     environment:
-      - VITE_CLIENT_SERVICE=http://localhost:8080/api
-      - VITE_CHATBOT_SERVICE=http://localhost:8080
+      - VITE_CLIENT_SERVICE=http://localhost:8082/api
+      - VITE_CHATBOT_SERVICE=http://localhost:8002
       - VITE_USER_SERVICE=http://localhost:8080/api/users
-      - VITE_TRANSACTIONS_SERVICE=http://localhost:8080/api/transactions
+      - VITE_TRANSACTIONS_SERVICE=http://localhost:8081/api/transactions
     command: npm run dev -- --host
 
   user-service:
@@ -56,10 +56,10 @@ services:
     # - PRODUCTION_JWK_ENDPOINT=https://cognito-idp.ap-southeast-1.amazonaws.com
 
     - LOCALSTACK_FE_DOMAIN=http://localhost:5173
-    - PRODUCTION_FE_DOMAIN=http://localhost:3000 
+    - PRODUCTION_FE_DOMAIN=http://localhost:3000
 
-    - AWS_COGNITO_USER_POOL_CLIENT_ID=t9tlu2982is8ac2n3y0kuyh5ei
-    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_da05bbe6616f4900bee1cfad3a325022
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=kizdjheiwz7h611135k9xljuc4
+    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_54924e01311e49a9bdf0771131d2cc00
     - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent
@@ -81,6 +81,37 @@ services:
       - "8002:8002" 
     networks:
       - shared-net
+
+  # Logging service: consumes SQS messages and writes to container logs
+  logging:
+    container_name: logging
+    build:
+      context: ./backend/api/logging
+      dockerfile: Dockerfile
+    depends_on:
+      - logging-db
+    environment:
+      # Use the queue created by Terraform (LocalStack) and align region
+      - SQS_QUEUE_NAME=transaction-queue
+      - AWS_REGION=ap-southeast-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - LOG_LEVEL=INFO
+      - DB_URL=postgresql+psycopg2://logging:logging@logging-db:5432/loggingdb
+    networks:
+      - shared-net
+
+  # SFTP Server
+  sftp-server:
+    image: atmoz/sftp
+    container_name: sftp-server
+    ports:
+      - "2222:22"
+    volumes:
+      - ./backend/sftp-server/sftp-data:/home/demo/upload
+      - ./keys/authorized_keys:/home/demo/.ssh/authorized_keys:ro
+    command: demo:password:1000:1000:upload
 
   #Transaction Database
   transaction-db:
@@ -111,8 +142,6 @@ services:
     depends_on:
       transaction-db:
         condition: service_healthy
-      sftp-server:
-        condition: service_healthy
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://transaction-db:5432/transactionsdb
       - SPRING_DATASOURCE_USERNAME=postgres
@@ -128,9 +157,39 @@ services:
       - SFTP_REMOTE_DIRECTORY=/upload
       - SFTP_LOCAL_DIRECTORY=/downloads
       - SFTP_FILENAME=transactions.csv
+      # SQS publishing to logging service (LocalStack)
+      - SQS_QUEUE_URL=http://localstack:4566/000000000000/transaction-queue
+      - AWS_REGION=ap-southeast-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_ENDPOINT=http://localstack:4566
+      # SES email configuration
+      - SES_SENDER_EMAIL=noreply@example.com
+      - SES_TO_EMAIL=demo@example.com
 
     ports:
       - "8081:8080" 
+    networks:
+      - shared-net
+
+  # Logging Database
+  logging-db:
+    image: postgres:15
+    container_name: logging-db
+    environment:
+      - POSTGRES_DB=loggingdb
+      - POSTGRES_USER=logging
+      - POSTGRES_PASSWORD=logging
+      - TZ=Asia/Singapore
+    ports:
+      - "5434:5432" # optional: expose for local inspection
+    volumes:
+      - pgdata-logging:/var/lib/postgresql/data
+      - ./backend/api/logging/db/create_sqs_logs.sql:/docker-entrypoint-initdb.d/01_create_sqs_logs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U logging -d loggingdb"]
+      interval: 5s
+      retries: 5
     networks:
       - shared-net
 
@@ -154,7 +213,7 @@ services:
     networks:
       - shared-net
 
-  # Client Service
+  #Client Service
   client-service:
     build:
       context: ./backend/api/clients
@@ -168,27 +227,30 @@ services:
       SPRING_DATASOURCE_USERNAME: clientuser
       SPRING_DATASOURCE_PASSWORD: clientpass
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      # SQS publishing to logging service (LocalStack)
+      SQS_QUEUE_URL: http://localstack:4566/000000000000/transaction-queue
+      AWS_REGION: ap-southeast-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_ENDPOINT: http://localstack:4566
+      # SES email configuration
+      SES_SENDER_EMAIL: noreply@example.com
+      SES_TO_EMAIL: demo@example.com
     ports:
       - "8082:8080"
     networks:
       - shared-net
-
-  # SFTP Server
-  sftp:
-    image: atmoz/sftp
-    container_name: sftp-server
-    ports:
-      - "2222:22"
-    volumes:
-      - ./backend/sftp-server/sftp-data:/home/demo/upload
-      - ./keys/authorized_keys:/home/demo/.ssh/authorized_keys:ro
-    command: demo:password:1000:1000:upload
-
+      
 volumes:
   pgdata-transactions:
   pgdata-clients:
+  pgdata-logging:
 
 networks:
   shared-net:
     external: true
     name: shared-localstack-net
+
+
+
+

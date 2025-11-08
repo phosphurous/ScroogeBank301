@@ -90,7 +90,7 @@ module "user-service" {
 
 
 module "transaction-service" {
-  source = "../../modules/transaction-service"
+  source = "../modules/transaction-service"
   
   # EC2 configuration
   instance_type = var.instance_type

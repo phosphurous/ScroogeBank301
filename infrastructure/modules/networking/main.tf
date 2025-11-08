@@ -162,8 +162,11 @@ resource "aws_lb_target_group" "transactions_tg" {
   protocol = "HTTP"
   vpc_id   = var.vpc_id
   health_check {
-    path = "/api/transactions/health"
-    port = 8080
+    path     = "/api/transactions/health"
+    port     = 8080
+    matcher  = "200-399"
+    timeout  = 5
+    interval = 30
   }
 }
 

@@ -6,16 +6,23 @@ import java.util.UUID;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import itsa.messaging.ClientEventPublisher;
+import itsa.messaging.EmailService;
 
 
 @Service
 public class ClientService {
         private final ClientRepository clientRepository;
         private final AccountRepository accountRepository;
+        private final ClientEventPublisher eventPublisher;
+        private final EmailService emailService;
 
-        public ClientService(ClientRepository clientRepository, AccountRepository accountRepository) {
+        public ClientService(ClientRepository clientRepository, AccountRepository accountRepository,
+                        ClientEventPublisher eventPublisher, EmailService emailService) {
                 this.clientRepository = clientRepository;
                 this.accountRepository = accountRepository;
+                this.eventPublisher = eventPublisher;
+                this.emailService = emailService;
         }
 
         public PaginatedResponse<Client> getAllClients(int page, int size, Optional<String> q) {
@@ -61,6 +68,22 @@ public class ClientService {
                         client.setClientId(UUID.randomUUID().toString());
                 }
                 clientRepository.save(client);
+
+                // Publish event for logging service via SQS
+                try {
+                        eventPublisher.publishCreated(client);
+                } catch (Exception e) {
+                        // Don't fail the request due to messaging error; just log to stdout
+                        System.err.println("Failed to publish client.created event: " + e.getMessage());
+                }
+
+                // Send welcome email via SES
+                try {
+                        emailService.sendWelcome(client.getEmail(), client.getFirstName());
+                } catch (Exception e) {
+                        System.err.println("Failed to send welcome email: " + e.getMessage());
+                }
+
                 return client;
         }
 
