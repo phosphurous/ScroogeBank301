@@ -1,8 +1,11 @@
 from types import SimpleNamespace
 from fastapi.testclient import TestClient
 from unittest.mock import Mock, patch
+import sys
+import os
 
-import backend.api.chatbot.main as main
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "."))
+import main
 
 def make_response(text="", function_call=None):
     part = SimpleNamespace(text=text, function_call=function_call)
@@ -18,7 +21,7 @@ def test_chat_no_function_call():
     resp = make_response(text="No function", function_call=None)
     main.client.models.generate_content = Mock(return_value=resp)
 
-    r = client.post("/chat", json={"message": "hello"})
+    r = client.post("/api/chatbot/chat", json={"message": "hello"})
     assert r.status_code == 200
     assert r.json() == {"response": "No function"}
 
@@ -36,7 +39,7 @@ def test_chat_generate_draft_function_call():
     main.types.Part.from_function_response = Mock(return_value=SimpleNamespace(from_function=True))
     main.types.Content = lambda **kwargs: SimpleNamespace(**kwargs)
 
-    r = client.post("/chat", json={"message": "please draft"})
+    r = client.post("/api/chatbot/chat", json={"message": "please draft"})
     assert r.status_code == 200
     assert r.json() == {"response": "Final reply"}
 
@@ -57,7 +60,7 @@ def test_chat_get_all_clients_function_call():
     with patch.object(main, "requests") as mock_requests:
         mock_requests.get.return_value = Mock(json=Mock(return_value={"clients": [{"id": 1}]}))
 
-        r = client.post("/chat", json={"message": "list clients"})
+        r = client.post("/api/chatbot/chat", json={"message": "list clients"})
         assert r.status_code == 200
         assert r.json() == {"response": "Clients returned"}
         mock_requests.get.assert_called()
