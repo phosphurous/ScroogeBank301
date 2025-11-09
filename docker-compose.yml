@@ -102,37 +102,6 @@ services:
     networks:
       - shared-net
 
-  # Logging service: consumes SQS messages and writes to container logs
-  logging:
-    container_name: logging
-    build:
-      context: ./backend/api/logging
-      dockerfile: Dockerfile
-    depends_on:
-      - logging-db
-    environment:
-      # Use the queue created by Terraform (LocalStack) and align region
-      - SQS_QUEUE_NAME=transaction-queue
-      - AWS_REGION=ap-southeast-1
-      - AWS_ACCESS_KEY_ID=test
-      - AWS_SECRET_ACCESS_KEY=test
-      - AWS_ENDPOINT_URL=http://localstack:4566
-      - LOG_LEVEL=INFO
-      - DB_URL=postgresql+psycopg2://logging:logging@logging-db:5432/loggingdb
-    networks:
-      - shared-net
-
-  # SFTP Server
-  sftp-server:
-    image: atmoz/sftp
-    container_name: sftp-server
-    ports:
-      - "2222:22"
-    volumes:
-      - ./backend/sftp-server/sftp-data:/home/demo/upload
-      - ./keys/authorized_keys:/home/demo/.ssh/authorized_keys:ro
-    command: demo:password:1000:1000:upload
-
   #Transaction Database
   transaction-db:
     image: postgres:15
@@ -161,6 +130,8 @@ services:
     container_name: transaction-service
     depends_on:
       transaction-db:
+        condition: service_healthy
+      sftp-server:
         condition: service_healthy
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://transaction-db:5432/transactionsdb
@@ -233,7 +204,7 @@ services:
     networks:
       - shared-net
 
-  #Client Service
+  # Client Service
   client-service:
     build:
       context: ./backend/api/clients
@@ -260,7 +231,18 @@ services:
       - "8082:8080"
     networks:
       - shared-net
-      
+
+  # SFTP Server
+  sftp:
+    image: atmoz/sftp
+    container_name: sftp-server
+    ports:
+      - "2222:22"
+    volumes:
+      - ./backend/sftp-server/sftp-data:/home/demo/upload
+      - ./keys/authorized_keys:/home/demo/.ssh/authorized_keys:ro
+    command: demo:password:1000:1000:upload
+
 volumes:
   pgdata-transactions:
   pgdata-clients:
@@ -270,7 +252,3 @@ networks:
   shared-net:
     external: true
     name: shared-localstack-net
-
-
-
-
