@@ -99,3 +99,5 @@ jobs:
       - name: Run tests with coverage
         working-directory: backend/api/chatbot
         run: pytest --cov=. --cov-report=xml --cov-report=term-missing
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
