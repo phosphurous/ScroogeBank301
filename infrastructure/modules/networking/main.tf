@@ -88,7 +88,7 @@ resource "aws_route_table_association" "private_assoc_2" {
 }
 
 # -------------------------------
-# 3️⃣ ALB (public)
+# ALB (public)
 # -------------------------------
 resource "aws_security_group" "alb_sg" {
   name        = "alb-sg"
@@ -121,7 +121,7 @@ resource "aws_security_group" "alb_sg" {
 }
 
 resource "aws_lb" "alb" {
-  name               = "public-backend-alb"
+  name               = "public-backend-alb-KM"
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb_sg.id] # attach your security group
   subnets            = [
@@ -146,7 +146,7 @@ resource "aws_lb_listener" "http" {
 }
 
 resource "aws_lb_target_group" "users_tg" {
-  name     = "users-tg"
+  name     = "users-tg-2"
   port     = 8080
   protocol = "HTTP"
   vpc_id   = var.vpc_id
@@ -157,7 +157,7 @@ resource "aws_lb_target_group" "users_tg" {
 }
 
 resource "aws_lb_target_group" "transactions_tg" {
-  name     = "transactions-tg"
+  name     = "transactions-tg-2"
   port     = 8080
   protocol = "HTTP"
   vpc_id   = var.vpc_id
@@ -194,4 +194,41 @@ resource "aws_lb_listener_rule" "transactions" {
       values = ["/api/transactions*"]
     }
   }
+}
+
+#VPC Link
+resource "aws_apigatewayv2_vpc_link" "alb_link" {
+  name               = "alb-vpc-link"
+  security_group_ids = [aws_security_group.alb_sg.id]
+  subnet_ids         = var.private_subnets
+}
+
+#HTTP API Gateway
+resource "aws_apigatewayv2_api" "http_api" {
+  name          = "eventbridge-api"
+  protocol_type = "HTTP"
+}
+
+#Integration to ALB
+resource "aws_apigatewayv2_integration" "alb_integration" {
+  api_id             = aws_apigatewayv2_api.http_api.id
+  integration_type   = "HTTP_PROXY"
+  integration_method = "ANY"
+  integration_uri    = aws_lb_listener.http.arn
+  connection_type    = "VPC_LINK"
+  connection_id      = aws_apigatewayv2_vpc_link.alb_link.id
+}
+
+#API Gateway routes
+resource "aws_apigatewayv2_route" "default" {
+  api_id    = aws_apigatewayv2_api.http_api.id
+  route_key = "$default"
+  target    = "integrations/${aws_apigatewayv2_integration.alb_integration.id}"
+}
+
+#Deploy stage
+resource "aws_apigatewayv2_stage" "default" {
+  api_id      = aws_apigatewayv2_api.http_api.id
+  name        = "$default"
+  auto_deploy = true
 }

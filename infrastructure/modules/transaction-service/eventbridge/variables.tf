@@ -1,13 +1,19 @@
-variable "ec2_private_ip" {
-  type = string
-}
-
-variable "service_port" {
-  type    = number
-  default = 8080
-}
+#variable "ec2_private_ip" {
+#  type = string
+#}
 
 variable "eventbridge_role_arn" {
   type        = string
   description = "ARN of manually created EventBridge IAM role"
+}
+
+variable "api_gateway_endpoint" {
+  description = "HTTPS endpoint from API Gateway (e.g., https://abc123.execute-api.us-east-1.amazonaws.com)"
+  type        = string
+}
+
+variable "api_key" {
+  description = "API key for EventBridge authentication"
+  type        = string
+  sensitive   = true
 }

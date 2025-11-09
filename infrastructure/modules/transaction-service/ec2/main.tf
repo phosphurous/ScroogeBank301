@@ -126,8 +126,8 @@ resource "aws_instance" "transaction_service" {
     #Environment = var.environment
   }
 
-  root_block_device {
-    volume_size = 8
-    volume_type = "gp3"
-  }
+  #root_block_device {
+  #  volume_size = 8
+  #  volume_type = "gp3"
+  #}
 }
