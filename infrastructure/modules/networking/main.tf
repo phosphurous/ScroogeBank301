@@ -121,7 +121,7 @@ resource "aws_security_group" "alb_sg" {
 }
 
 resource "aws_lb" "alb" {
-  name               = "public-backend-alb-KM"
+  name               = "public-backend-alb"
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb_sg.id] # attach your security group
   subnets            = [
@@ -146,7 +146,7 @@ resource "aws_lb_listener" "http" {
 }
 
 resource "aws_lb_target_group" "users_tg" {
-  name     = "users-tg-2"
+  name     = "users-tg"
   port     = 8080
   protocol = "HTTP"
   vpc_id   = var.vpc_id
@@ -157,7 +157,7 @@ resource "aws_lb_target_group" "users_tg" {
 }
 
 resource "aws_lb_target_group" "transactions_tg" {
-  name     = "transactions-tg-2"
+  name     = "transactions-tg"
   port     = 8080
   protocol = "HTTP"
   vpc_id   = var.vpc_id
