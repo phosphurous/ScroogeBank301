@@ -17,8 +17,8 @@ services:
     ports:
       - "5173:5173"  # Vite's default port
     environment:
-      - VITE_CLIENT_SERVICE=http://localhost:8082/api
-      - VITE_CHATBOT_SERVICE=http://localhost:8002
+      - VITE_CLIENT_SERVICE=http://localhost:8082/api/client
+      - VITE_CHATBOT_SERVICE=http://localhost:8002/api/chatbot
       - VITE_USER_SERVICE=http://localhost:8080/api/users
       - VITE_TRANSACTIONS_SERVICE=http://localhost:8081/api/transactions
     command: npm run dev -- --host
@@ -58,8 +58,8 @@ services:
     - LOCALSTACK_FE_DOMAIN=http://localhost:5173
     - PRODUCTION_FE_DOMAIN=http://localhost:3000
 
-    - AWS_COGNITO_USER_POOL_CLIENT_ID=kizdjheiwz7h611135k9xljuc4
-    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_54924e01311e49a9bdf0771131d2cc00
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=XXX
+    - AWS_COGNITO_USER_POOL_ID=XXX
     - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent
@@ -79,6 +79,26 @@ services:
       - FRONTEND_ORIGIN=http://localhost:5173
     ports:
       - "8002:8002" 
+    networks:
+      - shared-net
+
+  # Logging service: consumes SQS messages and writes to container logs
+  logging:
+    container_name: logging
+    build:
+      context: ./backend/api/logging
+      dockerfile: Dockerfile
+    depends_on:
+      - logging-db
+    environment:
+      # Use the queue created by Terraform (LocalStack) and align region
+      - SQS_QUEUE_NAME=transaction-queue
+      - AWS_REGION=ap-southeast-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - LOG_LEVEL=INFO
+      - DB_URL=postgresql+psycopg2://logging:logging@logging-db:5432/loggingdb
     networks:
       - shared-net
 

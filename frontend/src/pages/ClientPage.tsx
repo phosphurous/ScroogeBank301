@@ -113,7 +113,7 @@ export default function ClientPage() {
 ];
 
 
-  if (isPending) return <Spin />;
+  if (isPending) return <Spin data-testid="spinner"/>;
   if (error) return <div>{error.message}</div>;
   if (!client) return <div>Client not found</div>;
 
@@ -122,8 +122,6 @@ export default function ClientPage() {
     setPage((pagination.current ?? 1) - 1);
     setSize(pagination.pageSize || 10);
   };
-
-  // 
 
   return (
     <div className="grid grid-cols-12">
@@ -161,7 +159,7 @@ export default function ClientPage() {
           </div>
           <Card className="rounded-2xl !p-2">
             {accountsIsPending ? (
-              <Spin />
+              <Spin data-testid="spinner"/>
             ) : (
               <Table
                 dataSource={accounts.items}

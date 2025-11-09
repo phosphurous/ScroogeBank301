@@ -38,7 +38,7 @@ export default function CreateAccountPage() {
 
   const { data: client, isPending, error } = getClientById(clientId);
 
-  if (isPending) return <Spin />;
+  if (isPending) return <Spin data-testid="spinner"/>;
   if (error) return <div>{error.message}</div>;
   if (!client) return <div>Client not found</div>;
 

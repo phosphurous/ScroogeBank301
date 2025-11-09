@@ -58,6 +58,10 @@ public class Transaction {
       return id;
     }
 
+    public void setId(Integer id) {
+      this.id = id;
+    }
+
     public String getClientId() {
       return clientId;
     }
