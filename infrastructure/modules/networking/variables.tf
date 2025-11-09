@@ -25,3 +25,8 @@ variable "vpc_cidr_block" {
   description = "vpc cidr block"
   type        = string
 }
+
+variable "environment" {
+  description = "Deployment environment (e.g., local, dev, prod) used to suffix resource names to avoid collisions"
+  type        = string
+}

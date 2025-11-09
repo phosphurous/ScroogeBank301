@@ -31,8 +31,8 @@ public class ClientController {
         return "Hello, World!";
     }
 
-    // sample request GET /api/clients?page=0&size=5
-    @GetMapping("/api/clients")
+    // sample request GET /api/client/clients?page=0&size=5
+    @GetMapping("/api/client/clients")
     public PaginatedResponse<Client> getAllClients(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -40,8 +40,8 @@ public class ClientController {
         return clientService.getAllClients(page, size, q);
     }
 
-    // sample request GET /api/clients/1/accounts?page=0&size=5
-    @GetMapping("/api/clients/{clientId}/accounts")
+    // sample request GET /api/client/clients/1/accounts?page=0&size=5
+    @GetMapping("/api/client/clients/{clientId}/accounts")
     public PaginatedResponse<Account> getClientAccounts(
             @PathVariable String clientId,
             @RequestParam(defaultValue = "0") int page,
@@ -49,12 +49,12 @@ public class ClientController {
         return clientService.getClientAccounts(clientId, page, size);
     }
 
-    @GetMapping("/api/clients/{clientId}")
+    @GetMapping("/api/client/clients/{clientId}")
     public Client getClient(@PathVariable String clientId) {
         return clientService.getClient(clientId);
     }
 
-    @PostMapping("/api/clients")
+    @PostMapping("/api/client/clients")
     public ResponseEntity<?> addClient(@Valid @RequestBody Client client) {
         try {
             Client saved = clientService.addClient(client);
@@ -65,7 +65,7 @@ public class ClientController {
         }
     }
 
-    @PostMapping("/api/clients/{clientId}/verify")
+    @PostMapping("/api/client/clients/{clientId}/verify")
     public ResponseEntity<String> verifyClient(@PathVariable String clientId) {
         try {
             if (clientService.verifyClient(clientId)) {
@@ -79,7 +79,7 @@ public class ClientController {
         }
     }
 
-    @PutMapping("/api/clients/{clientId}")
+    @PutMapping("/api/client/clients/{clientId}")
     public ResponseEntity<?> updateClient(@Valid @PathVariable String clientId, @RequestBody Client client) {
         try {
             Client updated = clientService.updateClient(clientId, client);
@@ -90,7 +90,7 @@ public class ClientController {
         }
     }
 
-    @DeleteMapping("/api/clients/{clientId}")
+    @DeleteMapping("/api/client/clients/{clientId}")
     public ResponseEntity<?> deleteClient(@PathVariable String clientId) {
         try {
             clientService.deleteClient(clientId);
@@ -101,7 +101,7 @@ public class ClientController {
         }
     }
 
-    @PostMapping("/api/clients/{clientId}/accounts")
+    @PostMapping("/api/client/clients/{clientId}/accounts")
     public ResponseEntity<?> addAccountToClient(@PathVariable String clientId, @Valid @RequestBody Account account) {
         try {
             Account saved = clientService.addAccountToClient(clientId, account);
@@ -114,7 +114,7 @@ public class ClientController {
         }
     }
 
-    @DeleteMapping("/api/accounts/{accountId}")
+    @DeleteMapping("/api/client/accounts/{accountId}")
     public ResponseEntity<?> deleteAccountFromClient(@PathVariable String accountId) {
         try {
             clientService.deleteAccountFromClient(accountId);

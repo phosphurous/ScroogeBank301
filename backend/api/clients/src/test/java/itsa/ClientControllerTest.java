@@ -72,7 +72,7 @@ class ClientControllerTest {
 
         when(clientService.getAllClients(eq(0), eq(10), any())).thenReturn(response);
 
-        mockMvc.perform(get("/api/clients"))
+        mockMvc.perform(get("/api/client/clients"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].clientId").value("C001"))
                 .andExpect(jsonPath("$.items[0].firstName").value("John"))
@@ -89,7 +89,7 @@ class ClientControllerTest {
 
         when(clientService.getAllClients(eq(1), eq(5), any())).thenReturn(response);
 
-        mockMvc.perform(get("/api/clients")
+        mockMvc.perform(get("/api/client/clients")
                         .param("page", "1")
                         .param("size", "5"))
                 .andExpect(status().isOk())
@@ -106,7 +106,7 @@ class ClientControllerTest {
 
         when(clientService.getAllClients(eq(0), eq(10), eq(Optional.of("John")))).thenReturn(response);
 
-        mockMvc.perform(get("/api/clients")
+        mockMvc.perform(get("/api/client/clients")
                         .param("q", "John"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].firstName").value("John"));
@@ -121,7 +121,7 @@ class ClientControllerTest {
 
         when(clientService.getClientAccounts(eq("C001"), eq(0), eq(10))).thenReturn(response);
 
-        mockMvc.perform(get("/api/clients/C001/accounts"))
+        mockMvc.perform(get("/api/client/clients/C001/accounts"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].accountType").value("Savings"))
                 .andExpect(jsonPath("$.items[0].accountStatus").value("Active"));
@@ -136,7 +136,7 @@ class ClientControllerTest {
 
         when(clientService.getClientAccounts(eq("C001"), eq(2), eq(20))).thenReturn(response);
 
-        mockMvc.perform(get("/api/clients/C001/accounts")
+        mockMvc.perform(get("/api/client/clients/C001/accounts")
                         .param("page", "2")
                         .param("size", "20"))
                 .andExpect(status().isOk())
@@ -150,7 +150,7 @@ class ClientControllerTest {
     void getClient_shouldReturnClient() throws Exception {
         when(clientService.getClient("C001")).thenReturn(testClient);
 
-        mockMvc.perform(get("/api/clients/C001"))
+        mockMvc.perform(get("/api/client/clients/C001"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.clientId").value("C001"))
                 .andExpect(jsonPath("$.firstName").value("John"))
@@ -164,7 +164,7 @@ class ClientControllerTest {
     void addClient_withValidClient_shouldReturnCreatedStatus() throws Exception {
         when(clientService.addClient(any(Client.class))).thenReturn(testClient);
 
-        mockMvc.perform(post("/api/clients")
+        mockMvc.perform(post("/api/client/clients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testClient)))
                 .andExpect(status().isCreated())
@@ -179,7 +179,7 @@ class ClientControllerTest {
         when(clientService.addClient(any(Client.class)))
                 .thenThrow(new RuntimeException("Database error"));
 
-        mockMvc.perform(post("/api/clients")
+        mockMvc.perform(post("/api/client/clients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testClient)))
                 .andExpect(status().isInternalServerError())
@@ -192,7 +192,7 @@ class ClientControllerTest {
     void verifyClient_withSuccessfulVerification_shouldReturnOk() throws Exception {
         when(clientService.verifyClient("C001")).thenReturn(true);
 
-        mockMvc.perform(post("/api/clients/C001/verify"))
+        mockMvc.perform(post("/api/client/clients/C001/verify"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Verification successful"));
 
@@ -203,7 +203,7 @@ class ClientControllerTest {
     void verifyClient_withFailedVerification_shouldReturnOkWithFailureMessage() throws Exception {
         when(clientService.verifyClient("C001")).thenReturn(false);
 
-        mockMvc.perform(post("/api/clients/C001/verify"))
+        mockMvc.perform(post("/api/client/clients/C001/verify"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Verificiation failed"));
 
@@ -215,7 +215,7 @@ class ClientControllerTest {
         when(clientService.verifyClient("C001"))
                 .thenThrow(new RuntimeException("Verification service error"));
 
-        mockMvc.perform(post("/api/clients/C001/verify"))
+        mockMvc.perform(post("/api/client/clients/C001/verify"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Something went wrong")));
 
@@ -227,7 +227,7 @@ class ClientControllerTest {
         testClient.setFirstName("Jane");
         when(clientService.updateClient(eq("C001"), any(Client.class))).thenReturn(testClient);
 
-        mockMvc.perform(put("/api/clients/C001")
+        mockMvc.perform(put("/api/client/clients/C001")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testClient)))
                 .andExpect(status().isCreated())
@@ -242,7 +242,7 @@ class ClientControllerTest {
         when(clientService.updateClient(eq("C001"), any(Client.class)))
                 .thenThrow(new RuntimeException("Update failed"));
 
-        mockMvc.perform(put("/api/clients/C001")
+        mockMvc.perform(put("/api/client/clients/C001")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testClient)))
                 .andExpect(status().isInternalServerError())
@@ -255,7 +255,7 @@ class ClientControllerTest {
     void deleteClient_shouldReturnOk() throws Exception {
         doNothing().when(clientService).deleteClient("C001");
 
-        mockMvc.perform(delete("/api/clients/C001"))
+        mockMvc.perform(delete("/api/client/clients/C001"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Client deleted"));
 
@@ -267,7 +267,7 @@ class ClientControllerTest {
         doThrow(new RuntimeException("Delete failed"))
                 .when(clientService).deleteClient("C001");
 
-        mockMvc.perform(delete("/api/clients/C001"))
+        mockMvc.perform(delete("/api/client/clients/C001"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Something went wrong")));
 
@@ -278,7 +278,7 @@ class ClientControllerTest {
     void addAccountToClient_withValidAccount_shouldReturnCreatedStatus() throws Exception {
         when(clientService.addAccountToClient(eq("C001"), any(Account.class))).thenReturn(testAccount);
 
-        mockMvc.perform(post("/api/clients/C001/accounts")
+        mockMvc.perform(post("/api/client/clients/C001/accounts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testAccount)))
                 .andExpect(status().isCreated())
@@ -293,7 +293,7 @@ class ClientControllerTest {
         when(clientService.addAccountToClient(eq("C999"), any(Account.class)))
                 .thenThrow(new NoSuchElementException("Client not found"));
 
-        mockMvc.perform(post("/api/clients/C999/accounts")
+        mockMvc.perform(post("/api/client/clients/C999/accounts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testAccount)))
                 .andExpect(status().isNotFound());
@@ -306,7 +306,7 @@ class ClientControllerTest {
         when(clientService.addAccountToClient(eq("C001"), any(Account.class)))
                 .thenThrow(new RuntimeException("Database error"));
 
-        mockMvc.perform(post("/api/clients/C001/accounts")
+        mockMvc.perform(post("/api/client/clients/C001/accounts")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testAccount)))
                 .andExpect(status().isInternalServerError())
@@ -319,7 +319,7 @@ class ClientControllerTest {
     void deleteAccountFromClient_shouldReturnOk() throws Exception {
         doNothing().when(clientService).deleteAccountFromClient("A001");
 
-        mockMvc.perform(delete("/api/accounts/A001"))
+        mockMvc.perform(delete("/api/client/accounts/A001"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Client deleted"));
 
@@ -331,7 +331,7 @@ class ClientControllerTest {
         doThrow(new RuntimeException("Delete failed"))
                 .when(clientService).deleteAccountFromClient("A001");
 
-        mockMvc.perform(delete("/api/accounts/A001"))
+        mockMvc.perform(delete("/api/client/accounts/A001"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Something went wrong")));
 
