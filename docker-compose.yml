@@ -101,6 +101,17 @@ services:
       - DB_URL=postgresql+psycopg2://logging:logging@logging-db:5432/loggingdb
     networks:
       - shared-net
+  
+  # SFTP Server
+  sftp-server:
+    image: atmoz/sftp
+    container_name: sftp-server
+    ports:
+      - "2222:22"
+    volumes:
+      - ./backend/sftp-server/sftp-data:/home/demo/upload
+      - ./keys/authorized_keys:/home/demo/.ssh/authorized_keys:ro
+    command: demo:password:1000:1000:upload
 
   #Transaction Database
   transaction-db:
@@ -130,8 +141,6 @@ services:
     container_name: transaction-service
     depends_on:
       transaction-db:
-        condition: service_healthy
-      sftp-server:
         condition: service_healthy
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://transaction-db:5432/transactionsdb
@@ -231,17 +240,6 @@ services:
       - "8082:8080"
     networks:
       - shared-net
-
-  # SFTP Server
-  sftp:
-    image: atmoz/sftp
-    container_name: sftp-server
-    ports:
-      - "2222:22"
-    volumes:
-      - ./backend/sftp-server/sftp-data:/home/demo/upload
-      - ./keys/authorized_keys:/home/demo/.ssh/authorized_keys:ro
-    command: demo:password:1000:1000:upload
 
 volumes:
   pgdata-transactions:
