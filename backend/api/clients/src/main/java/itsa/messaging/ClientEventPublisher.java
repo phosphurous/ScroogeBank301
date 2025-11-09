@@ -46,6 +46,8 @@ public class ClientEventPublisher {
         payload.put("firstName", c.getFirstName());
         payload.put("lastName", c.getLastName());
         payload.put("email", c.getEmail());
+        payload.put("status", "SUCCESS");
+        payload.put("correlationId", c.getClientId());
         send(payload);
     }
 
@@ -54,6 +56,7 @@ public class ClientEventPublisher {
         m.put("type", type);
         m.put("source", "clients-service");
         m.put("ts", Instant.now().toString());
+        // latencyMs left null for these synchronous events
         return m;
     }
 
