@@ -1,12 +1,36 @@
-name: CI Pipeline
+name: PR Validation
 
 on:
   push:
-    branches: [ main ]
+    branches: [ develop, main ]
   pull_request:
-    branches: [ main ]
+    branches: [ develop, main ]
 
 jobs:
+  terraform-validation:
+    name: Validate Terraform
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+        working-directory: ./infrastructure/production
+
+      - name: Terraform Init
+        run: terraform init -backend=false
+        working-directory: ./infrastructure/production
+
+      - name: Terraform Validate
+        run: terraform validate
+        working-directory: ./infrastructure/production
+
   frontend-test:
     name: Frontend Build Test
     runs-on: ubuntu-latest

@@ -22,8 +22,9 @@ Example `aws-test.auto.tfvars`:
 ```
 region     = "ap-southeast-1"
 ses_email  = "you@example.com"
-ses_domain = "example.com" # optional; will remain pending until you add DNS records
-ami_id     = "ami-xxxxxxxx"
+ses_domain = "" # optional; leave empty to skip domain verification (production uses empty default)
+ami_id     = "" # leave empty unless you set enable_logging = true
+enable_logging = false # set to true to create the EC2 logging instance (requires a valid ami_id)
 queue_name = "g4t2-test-logging-queue"
 ```
 
@@ -57,4 +58,4 @@ terraform destroy -auto-approve
 ## Notes
 
 - This stack targets real AWS (no LocalStack endpoints).
-- If you only want SQS + SES without EC2, you can comment out the `module "logging"` block in `main.tf`.
+ - To match production behavior, this test stack defaults to not creating the EC2 logging instance. Set `enable_logging = true` and provide a valid `ami_id` to create the instance.
