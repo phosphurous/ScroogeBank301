@@ -49,7 +49,8 @@ data "aws_iam_policy_document" "user_service_permissions" {
       "cognito-idp:AdminSetUserPassword",
       "cognito-idp:AdminAddUserToGroup",
       "cognito-idp:AdminListGroupsForUser",
-      "cognito-idp:AdminGetUser"
+      "cognito-idp:AdminGetUser",
+      "cognito-idp:AdminResetUserPassword"
     ]
     # principals {
     #   type        = "Service"
