@@ -30,23 +30,6 @@ module "client_service" {
   private_subnet_ids= module.vpc.private_subnet_ids
 }
 
-module "ec2_instances" {
- source = "../modules/ec2"
- instances = {
-
-  backend_chatbot = {
-    instance_type = "t3.micro"
-    subnet_id     = module.vpc.private_subnet_ids[0]
-    ami_id        = "ami-df5de72bdb3b"
-    tags = {
-       env  = "dev"
-       role = "web"
-    }
-  }
- }
-
-}
-
 #module "lambda_alert" {
 #  source = "../modules/lambdaAlert"
 #  teams_webhook_url = var.teams_webhook_url
@@ -117,7 +100,6 @@ module "transaction-service" {
   alb_sg_id        = module.networking.alb_sg_id
   api_gateway_endpoint = module.networking.api_gateway_endpoint
   eventbridge_api_key  = var.eventbridge_api_key
-  alb_sg_id        = module.networking.alb_sg_id  
 }
 
 module "waf" {
