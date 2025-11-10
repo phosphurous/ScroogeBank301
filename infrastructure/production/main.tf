@@ -37,7 +37,7 @@ module "ec2_instances" {
   backend_chatbot = {
     instance_type = "t3.micro"
     subnet_id     = module.vpc.private_subnet_ids[0]
-  ami_id        = "ami-0827b3068f1548bf6"
+    ami_id        = "ami-df5de72bdb3b"
     tags = {
        env  = "dev"
        role = "web"
