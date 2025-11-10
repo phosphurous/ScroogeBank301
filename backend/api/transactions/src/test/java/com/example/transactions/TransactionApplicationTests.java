@@ -111,7 +111,7 @@ class TransactionControllerTest {
 
         mockMvc.perform(get("/api/transactions/sync"))
                 .andExpect(status().isInternalServerError())
-                .andExpect(content().string("SFTP sync failed."));
+                .andExpect(content().string("SFTP sync failed - Manual."));
 
         verify(transactionService, times(1)).syncTransactionsFromSftp();
     }
