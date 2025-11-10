@@ -88,7 +88,7 @@ resource "aws_route_table_association" "private_assoc_2" {
 }
 
 # -------------------------------
-# 3️⃣ ALB (public)
+# ALB (public)
 # -------------------------------
 resource "aws_security_group" "alb_sg" {
   name        = "alb-sg"
@@ -157,13 +157,16 @@ resource "aws_lb_target_group" "users_tg" {
 }
 
 resource "aws_lb_target_group" "transactions_tg" {
-  name     = "transactions-tg"
+  name     = "transactions-tg-${var.environment}"
   port     = 8080
   protocol = "HTTP"
   vpc_id   = var.vpc_id
   health_check {
-    path = "/api/transactions/health"
-    port = 8080
+    path     = "/api/transactions/health"
+    port     = 8080
+    matcher  = "200-399"
+    timeout  = 5
+    interval = 30
   }
 }
 
@@ -191,4 +194,41 @@ resource "aws_lb_listener_rule" "transactions" {
       values = ["/api/transactions*"]
     }
   }
+}
+
+#VPC Link
+resource "aws_apigatewayv2_vpc_link" "alb_link" {
+  name               = "alb-vpc-link"
+  security_group_ids = [aws_security_group.alb_sg.id]
+  subnet_ids         = var.private_subnets
+}
+
+#HTTP API Gateway
+resource "aws_apigatewayv2_api" "http_api" {
+  name          = "API-Gateway-Production"
+  protocol_type = "HTTP"
+}
+
+#Integration to ALB
+resource "aws_apigatewayv2_integration" "alb_integration" {
+  api_id             = aws_apigatewayv2_api.http_api.id
+  integration_type   = "HTTP_PROXY"
+  integration_method = "ANY"
+  integration_uri    = aws_lb_listener.http.arn
+  connection_type    = "VPC_LINK"
+  connection_id      = aws_apigatewayv2_vpc_link.alb_link.id
+}
+
+#API Gateway routes
+resource "aws_apigatewayv2_route" "default" {
+  api_id    = aws_apigatewayv2_api.http_api.id
+  route_key = "$default"
+  target    = "integrations/${aws_apigatewayv2_integration.alb_integration.id}"
+}
+
+#Deploy stage
+resource "aws_apigatewayv2_stage" "default" {
+  api_id      = aws_apigatewayv2_api.http_api.id
+  name        = "$default"
+  auto_deploy = true
 }
