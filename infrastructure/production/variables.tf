@@ -92,6 +92,10 @@ variable "access_key" {
   type        = string
   sensitive   = true
 }
+variable "instance_type" {
+  type    = string
+  default = "t3.micro"
+}
 
 variable "db_username" {
   description = "Database username for transaction-service"
@@ -102,11 +106,6 @@ variable "db_password" {
   description = "Database password for transaction-service"
   type        = string
   sensitive   = true
-}
-
-variable "instance_type" {
-  type    = string
-  default = "t3.micro"
 }
 
 variable "github_username" {

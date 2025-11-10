@@ -16,6 +16,11 @@ output "alb_dns_name" {
   value       = aws_lb.alb.dns_name
 }
 
+output "alb_arn" {
+  description = "arn of alb"
+  value       = aws_lb.alb.arn  
+}
+
 output "api_gateway_endpoint" {
   value       = aws_apigatewayv2_api.http_api.api_endpoint
   description = "HTTPS endpoint from API Gateway"

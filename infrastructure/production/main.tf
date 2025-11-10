@@ -117,4 +117,11 @@ module "transaction-service" {
   alb_sg_id        = module.networking.alb_sg_id
   api_gateway_endpoint = module.networking.api_gateway_endpoint
   eventbridge_api_key  = var.eventbridge_api_key
+  alb_sg_id        = module.networking.alb_sg_id  
+}
+
+module "waf" {
+  source = "../modules/waf"
+  # to be replaced with api gateway arn
+  alb_arn = module.networking.alb_arn
 }

@@ -2,10 +2,7 @@ name: Build and Push Docker image to GHCR (Org)
 
 on:
   push:
-    branches: [ backend/test/workflow ]
-    # paths:
-    #   - 'backend/api/users/**'
-  workflow_dispatch:
+    branches: [ develop ]
 
 jobs:
   build-and-push:
