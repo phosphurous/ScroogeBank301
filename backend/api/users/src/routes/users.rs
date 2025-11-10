@@ -1,6 +1,5 @@
 
 use actix_web::{dev::{ServiceFactory, ServiceRequest, ServiceResponse}, get, post, web, HttpMessage, HttpRequest, HttpResponse, Responder };
-use log::logger;
 use paginator_actix::{PaginationQuery, PaginatedJson};
 
 use crate::{
@@ -237,6 +236,25 @@ async fn authenticate(
     }
 }
 
+// #[post("/reset")]
+// async fn reset_password(
+//     config: web::Data<AppConfigWithAwsClients>,
+//     password_reset_form: Result<web::Json<PasswordResetForm>, actix_web::Error>,
+
+// ) -> Result<HttpResponse, ServiceError> {
+    
+//     let password_reset_form = password_reset_form.map_err(|err| {
+//         ServiceError::BadRequest {
+//             error_message: format!("Invalid or missing input: {}", err),
+//         }
+//     })?;
+//     let username = password_reset_form.into_inner().email;
+
+//     match user_service::reset_password(&config, username).await {
+//         Ok(code_delivery_details) => Ok(HttpResponse::Ok().json(ResponseBody::new("triggered password reset", code_delivery_details))),
+//         Err(message) => Err(ServiceError::InternalServerError { error_message: (message) }),
+//     }
+// }
 #[post("/reset")]
 async fn reset_password(
     config: web::Data<AppConfigWithAwsClients>,
@@ -252,7 +270,7 @@ async fn reset_password(
     let username = password_reset_form.into_inner().email;
 
     match user_service::reset_password(&config, username).await {
-        Ok(code_delivery_details) => Ok(HttpResponse::Ok().json(ResponseBody::new("triggered password reset", code_delivery_details))),
+        Ok(_) => Ok(HttpResponse::Ok().json(ResponseBody::new("triggered password reset", {}))),
         Err(message) => Err(ServiceError::InternalServerError { error_message: (message) }),
     }
 }

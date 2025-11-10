@@ -126,3 +126,9 @@ module "transaction-service" {
   target_group_arn = module.networking.transactions_tg_arn
   alb_sg_id        = module.networking.alb_sg_id  
 }
+
+module "waf" {
+  source = "../modules/waf"
+  # to be replaced with api gateway arn
+  alb_arn = module.networking.alb_arn
+}
