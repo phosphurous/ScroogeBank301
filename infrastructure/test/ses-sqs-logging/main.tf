@@ -10,6 +10,7 @@ module "ses" {
 }
 
 module "logging" {
+  count         = var.enable_logging ? 1 : 0
   source        = "../../modules/logging"
   ami_id        = var.ami_id
   instance_type = var.instance_type

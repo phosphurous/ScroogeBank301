@@ -11,6 +11,7 @@ terraform {
 
 provider "aws" {
   region  = "ap-southeast-1"
+  profile = "shawn" 
 }
 # provider "aws" {
 #  access_key                  = "test"

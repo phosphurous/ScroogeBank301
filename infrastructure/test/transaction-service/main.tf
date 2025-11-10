@@ -11,6 +11,7 @@ terraform {
 
 provider "aws" {
   region  = "ap-southeast-1"
+  profile = "shawn" 
 }
 
 module "vpc" {
@@ -35,7 +36,7 @@ module "networking" {
   common_tags = local.common_tags
   vpc_id = module.vpc.vpc_id
   vpc_cidr_block = var.vpc_cidr_block
-
+  environment = var.environment
   depends_on = [module.vpc]
 }
 
