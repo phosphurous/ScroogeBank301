@@ -43,3 +43,6 @@ Notes:
 - The script runs commands sequentially and stops on the first failure, printing a summary at the end.
 
 If you want parallel execution or custom varfiles, modify the script accordingly.
+
+
+.\run-terraform.ps1 -Action destroy -VarFiles '../../production/secrets.tfvars' -AutoApprove
