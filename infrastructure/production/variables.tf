@@ -58,11 +58,6 @@ variable "base_tag" {
 #  sensitive   = true
 #}
 
-#variable "transactions_sync_api" {
-#  description = "API for transactions sync where EventBridge will call"
-#  type        = string
-#}
-
 variable "admin_email" {
   description = "Email to use when creating admin"
   type        = string
@@ -119,4 +114,10 @@ variable "github_username" {
 
 variable "github_token" {
   type = string
+}
+
+variable "eventbridge_api_key" {
+  description = "API key for EventBridge authentication"
+  type        = string
+  sensitive   = true
 }

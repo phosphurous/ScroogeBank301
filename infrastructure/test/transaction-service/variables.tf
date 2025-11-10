@@ -76,3 +76,9 @@ variable "github_username" {
 variable "github_token" {
   type = string
 }
+
+variable "eventbridge_api_key" {
+  description = "API key for EventBridge authentication"
+  type        = string
+  sensitive   = true
+}
