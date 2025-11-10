@@ -1,10 +1,13 @@
 package itsa;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import org.junit.jupiter.api.Test;
 
 import itsa.messaging.ClientEventPublisher;
+import itsa.messaging.CommunicationEventPublisher;
 import itsa.messaging.EmailService;
 
 public class ClientServiceTest {
@@ -15,8 +18,9 @@ public class ClientServiceTest {
         AccountRepository accountRepo = mock(AccountRepository.class);
         ClientEventPublisher publisher = mock(ClientEventPublisher.class);
         EmailService email = mock(EmailService.class);
-
-        ClientService svc = new ClientService(clientRepo, accountRepo, publisher, email);
+        CommunicationEventPublisher communicationEventPublisher = mock(CommunicationEventPublisher.class);
+        
+        ClientService svc = new ClientService(clientRepo, accountRepo, publisher, email, communicationEventPublisher);
 
         Client c = new Client();
         c.setFirstName("Alice");
