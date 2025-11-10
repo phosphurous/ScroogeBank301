@@ -52,12 +52,6 @@ module "ec2_instances" {
 #  teams_webhook_url = var.teams_webhook_url
 #}
 
-#module "eventbridge_sync" {
-#  source       = "../modules/eventBridge"
-#  api_endpoint = var.transactions_sync_api
-#  aws_region = "ap-southeast-1"
-#}
-
 module "frontend-s3" {
   source="../modules/frontend-s3"
   # count = 0 #skip
@@ -106,23 +100,21 @@ module "transaction-service" {
   
   # EC2 configuration
   instance_type = var.instance_type
-  
   # GHCR/Docker configuration
   github_username  = var.github_username
   github_token     = var.github_token
-  
   # Database credentials
   db_username = var.db_username
   db_password = var.db_password
-  
   # Tags and environment
   tags = local.common_tags
   env  = var.environment
 
   vpc_id = module.vpc.vpc_id
-
   subnet_az1       = module.vpc.private_subnet_ids[0]
   subnet_az2       = module.vpc.private_subnet_ids[1]
   target_group_arn = module.networking.transactions_tg_arn
-  alb_sg_id        = module.networking.alb_sg_id  
+  alb_sg_id        = module.networking.alb_sg_id
+  api_gateway_endpoint = module.networking.api_gateway_endpoint
+  eventbridge_api_key  = var.eventbridge_api_key
 }
