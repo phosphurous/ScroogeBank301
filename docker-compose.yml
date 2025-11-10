@@ -20,7 +20,7 @@ services:
       - VITE_CLIENT_SERVICE=http://localhost:8082/api/client
       - VITE_CHATBOT_SERVICE=http://localhost:8002/api/chatbot
       - VITE_USER_SERVICE=http://localhost:8080/api/users
-      - VITE_TRANSACTIONS_SERVICE=http://localhost:8081/api/transactions
+      - VITE_TRANSACTIONS_SERVICE=http://localhost:8080/api/transactions
     command: npm run dev -- --host
 
   user-service:
@@ -40,26 +40,29 @@ services:
 
 # this must allow user service to communicate with localstack 
     - LOCALSTACK_COGNITO_CLIENT_ENDPOINT=http://localstack:4566 
+    - LOCALSTACK_COGNITO_ENDPOINT=http://localstack:4566
     - PRODUCTION_COGNITO_CLIENT_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com
 # this should be the iss in jwt
     - LOCALSTACK_ISS_ENDPOINT=http://localhost.localstack.cloud:4566 
     - PRODUCTION_ISS_ENDPOINT=https://cognito-idp.ap-southeast-1.amazonaws.com
 
 # this must be resolvable by client browser
-#     - LOCALSTACK_LOGIN_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/login
+    - LOCALSTACK_LOGIN_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/login
 #     - PRODUCTION_LOGIN_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com/oauth2/authorize
 
-#     - LOCALSTACK_LOGOUT_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/
+    - LOCALSTACK_LOGOUT_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/
 #     - PRODUCTION_LOGOUT_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com
 
-    # - LOCALSTACK_JWK_ENDPOINT=http://localstack:4566
+    - LOCALSTACK_JWK_ENDPOINT=http://localstack:4566
     # - PRODUCTION_JWK_ENDPOINT=https://cognito-idp.ap-southeast-1.amazonaws.com
 
     - LOCALSTACK_FE_DOMAIN=http://localhost:5173
     - PRODUCTION_FE_DOMAIN=http://localhost:3000
 
-    - AWS_COGNITO_USER_POOL_CLIENT_ID=XXX
-    - AWS_COGNITO_USER_POOL_ID=XXX
+    - LOCALSTACK_SELF_DOMAIN=http://localhost:8080
+
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=z5ygeupe245i8z779gqikbygca
+    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_69536b66035047ec93a99a03df3dfb8d
     - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent

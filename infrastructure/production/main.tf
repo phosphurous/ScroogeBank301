@@ -91,7 +91,7 @@ module "user-service" {
   admin_email = var.admin_email
   admin_default_password=var.admin_default_password
   frontend_domain = module.frontend-s3.website_url
-  ami         = "ami-df5de72bdb3b"
+  ami         = "ami-0827b3068f1548bf6"
   instance_type = "t3.micro"  
   vpc_id = module.vpc.vpc_id  
   subnet_az1     = module.vpc.private_subnet_ids[0]

@@ -8,6 +8,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import itsa.messaging.ClientEventPublisher;
 import itsa.messaging.EmailService;
+import itsa.messaging.CommunicationEventPublisher;
 
 
 @Service
@@ -16,13 +17,16 @@ public class ClientService {
         private final AccountRepository accountRepository;
         private final ClientEventPublisher eventPublisher;
         private final EmailService emailService;
+        private final CommunicationEventPublisher commPublisher;
 
         public ClientService(ClientRepository clientRepository, AccountRepository accountRepository,
-                        ClientEventPublisher eventPublisher, EmailService emailService) {
+                        ClientEventPublisher eventPublisher, EmailService emailService,
+                        CommunicationEventPublisher commPublisher) {
                 this.clientRepository = clientRepository;
                 this.accountRepository = accountRepository;
                 this.eventPublisher = eventPublisher;
                 this.emailService = emailService;
+                this.commPublisher = commPublisher;
         }
 
         public PaginatedResponse<Client> getAllClients(int page, int size, Optional<String> q) {
@@ -78,9 +82,15 @@ public class ClientService {
                 }
 
                 // Send welcome email via SES
+                String commId = UUID.randomUUID().toString();
+                long start = System.nanoTime();
                 try {
                         emailService.sendWelcome(client.getEmail(), client.getFirstName());
+                        long latencyMs = (System.nanoTime() - start) / 1_000_000L;
+                        commPublisher.publish("communication.sent", client.getClientId(), commId, "SUCCESS", latencyMs, client.getClientId());
                 } catch (Exception e) {
+                        long latencyMs = (System.nanoTime() - start) / 1_000_000L;
+                        commPublisher.publish("communication.failed", client.getClientId(), commId, "FAILURE", latencyMs, client.getClientId());
                         System.err.println("Failed to send welcome email: " + e.getMessage());
                 }
 
@@ -108,12 +118,23 @@ public class ClientService {
                 existing.setCountry(updatedClient.getCountry());
                 existing.setPostalCode(updatedClient.getPostalCode());
 
-                return clientRepository.save(existing);
+                Client saved = clientRepository.save(existing);
+                try {
+                        eventPublisher.publishUpdated(saved);
+                } catch (Exception e) {
+                        System.err.println("Failed to publish client.updated event: " + e.getMessage());
+                }
+                return saved;
                 
         }
 
         public void deleteClient(String clientId) {
                 clientRepository.deleteById(clientId);
+                try {
+                        eventPublisher.publishDeleted(clientId);
+                } catch (Exception e) {
+                        System.err.println("Failed to publish client.deleted event: " + e.getMessage());
+                }
         }
 
         public Account addAccountToClient(String clientId, Account account) {
