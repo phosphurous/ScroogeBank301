@@ -99,7 +99,7 @@ class TransactionControllerTest {
 
         mockMvc.perform(get("/api/transactions/sync"))
                 .andExpect(status().isOk())
-                .andExpect(content().string("SFTP sync completed!"));
+                .andExpect(content().string("SFTP sync completed - Manual!"));
 
         verify(transactionService, times(1)).syncTransactionsFromSftp();
     }
