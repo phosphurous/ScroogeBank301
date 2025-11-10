@@ -1,12 +1,9 @@
 module "ec2" {
   source       = "./ec2"
-  #vpc_id       = var.vpc_id
-  #subnet_ids   = [var.subnet_az1, var.subnet_az2]
-
+  
   vpc_id           = var.vpc_id
   subnet_az1       = var.subnet_az1
   alb_sg_id        = var.alb_sg_id
-
   instance_type    = var.instance_type
   github_username  = var.github_username
   github_token     = var.github_token
@@ -17,6 +14,8 @@ module "ec2" {
   db_port     = module.rds.db_port
   db_username = var.db_username
   db_password = var.db_password
+
+  eventbridge_api_key = var.eventbridge_api_key
 
   depends_on = [module.rds]
 }
@@ -41,15 +40,8 @@ resource "aws_lb_target_group_attachment" "transaction" {
   port             = 8080
 }
 
-#module "eventbridge" {
-#  source = "./eventbridge"
-  
-#  api_gateway_endpoint  = aws_apigatewayv2_api.http_api.api_endpoint  # From API Gateway output
-#  eventbridge_role_arn  = aws_iam_role.eventbridge_role.arn
-#}
-
 # -------------------------------
-# EventBridge IAM Role
+#      EventBridge IAM Role
 # -------------------------------
 resource "aws_iam_role" "eventbridge_role" {
   name = "eventbridge-api-destination-role"

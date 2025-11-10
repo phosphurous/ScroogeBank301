@@ -82,7 +82,6 @@ public class TransactionController {
         }
     }
 
-
     // GET all transactions
     @GetMapping
     public ResponseEntity<List<Transaction>> getAll() {

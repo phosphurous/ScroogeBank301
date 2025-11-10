@@ -118,6 +118,7 @@ resource "aws_instance" "transaction_service" {
       -e SPRING_DATASOURCE_PASSWORD=${var.db_password} \
       -e SPRING_JPA_HIBERNATE_DDL_AUTO=create \
       -e SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect \
+      -e EVENTBRIDGE_API_KEY=${var.eventbridge_api_key} \
       ghcr.io/cs301-itsa/g4t2-transactions-service:latest
     EOF
 
@@ -125,9 +126,4 @@ resource "aws_instance" "transaction_service" {
     Name        = "transaction-service"
     #Environment = var.environment
   }
-
-  #root_block_device {
-  #  volume_size = 8
-  #  volume_type = "gp3"
-  #}
 }

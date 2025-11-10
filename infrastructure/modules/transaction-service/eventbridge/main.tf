@@ -1,16 +1,3 @@
-# Connection (no auth)
-#resource "aws_cloudwatch_event_connection" "no_auth" {
-#  name               = "no-auth-connection"
-#  authorization_type = "BASIC"
-
-#  auth_parameters {
-#    basic {
-#      username = "dummy-user"
-#      password = "dummy-pass"
-#    }
-#  }
-#}
-
 resource "aws_cloudwatch_event_connection" "api_key_auth" {
   name               = "api-key-connection"
   authorization_type = "API_KEY"
@@ -28,7 +15,7 @@ resource "aws_cloudwatch_event_api_destination" "sync_api" {
   name                = "transactions-sync-api"
   #connection_arn      = aws_cloudwatch_event_connection.no_auth.arn
   connection_arn      = aws_cloudwatch_event_connection.api_key_auth.arn
-  invocation_endpoint = "${var.api_gateway_endpoint}/api/sync" 
+  invocation_endpoint = "${var.api_gateway_endpoint}/api/transactions/automated-sync" 
   http_method         = "GET"
   invocation_rate_limit_per_second = 1
 }
@@ -37,7 +24,7 @@ resource "aws_cloudwatch_event_api_destination" "sync_api" {
 resource "aws_cloudwatch_event_rule" "sync_schedule" {
   name                = "sync-transactions-every-30min"
   description         = "Runs every 30 minutes to sync transactions"
-  schedule_expression = "rate(2 minutes)"
+  schedule_expression = "rate(30 minutes)"
 }
 
 # Target (link rule → API destination)
