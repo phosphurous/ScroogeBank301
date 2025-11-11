@@ -13,11 +13,13 @@ import org.springframework.security.oauth2.core.*;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.*;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.context.annotation.Configuration;
 
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Configuration
 public class SecurityConfig {
 
     @Bean
@@ -27,7 +29,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/actuator/health", "/public/**").permitAll()
+                .requestMatchers("/actuator/health", "/unauthenticated/**").permitAll()
                 .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth -> oauth
@@ -60,26 +62,31 @@ public class SecurityConfig {
     @Bean
     JwtDecoder jwtDecoder(Environment env) {
         String issuer = env.getProperty("spring.security.oauth2.resourceserver.jwt.issuer-uri");
-        String jwks = env.getProperty("spring.security.oauth2.resourceserver.jwt.jwk-set-uri");
+        // String jwks = env.getProperty("spring.security.oauth2.resourceserver.jwt.jwk-set-uri");
+        String expectedAudience = env.getProperty("app.auth.expected-audience");
 
-        NimbusJwtDecoder decoder = (issuer != null && !issuer.isBlank())
-            ? NimbusJwtDecoder.withIssuerLocation(issuer).build()
-            : NimbusJwtDecoder.withJwkSetUri(Objects.requireNonNull(jwks, "jwk-set-uri required")).build();
+        NimbusJwtDecoder decoder = JwtDecoders.fromIssuerLocation(issuer);
 
-        OAuth2TokenValidator<Jwt> base = (issuer != null && !issuer.isBlank())
-            ? JwtValidators.createDefaultWithIssuer(issuer)
-            :JwtValidators.createDefault();
-
+        OAuth2TokenValidator<Jwt> base = JwtValidators.createDefaultWithIssuer(issuer);
         OAuth2TokenValidator<Jwt> timestamp = new JwtTimestampValidator(Duration.ofSeconds(60));
 
-        OAuth2TokenValidator<Jwt> tokenUseValidator = jwt -> {
-            String use = jwt.getClaimAsString("token_use");
-            return "access".equals(use)
-                ? OAuth2TokenValidatorResult.success()
-                : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "token_use must be 'access'", null));
+        OAuth2TokenValidator<Jwt> audience = jwt -> {
+        List<String> aud = Optional.ofNullable(jwt.getAudience()).orElse(List.of());
+        String clientId = jwt.getClaimAsString("client_id"); // present on Cognito access tokens
+        boolean ok = aud.contains(expectedAud) || expectedAud.equals(clientId);
+        return ok
+            ? OAuth2TokenValidatorResult.success()
+            : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "required audience/client_id not present", null));
         };
 
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(base, timestamp, tokenUseValidator));
+        OAuth2TokenValidator<Jwt> tokenUse = jwt -> {
+        String use = jwt.getClaimAsString("token_use"); // "access" for access token
+        return "access".equals(use)
+            ? OAuth2TokenValidatorResult.success()
+            : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "token_use must be 'access'", null));
+        };
+
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(base, timestamp, audience, token_use));
         return decoder;
     }
 }
