@@ -115,7 +115,7 @@ async def health():
 
     if not checks["ok"]:
         raise HTTPException(status_code=503, detail=checks)
-    return {"status": "healthy", "checks": checks}
+    return {"status": "healthy", "checks": checks, "client_service": CLIENT_SERVICE}
 
 class ChatRequest(BaseModel):
     message: str
