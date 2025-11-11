@@ -39,3 +39,11 @@ variable "alb_sg_id" {
   description = "id of alb's security group"
   type        = string
 }
+variable "frontend_domain" {
+  description = "Cloudfront domain of frontend"
+  type        = string
+}
+variable "client_service_domain" {
+  description = "DNS name or endpoint for the client service"
+  type        = string
+}

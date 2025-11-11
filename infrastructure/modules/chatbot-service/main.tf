@@ -45,6 +45,8 @@ resource "aws_instance" "this_az1" {
                 usermod -aG docker ec2-user
 
                 aws s3 cp s3://chatbot-service-environment-variables/.env /home/ec2-user/.env
+                echo "FRONTEND_ORIGIN=${var.frontend_domain}" >> /home/ec2-user/.env
+                echo "CLIENT_SERVICE=${var.client_service_domain}" >> /home/ec2-user/.env
                 source /home/ec2-user/.env
                 echo "$GITHUB_PAT" | docker login ghcr.io -u "$GITHUB_USER" --password-stdin
                 # Pull your Docker image
@@ -80,6 +82,8 @@ resource "aws_instance" "this_az2" {
                 usermod -aG docker ec2-user
 
                 aws s3 cp s3://chatbot-service-environment-variables/.env /home/ec2-user/.env
+                echo "FRONTEND_ORIGIN=${var.frontend_domain}" >> /home/ec2-user/.env
+                echo "CLIENT_SERVICE=${var.client_service_domain}" >> /home/ec2-user/.env
                 source /home/ec2-user/.env
                 echo "$GITHUB_PAT" | docker login ghcr.io -u "$GITHUB_USER" --password-stdin
                 # Pull your Docker image
