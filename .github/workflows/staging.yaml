@@ -1,0 +1,176 @@
+name: Deploy to Staging
+
+on:
+  push:
+    branches:
+      - 'release/**'
+
+env:
+  AWS_REGION: us-east-1
+  ENVIRONMENT: staging
+  TF_WORKING_DIR: ./infrastructure/production
+  IMAGE_TAG: staging-${{ github.sha }}
+
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+    strategy:
+      matrix:
+        service: [users, transactions, notification, chatbot, clients]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push ${{ matrix.service }} Service
+        run: |
+          docker build -f backend/api/${{ matrix.service }}/Dockerfile -t ghcr.io/${{ github.repository_owner }}/g4t2-${{ matrix.service }}-service:${{ env.IMAGE_TAG }} backend/api/${{ matrix.service }}/
+          docker push ghcr.io/${{ github.repository_owner }}/g4t2-${{ matrix.service }}-service:${{ env.IMAGE_TAG }}
+
+  deploy-infrastructure:
+    name: Deploy Infrastructure to Staging
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    permissions:
+      id-token: write
+      contents: read
+    outputs:
+      app-url: ${{ steps.outputs.outputs.app-url }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+
+      - name: Terraform Init
+        run: terraform init
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        env:
+          TF_WORKSPACE: ${{ env.ENVIRONMENT }}
+
+      - name: Terraform Plan
+        id: plan
+        run: |
+          terraform plan -input=false -out=tfplan \
+            -var "teams_webhook_url=${{ secrets.TEAMS_WEBHOOK_URL }}" \
+            -var "ses_domain=${{ secrets.SES_DOMAIN }}" \
+            -var "ses_email=${{ secrets.EMAIL }}" \
+            -var "admin_email=${{ secrets.ADMIN_EMAIL }}" \
+            -var "admin_default_password=${{ secrets.ADMIN_DEFAULT_PASSWORD }}" \
+            -var "eventbridge_api_key=${{ secrets.EVENTBRIDGE_API_KEY }}" \
+            -var "environment=${{ env.ENVIRONMENT }}" \ 
+            -var "image_tag=${{ env.IMAGE_TAG }}"
+        working-directory: ${{ env.TF_WORKING_DIR }}
+
+      - name: Terraform Apply
+        run: terraform apply -input=false -auto-approve tfplan
+        working-directory: ${{ env.TF_WORKING_DIR }}
+
+      - name: Extract Terraform outputs
+        id: outputs
+        run: |
+          APP_URL=$(terraform output -raw app_url)
+          echo "app-url=$APP_URL" >> $GITHUB_OUTPUT
+        working-directory: ${{ env.TF_WORKING_DIR }}
+
+      - name: Upload Terraform outputs
+        run: terraform output -json > terraform-outputs.json
+        working-directory: ${{ env.TF_WORKING_DIR }}
+
+      - name: Save outputs as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-outputs-staging
+          path: terraform/terraform-outputs.json
+
+  run-e2e-tests:
+    name: Run End-to-End Tests
+    runs-on: ubuntu-latest
+    needs: deploy-infrastructure
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download Terraform outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: terraform-outputs-staging
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+        env:
+          APP_URL: ${{ needs.deploy-infrastructure.outputs.app-url }}
+          TEST_ENV: staging
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: |
+            test-results/
+            screenshots/
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-report
+          path: playwright-report/
+
+  notify-results:
+    name: Notify Test Results
+    runs-on: ubuntu-latest
+    needs: [deploy-infrastructure, run-e2e-tests]
+    if: always()
+    steps:
+      - name: Check E2E test status
+        run: |
+          if [[ "${{ needs.run-e2e-tests.result }}" != "success" ]]; then
+            echo "::error::E2E tests failed. Review test results before proceeding to production."
+            exit 1
+          fi
+          echo "::notice::All E2E tests passed. Ready for production deployment."
+
+      - name: Create deployment summary
+        run: |
+          echo "## Staging Deployment Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Environment**: Staging" >> $GITHUB_STEP_SUMMARY
+          echo "- **Release Version**: ${{ needs.build-and-push.outputs.release-version }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Deployment Status**: ${{ needs.deploy-infrastructure.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **E2E Tests Status**: ${{ needs.run-e2e-tests.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Application URL**: ${{ needs.deploy-infrastructure.outputs.app-url }}" >> $GITHUB_STEP_SUMMARY
