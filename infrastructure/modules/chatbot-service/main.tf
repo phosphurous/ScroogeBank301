@@ -1,27 +1,15 @@
-data "aws_vpc" "default" {
-  default = true
-}
-
 # Security group allowing HTTP (80) and SSH (22)
 resource "aws_security_group" "chatbot_sg" {
   name        = "chatbot-sg"
   description = "Allow HTTP and SSH"
-  vpc_id      = data.aws_vpc.default.id  # default VPC
+  vpc_id      = var.vpc_id  # default VPC
 
   ingress {
-    description = "Allow HTTP"
+    description = "Allow HTTP traffic from ALB"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  ingress {
-    description = "Allow SSH from your IP"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"] 
+    security_groups = [var.alb_sg_id]
   }
 
   egress {
@@ -37,13 +25,16 @@ resource "aws_iam_instance_profile" "chatbot_ec2_profile" {
   role = "ChatbotServiceEC2S3ReadRole"
 }
 
-resource "aws_instance" "this" {
+resource "aws_instance" "this_az1" {
   ami           = var.ami
   instance_type = var.instance_type
-  key_name      = "chatbot-key" 
+  key_name      = "chatbot-key"
+
   iam_instance_profile = aws_iam_instance_profile.chatbot_ec2_profile.name
   vpc_security_group_ids = [aws_security_group.chatbot_sg.id]
+  subnet_id              = var.subnet_az1
 
+  associate_public_ip_address = false
   user_data = <<-EOF
                 #!/bin/bash
                 # Update and install Docker
@@ -66,9 +57,5 @@ resource "aws_instance" "this" {
                 -e FRONTEND_ORIGIN="$FRONTEND_ORIGIN" \
                 ghcr.io/cs301-itsa/g4t2-chatbot-service:latest
                 EOF
-}
-
-# Output the public IP
-output "chatbot_public_ip" {
-  value = aws_instance.this.public_ip
+  tags = var.tags
 }
