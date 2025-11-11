@@ -1,0 +1,121 @@
+name: Deploy to Development
+
+on:
+  workflow_dispatch: # manual trigger
+
+env:
+  AWS_REGION: ap-southeast-1
+  ENVIRONMENT: dev
+  TF_WORKING_DIR: ./infrastructure/production
+  IMAGE_TAG: dev-${{ github.sha }}
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+    strategy:
+      matrix:
+        service: [users, transactions, notification, chatbot, clients]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push ${{ matrix.service }} Service
+        run: |
+          docker build -f backend/api/${{ matrix.service }}/Dockerfile -t ghcr.io/${{ github.repository_owner }}/g4t2-${{ matrix.service }}-service:${{ env.IMAGE_TAG }} backend/api/${{ matrix.service }}/
+          docker push ghcr.io/${{ github.repository_owner }}/g4t2-${{ matrix.service }}-service:${{ env.IMAGE_TAG }}
+
+  deploy-infrastructure:
+    name: Deploy Infrastructure to Dev
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.0
+
+      - name: Terraform Init
+        run: terraform init
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        env:
+          TF_WORKSPACE: ${{ env.ENVIRONMENT }}
+
+      - name: Terraform Plan
+        id: plan
+        run: |
+          terraform plan -input=false -out=tfplan \
+            -var "teams_webhook_url=${{ secrets.TEAMS_WEBHOOK_URL }}" \
+            -var "ses_domain=${{ secrets.SES_DOMAIN }}" \
+            -var "ses_email=${{ secrets.EMAIL }}" \
+            -var "admin_email=${{ secrets.ADMIN_EMAIL }}" \
+            -var "admin_default_password=${{ secrets.ADMIN_DEFAULT_PASSWORD }}" \
+            -var "eventbridge_api_key=${{ secrets.EVENTBRIDGE_API_KEY }}" \
+            -var "environment=${{ env.ENVIRONMENT }}" \ 
+            -var "image_tag=${{ env.IMAGE_TAG }}"
+        working-directory: ${{ env.TF_WORKING_DIR }}
+
+      - name: Terraform Apply
+        run: terraform apply -input=false -auto-approve tfplan
+        working-directory: ${{ env.TF_WORKING_DIR }}
+
+      - name: Upload Terraform outputs
+        run: terraform output -json > terraform-outputs.json
+        working-directory: ${{ env.TF_WORKING_DIR }}
+
+      - name: Save outputs as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: terraform-outputs-dev
+          path: ${{ env.TF_WORKING_DIR }}/terraform-outputs.json
+
+  post-deployment-verification:
+    name: Verify Development Deployment
+    runs-on: ubuntu-latest
+    needs: deploy-infrastructure
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download Terraform outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: terraform-outputs-dev
+          path: .
+
+      - name: Run smoke tests
+        run: |
+          echo "Running smoke tests against dev environment"
+          # Add your smoke test commands here
+          # npm run test:smoke
+
+      - name: Notify deployment status
+        if: always()
+        run: |
+          echo "Development deployment completed with status: ${{ job.status }}"
