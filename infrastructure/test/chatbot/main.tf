@@ -46,6 +46,9 @@ module "chatbot-service" {
   tags = local.common_tags
   env  = var.environment
   vpc_id = module.vpc.vpc_id
+  # frontend_domain = module.frontend-s3.cloudfront_url
+  frontend_domain = "https://frontend-example.com"
+  client_service_domain = "https://client-example.com"
 
   # put in public subnet only for testing
   # subnet_az1     = module.vpc.public_subnet_ids[0]
