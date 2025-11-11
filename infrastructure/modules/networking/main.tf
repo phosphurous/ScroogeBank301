@@ -170,6 +170,17 @@ resource "aws_lb_target_group" "transactions_tg" {
   }
 }
 
+resource "aws_lb_target_group" "chatbot_tg" {
+  name    = "chatbot-tg-${var.environment}"
+  port    = 8080
+  protocol = "HTTP"
+  vpc_id   = var.vpc_id
+  health_check {
+    path     = "/api/chatbot/health"
+    port     = 8080
+  }
+}
+
 resource "aws_lb_listener_rule" "users" {
   listener_arn = aws_lb_listener.http.arn
   action {
@@ -192,6 +203,19 @@ resource "aws_lb_listener_rule" "transactions" {
   condition {
     path_pattern {
       values = ["/api/transactions*"]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "chatbot" {
+  listener_arn = aws_lb_listener.http.arn
+  action {
+    type = "forward"
+    target_group_arn = aws_lb_target_group.chatbot_tg.arn
+  }
+  condition {
+    path_pattern {
+      values = ["/api/chatbot*"]
     }
   }
 }

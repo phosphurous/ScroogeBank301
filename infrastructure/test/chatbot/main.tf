@@ -43,11 +43,8 @@ module "chatbot-service" {
   source        = "../../modules/chatbot-service"
   ami           = "ami-0609186b60570e9c9"
   instance_type = "t3.micro"
-
-# Tags and environment
   tags = local.common_tags
   env  = var.environment
-
   vpc_id = module.vpc.vpc_id
 
   # put in public subnet only for testing
@@ -55,6 +52,6 @@ module "chatbot-service" {
   # subnet_az2     = module.vpc.public_subnet_ids[1]
   subnet_az1     = module.vpc.private_subnet_ids[0]
   subnet_az2     = module.vpc.private_subnet_ids[1]
-  target_group_arn = module.networking.users_tg_arn
+  target_group_arn = module.networking.chatbot_tg_arn
   alb_sg_id = module.networking.alb_sg_id
 }

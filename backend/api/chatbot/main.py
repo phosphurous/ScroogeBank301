@@ -101,17 +101,17 @@ async def health():
         checks["gemini_api_key"] = "missing"
         checks["ok"] = False
 
-    if CLIENT_SERVICE:
-        try:
-            resp = requests.get(f"{CLIENT_SERVICE}/api/health", timeout=2)
-            checks["client_service_status"] = resp.status_code
-            if resp.status_code != 200:
-                checks["ok"] = False
-        except Exception as e:
-            checks["client_service_error"] = str(e)
-            checks["ok"] = False
-    else:
-        checks["client_service"] = "not_configured"
+    # if CLIENT_SERVICE:
+    #     try:
+    #         resp = requests.get(f"{CLIENT_SERVICE}/api/health", timeout=2)
+    #         checks["client_service_status"] = resp.status_code
+    #         if resp.status_code != 200:
+    #             checks["ok"] = False
+    #     except Exception as e:
+    #         checks["client_service_error"] = str(e)
+    #         checks["ok"] = False
+    # else:
+    #     checks["client_service"] = "not_configured"
 
     if not checks["ok"]:
         raise HTTPException(status_code=503, detail=checks)
