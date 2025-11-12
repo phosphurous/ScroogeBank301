@@ -1,5 +1,6 @@
 terraform {
-  required_version = ">= 1.4.0"
+  required_version = ">= 1.6.0"
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -9,199 +10,150 @@ terraform {
 }
 
 provider "aws" {
-  region = "ap-southeast-1" # Singapore
-  profile = "shawn" 
+  region = "ap-southeast-1"
 }
 
-########################
-# 1️⃣ Networking
-########################
-resource "aws_vpc" "demo_vpc" {
+############################
+# VPC
+############################
+
+resource "aws_vpc" "main" {
   cidr_block           = "10.0.0.0/16"
   enable_dns_support   = true
   enable_dns_hostnames = true
-  tags = { Name = "demo-vpc" }
+
+  tags = {
+    Name = "client-service-vpc"
+  }
 }
 
-resource "aws_internet_gateway" "demo_igw" {
-  vpc_id = aws_vpc.demo_vpc.id
+############################
+# Internet Gateway (for public subnet)
+############################
+
+resource "aws_internet_gateway" "igw" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name = "client-service-igw"
+  }
 }
 
-resource "aws_subnet" "public_subnet" {
-  vpc_id                  = aws_vpc.demo_vpc.id
+############################
+# Public Subnet(s)
+############################
+
+# You can keep it to one public subnet if you like; here are two for AZ spread.
+
+data "aws_availability_zones" "available" {}
+
+resource "aws_subnet" "public_a" {
+  vpc_id                  = aws_vpc.main.id
   cidr_block              = "10.0.1.0/24"
+  availability_zone       = data.aws_availability_zones.available.names[0]
   map_public_ip_on_launch = true
-  availability_zone       = "ap-southeast-1a"
-  tags = { Name = "public-subnet" }
+
+  tags = {
+    Name = "client-public-a"
+  }
 }
 
-resource "aws_route_table" "public_rt" {
-  vpc_id = aws_vpc.demo_vpc.id
+resource "aws_subnet" "public_b" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.0.2.0/24"
+  availability_zone       = data.aws_availability_zones.available.names[1]
+  map_public_ip_on_launch = true
+
+  tags = {
+    Name = "client-public-b"
+  }
+}
+
+############################
+# Public Route Table
+############################
+
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.main.id
 
   route {
     cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.demo_igw.id
+    gateway_id = aws_internet_gateway.igw.id
   }
 
-  tags = { Name = "public-rt" }
-}
-
-resource "aws_route_table_association" "public_assoc" {
-  subnet_id      = aws_subnet.public_subnet.id
-  route_table_id = aws_route_table.public_rt.id
-}
-
-resource "aws_subnet" "public_subnet_b" {
-  vpc_id                  = aws_vpc.demo_vpc.id
-  cidr_block              = "10.0.2.0/24"
-  map_public_ip_on_launch = true
-  availability_zone       = "ap-southeast-1b"
-  tags = { Name = "public-subnet-b" }
-}
-
-resource "aws_route_table_association" "public_assoc_b" {
-  subnet_id      = aws_subnet.public_subnet_b.id
-  route_table_id = aws_route_table.public_rt.id
-}
-
-########################
-# 2️⃣ Security Groups
-########################
-# EC2 SG: allow SSH + Postgres + HTTP
-resource "aws_security_group" "ec2_sg" {
-  name   = "ec2-sg"
-  vpc_id = aws_vpc.demo_vpc.id
-
-  ingress {
-    description = "SSH"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  ingress {
-    description = "Web"
-    from_port   = 8080
-    to_port     = 8080
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  ingress {
-    description = "Postgres"
-    from_port   = 5432
-    to_port     = 5432
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = { Name = "ec2-sg" }
-}
-
-# RDS SG: allow Postgres from anywhere (for quick testing)
-resource "aws_security_group" "rds_sg" {
-  name   = "rds-sg"
-  vpc_id = aws_vpc.demo_vpc.id
-
-  ingress {
-    description = "Postgres Access"
-    from_port   = 5432
-    to_port     = 5432
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"] # open for testing only
-  }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = { Name = "rds-sg" }
-}
-
-########################
-# 3️⃣ RDS (PostgreSQL)
-########################
-resource "aws_db_subnet_group" "rds_subnets" {
-  name       = "demo-rds-subnets"
-  subnet_ids = [
-    aws_subnet.public_subnet.id,     # ap-southeast-1a
-    aws_subnet.public_subnet_b.id    # ap-southeast-1b
-  ]
-}
-
-resource "aws_db_instance" "postgres" {
-  identifier             = "demo-postgres"
-  engine                 = "postgres"
-  engine_version         = "15"
-  instance_class         = "db.t3.micro"
-  allocated_storage      = 20
-  storage_type           = "gp3"
-
-  db_name  = "clientdb"
-  username = "clientuser"
-  password = "clientpass"
-
-  vpc_security_group_ids = [aws_security_group.rds_sg.id]
-  db_subnet_group_name   = aws_db_subnet_group.rds_subnets.name
-  publicly_accessible    = true
-  skip_final_snapshot    = true
-
-  tags = { Name = "demo-postgres" }
-}
-
-########################
-# 4️⃣ EC2 Instance
-########################
-# (Use Ubuntu 22.04 AMI from Singapore)
-data "aws_ami" "ubuntu" {
-  most_recent = true
-  owners      = ["099720109477"]
-
-  filter {
-    name   = "name"
-    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+  tags = {
+    Name = "client-public-rt"
   }
 }
 
-resource "aws_instance" "app" {
-  ami                    = data.aws_ami.ubuntu.id
-  instance_type          = "t3.micro"
-  subnet_id              = aws_subnet.public_subnet.id
-  vpc_security_group_ids = [aws_security_group.ec2_sg.id]
-  associate_public_ip_address = true
-  key_name               = "client-service-key"
-  user_data = <<-EOF
-    #!/bin/bash
-    apt update -y
-    apt install -y postgresql-client
-    echo "Hello from EC2, RDS endpoint is: ${aws_db_instance.postgres.address}" > /home/ubuntu/info.txt
-  EOF
-
-  tags = { Name = "demo-ec2" }
+resource "aws_route_table_association" "public_a" {
+  subnet_id      = aws_subnet.public_a.id
+  route_table_id = aws_route_table.public.id
 }
 
-########################
-# 5️⃣ Outputs
-########################
-output "ec2_public_ip" {
-  value = aws_instance.app.public_ip
+resource "aws_route_table_association" "public_b" {
+  subnet_id      = aws_subnet.public_b.id
+  route_table_id = aws_route_table.public.id
 }
 
-output "rds_endpoint" {
-  value = aws_db_instance.postgres.address
+############################
+# Private Subnet(s)
+############################
+
+# RDS etc. will live here. No IGW route; only local inside VPC.
+
+resource "aws_subnet" "private_a" {
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = "10.0.101.0/24"
+  availability_zone = data.aws_availability_zones.available.names[0]
+
+  tags = {
+    Name = "client-private-a"
+  }
 }
 
-output "jdbc_url" {
-  value = "jdbc:postgresql://${aws_db_instance.postgres.address}:5432/clientdb"
+resource "aws_subnet" "private_b" {
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = "10.0.102.0/24"
+  availability_zone = data.aws_availability_zones.available.names[1]
+
+  tags = {
+    Name = "client-private-b"
+  }
+}
+
+# (Optional) separate private route table; here it's just local routing, which is default.
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name = "client-private-rt"
+  }
+}
+
+resource "aws_route_table_association" "private_a" {
+  subnet_id      = aws_subnet.private_a.id
+  route_table_id = aws_route_table.private.id
+}
+
+resource "aws_route_table_association" "private_b" {
+  subnet_id      = aws_subnet.private_b.id
+  route_table_id = aws_route_table.private.id
+}
+
+############################
+# Call your client_service module
+############################
+
+module "client_service" {
+  source = "../../modules/client-service" # <-- change to your module path
+
+  vpc_id             = aws_vpc.main.id
+  public_subnet_ids  = [aws_subnet.public_a.id, aws_subnet.public_b.id]
+  private_subnet_ids = [aws_subnet.private_a.id, aws_subnet.private_b.id]
+
+  # If your module has other required vars (db username/password, etc.),
+  # set them here instead of hardcoding in the module.
+  # client_db_username = "clientuser"
+  # client_db_password = var.client_db_password
 }
