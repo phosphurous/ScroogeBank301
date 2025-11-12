@@ -57,4 +57,5 @@ module "chatbot-service" {
   subnet_az2     = module.vpc.private_subnet_ids[1]
   target_group_arn = module.networking.chatbot_tg_arn
   alb_sg_id = module.networking.alb_sg_id
+  api_gateway_endpoint = module.networking.api_gateway_endpoint
 }
