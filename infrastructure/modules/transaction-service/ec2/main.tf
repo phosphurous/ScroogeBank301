@@ -47,24 +47,95 @@ resource "aws_security_group" "transaction_sg" {
   }
 }
 
-data "aws_iam_role" "ec2_role" {
+# data "aws_iam_role" "ec2_role" {
+#   name = "SFTP_S3Role_ReadOnlyAccess"
+# }
+
+#Custom IAM Policy
+resource "aws_iam_policy" "SFTP_S3ReadOnlyAccessPolicy" {
+  name        = "SFTP_S3ReadOnlyAccessPolicy"
+  description = "Allow read access to specific S3 objects"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "s3:GetObject"
+        ]
+        Resource = [
+          "arn:aws:s3:::g4t2-sftp-service/.env",
+          "arn:aws:s3:::g4t2-sftp-service/transactions.csv"
+        ]
+      }
+    ]
+  })
+}
+#Create Role
+resource "aws_iam_role" "EC2_SFTP_Role" {
   name = "SFTP_S3Role_ReadOnlyAccess"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+        Action = "sts:AssumeRole"
+      }
+    ]
+  })
+}
+#Attach Policy to the role
+resource "aws_iam_role_policy_attachment" "attachPolicy" {
+  role       = aws_iam_role.EC2_SFTP_Role.name
+  policy_arn = aws_iam_policy.SFTP_S3ReadOnlyAccessPolicy.arn
+}
+resource "aws_iam_instance_profile" "ec2_transSvc_profile" {
+  name = "SFTP_S3Role_ReadOnlyAccess"
+  role = aws_iam_role.EC2_SFTP_Role.name
 }
 
-# Single EC2 Instance
-resource "aws_instance" "transaction_service" {
-  #to have EC2 access S3
-  iam_instance_profile   = "SFTP_S3Role_ReadOnlyAccess"
-  ami                    = data.aws_ami.amazon_linux_2023.id
-  instance_type          = var.instance_type
-  vpc_security_group_ids = [aws_security_group.transaction_sg.id]
-  subnet_id              = var.subnet_az1
+resource "aws_autoscaling_group" "transaction_service" {
+  name                = "transaction-service-asg"
+  desired_capacity    = 1
+  min_size            = 1
+  max_size            = 3
+  vpc_zone_identifier = [var.subnet_az1, var.subnet_az2]
+  health_check_type   = "ELB"
+  health_check_grace_period = 300
 
-  key_name = "km-ec2-access"
-  #associate_public_ip_address = true
+  launch_template {
+    id      = aws_launch_template.transaction_service.id
+    version = "$Latest"
+  }
+
+  tag {
+    key                 = "Name"
+    value               = "transaction-service"
+    propagate_at_launch = true
+  }
+}
+# Multi EC2 Instance
+resource "aws_launch_template" "transaction_service" {
+  name_prefix   = "transaction-service-"
+  image_id      = data.aws_ami.amazon_linux_2023.id
+  instance_type = var.instance_type
+  key_name      = "km-ec2-access"
+
+  iam_instance_profile {
+    name = aws_iam_instance_profile.ec2_transSvc_profile.name
+  }
+
+  network_interfaces {
+    security_groups             = [aws_security_group.transaction_sg.id]
+    # associate_public_ip_address = true
+  }
 
   # Userdata to install Docker and pull GHCR image
-  user_data = <<-EOF
+  user_data = base64encode(<<-EOF
     #!/bin/bash
     yum update -y
     yum install -y docker
@@ -105,8 +176,6 @@ resource "aws_instance" "transaction_service" {
     # Login to GHCR
     echo "${var.github_token}" | docker login ghcr.io -u "${var.github_username}" --password-stdin
 
-    sleep 30
-
     # Pull and run your image
     docker run -d \
       --name transaction-service \
@@ -121,7 +190,7 @@ resource "aws_instance" "transaction_service" {
       -e EVENTBRIDGE_API_KEY=${var.eventbridge_api_key} \
       ghcr.io/cs301-itsa/g4t2-transactions-service:latest
     EOF
-
+  )
   tags = {
     Name        = "transaction-service"
     #Environment = var.environment

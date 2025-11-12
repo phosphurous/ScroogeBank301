@@ -1,24 +1,29 @@
-#output "ec2_security_group_id" {
-#  description = "EC2 security group ID"
-#  value       = aws_security_group.ec2_sg.id
-#}
+# Get instance IPs from ASG
+data "aws_instances" "transaction_service" {
+  filter {
+    name   = "tag:Name"
+    values = ["transaction-service"]
+  }
+
+  filter {
+    name   = "instance-state-name"
+    values = ["running"]
+  }
+
+  depends_on = [aws_autoscaling_group.transaction_service]
+}
 
 output "public_ip" {
-  value = aws_instance.transaction_service.public_ip
+  value = length(data.aws_instances.transaction_service.public_ips) > 0 ? data.aws_instances.transaction_service.public_ips[0] : null
 }
 
 output "instance_id" {
-  value = aws_instance.transaction_service.id
+  value = length(data.aws_instances.transaction_service.ids) > 0 ? data.aws_instances.transaction_service.ids[0] : null
 }
 
-#For RDS to use
-#output "transaction_sg_id" {
-#  value = aws_security_group.transaction_sg.id
-#}
-
-#FOR RDS
+# FOR RDS
 output "ec2_private_ip" {
-  value = aws_instance.transaction_service.private_ip
+  value = length(data.aws_instances.transaction_service.private_ips) > 0 ? data.aws_instances.transaction_service.private_ips[0] : null
 }
 
 output "transaction_sg_id" {

@@ -3,6 +3,7 @@ module "ec2" {
   
   vpc_id           = var.vpc_id
   subnet_az1       = var.subnet_az1
+  subnet_az2       = var.subnet_az2
   alb_sg_id        = var.alb_sg_id
   instance_type    = var.instance_type
   github_username  = var.github_username

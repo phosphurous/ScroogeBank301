@@ -76,3 +76,10 @@ module "transaction-service" {
   depends_on = [module.networking]
   
 }
+
+module "monitoring" {
+  source = "../../modules/monitoring"
+  
+  transaction_instance_id = module.transaction-service.instance_id
+  teams_webhook_url       = var.teams_webhook_url
+}
