@@ -111,6 +111,9 @@ module "waf" {
 module "monitoring" {
   source = "../modules/monitoring"
   
-  transaction_instance_id = module.transaction-service.instance_id
   teams_webhook_url       = var.teams_webhook_url
+
+  asg_name              = module.transaction-service.asg_name
+  scale_up_policy_arn   = module.transaction-service.scale_up_policy_arn
+  scale_down_policy_arn = module.transaction-service.scale_down_policy_arn
 }

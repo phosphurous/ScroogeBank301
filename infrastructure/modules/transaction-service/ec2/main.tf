@@ -47,10 +47,6 @@ resource "aws_security_group" "transaction_sg" {
   }
 }
 
-# data "aws_iam_role" "ec2_role" {
-#   name = "SFTP_S3Role_ReadOnlyAccess"
-# }
-
 #Custom IAM Policy
 resource "aws_iam_policy" "SFTP_S3ReadOnlyAccessPolicy" {
   name        = "SFTP_S3ReadOnlyAccessPolicy"
@@ -125,7 +121,7 @@ resource "aws_autoscaling_policy" "scale_up" {
   name                   = "scale-up-policy"
   scaling_adjustment     = 1              # Add 1 instance
   adjustment_type        = "ChangeInCapacity"
-  cooldown              = 60
+  cooldown              = 300
   autoscaling_group_name = aws_autoscaling_group.transaction_service.name
 }
 #Scale Down Policy (Custom because have more control to utilize the alarm)
@@ -133,7 +129,7 @@ resource "aws_autoscaling_policy" "scale_down" {
   name                   = "scale-down-policy"
   scaling_adjustment     = -1             # Remove 1 instance
   adjustment_type        = "ChangeInCapacity"
-  cooldown              = 60
+  cooldown              = 300
   autoscaling_group_name = aws_autoscaling_group.transaction_service.name
 }
 
