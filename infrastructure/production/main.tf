@@ -107,3 +107,10 @@ module "waf" {
   # to be replaced with api gateway arn
   alb_arn = module.networking.alb_arn
 }
+
+module "monitoring" {
+  source = "../modules/monitoring"
+  
+  transaction_instance_id = module.transaction-service.instance_id
+  teams_webhook_url       = var.teams_webhook_url
+}
