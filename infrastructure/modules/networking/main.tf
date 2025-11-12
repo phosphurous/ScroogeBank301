@@ -86,7 +86,20 @@ resource "aws_route_table_association" "private_assoc_2" {
   subnet_id      = var.private_subnets[1]
   route_table_id = aws_route_table.privateB.id
 }
-
+# VPC LINK SECURITY GROUP
+resource "aws_security_group" "vpc_link_sg" {
+  name        = "vpc-link-sg"
+  description = "Security group for VPC Link"
+  vpc_id      = var.vpc_id
+  
+  egress {
+    description = "Allow all outbound to reach ALB"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
 # -------------------------------
 # ALB (public)
 # -------------------------------
@@ -100,7 +113,7 @@ resource "aws_security_group" "alb_sg" {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"] # or specific SG IDs of calling services
+    security_groups = [aws_security_group.vpc_link_sg.id]
   }
 
   ingress {
@@ -108,7 +121,8 @@ resource "aws_security_group" "alb_sg" {
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    # cidr_blocks = ["0.0.0.0/0"]
+    security_groups = [aws_security_group.vpc_link_sg.id]
   }
 
   egress {
@@ -124,9 +138,12 @@ resource "aws_lb" "alb" {
   name               = "public-backend-alb-${var.environment}"
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb_sg.id] # attach your security group
+  internal           = true
   subnets            = [
-    var.public_subnets[0],
-    var.public_subnets[1]
+    # var.public_subnets[0],
+    # var.public_subnets[1]
+    var.private_subnets[0],
+    var.private_subnets[1]
   ]
 }
 
@@ -223,7 +240,7 @@ resource "aws_lb_listener_rule" "chatbot" {
 #VPC Link
 resource "aws_apigatewayv2_vpc_link" "alb_link" {
   name               = "alb-vpc-link"
-  security_group_ids = [aws_security_group.alb_sg.id]
+  security_group_ids = [aws_security_group.vpc_link_sg.id]
   subnet_ids         = var.private_subnets
 }
 

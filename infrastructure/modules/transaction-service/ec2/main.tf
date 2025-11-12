@@ -106,6 +106,7 @@ resource "aws_autoscaling_group" "transaction_service" {
   vpc_zone_identifier = [var.subnet_az1, var.subnet_az2]
   health_check_type   = "ELB"
   health_check_grace_period = 300
+  target_group_arns   = [var.target_group_arn]
 
   launch_template {
     id      = aws_launch_template.transaction_service.id
@@ -118,6 +119,24 @@ resource "aws_autoscaling_group" "transaction_service" {
     propagate_at_launch = true
   }
 }
+
+#Scaling Up (Custom because have more control to utilize the alarm)
+resource "aws_autoscaling_policy" "scale_up" {
+  name                   = "scale-up-policy"
+  scaling_adjustment     = 1              # Add 1 instance
+  adjustment_type        = "ChangeInCapacity"
+  cooldown              = 60
+  autoscaling_group_name = aws_autoscaling_group.transaction_service.name
+}
+#Scale Down Policy (Custom because have more control to utilize the alarm)
+resource "aws_autoscaling_policy" "scale_down" {
+  name                   = "scale-down-policy"
+  scaling_adjustment     = -1             # Remove 1 instance
+  adjustment_type        = "ChangeInCapacity"
+  cooldown              = 60
+  autoscaling_group_name = aws_autoscaling_group.transaction_service.name
+}
+
 # Multi EC2 Instance
 resource "aws_launch_template" "transaction_service" {
   name_prefix   = "transaction-service-"

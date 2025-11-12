@@ -86,3 +86,8 @@ variable "eventbridge_api_key" {
   type        = string
   sensitive   = true
 }
+
+variable "target_group_arn" {
+  description = "ARN of the ALB target group"
+  type        = string
+}

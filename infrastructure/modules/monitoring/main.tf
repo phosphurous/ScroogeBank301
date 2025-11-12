@@ -9,6 +9,9 @@ module "lambda" {
 module "cloudwatch" {
   source = "./cloudwatch"
   
-  transaction_instance_id = var.transaction_instance_id
-  lambda_arn              = module.lambda.lambda_arn
+  lambda_arn            = module.lambda.lambda_arn
+
+  asg_name              = var.asg_name
+  scale_up_policy_arn   = var.scale_up_policy_arn
+  scale_down_policy_arn = var.scale_down_policy_arn
 }
