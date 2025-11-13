@@ -127,7 +127,7 @@ class TransactionControllerTest {
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(jsonPath("$[0].clientId").value("CLIENT001"))
-                .andExpect(jsonPath("$[1].id").value(2))
+                .andExpect(jsonPath("$[1].id").value("7f93a8c1-6d42-4d31-b9b8-1e6a4d2071a4"))
                 .andExpect(jsonPath("$[1].clientId").value("CLIENT002"));
 
         verify(repository, times(1)).findAll();
@@ -221,17 +221,17 @@ class TransactionControllerTest {
         updateRequest.setStatus(TransactionStatus.COMPLETED);
 
         Transaction updatedTransaction = new Transaction();
-        updatedTransaction.setId(UUID.fromString("b2c6d7b2-0f84-4a62-a879-1234adkj1w24"));
+        updatedTransaction.setId(UUID.fromString("b2c6d7b2-0f84-4a62-a879-1234abcd1a24"));
         updatedTransaction.setClientId("CLIENT001_UPDATED");
         updatedTransaction.setAmount(new BigDecimal("200.00"));
         updatedTransaction.setStatus(TransactionStatus.COMPLETED);
 
-        when(repository.findById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-1234adkj1w24"))).thenReturn(Optional.of(transaction1));
+        when(repository.findById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-1234abcd1a24"))).thenReturn(Optional.of(transaction1));
         when(repository.save(any(Transaction.class))).thenReturn(updatedTransaction);
         doNothing().when(publisher).publishUpdated(any(Transaction.class));
         doNothing().when(emailService).sendSimple(any(), anyString(), anyString());
 
-        mockMvc.perform(put("/api/transactions/b2c6d7b2-0f84-4a62-a879-1234adkj1w24")
+        mockMvc.perform(put("/api/transactions/b2c6d7b2-0f84-4a62-a879-1234abcd1a24")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isOk())
@@ -240,7 +240,7 @@ class TransactionControllerTest {
                 .andExpect(jsonPath("$.amount").value(200.00))
                 .andExpect(jsonPath("$.status").value("COMPLETED"));
 
-        verify(repository, times(1)).findById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-1234adkj1w24"));
+        verify(repository, times(1)).findById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-1234abcd1a24"));
         verify(repository, times(1)).save(any(Transaction.class));
         verify(publisher, times(1)).publishUpdated(any(Transaction.class));
         verify(emailService, times(1)).sendSimple(eq(null), eq("Transaction Updated"), anyString());
