@@ -61,7 +61,7 @@ module "ec2_instances" {
 module "frontend-s3" {
   source="../modules/frontend-s3"
   # count = 0 #skip
-
+  alb_dns_name = module.networking.alb_sg_id
   bucket_name = "g4t2-frontend-bucket"
   build_path  = "../../frontend/dist"
   access_key = var.access_key

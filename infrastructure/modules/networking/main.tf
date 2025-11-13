@@ -157,7 +157,7 @@ resource "aws_lb_target_group" "users_tg" {
 }
 
 resource "aws_lb_target_group" "transactions_tg" {
-  name     = "transactions-tg"
+  name     = "transactions-tg-${var.environment}"
   port     = 8080
   protocol = "HTTP"
   vpc_id   = var.vpc_id
