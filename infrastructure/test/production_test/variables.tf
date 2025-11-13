@@ -63,13 +63,30 @@ variable "admin_default_password" {
   type        = string
 }
 
+variable "bucket_name" {
+  type = string
+}
+
 variable "access_key" {
-  description = "AWS access key"
   type = string
 }
 
 variable "secret_key" {
+  type = string
+}
+
+variable "frontend_access_key" {
+  description = "AWS access key"
+  type = string
+}
+
+variable "frontend_secret_key" {
   description = "AWS secret key"
+  type = string
+}
+
+variable "frontend_source_path" {
+  description = "absolute path to frontend source code"
   type = string
 }
 
@@ -111,4 +128,24 @@ variable "user_data" {
 variable "enable_logging" {
   type = bool
   default = true
+}
+
+variable "db_username" {
+  description = "Database username for transaction-service"
+  type        = string
+  default     = "postgresadmin"
+}
+
+variable "db_password" {
+  description = "Database password for transaction-service"
+  type        = string
+  sensitive   = true
+}
+
+variable "github_username" {
+  type = string
+}
+
+variable "github_token" {
+  type = string
 }

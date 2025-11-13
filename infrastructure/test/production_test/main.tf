@@ -60,18 +60,16 @@ module "user-service" {
   alb_sg_id = module.networking.alb_sg_id
 }
 
-# module "frontend-s3" {
-#   source="../../modules/frontend-s3"
-#   # count = 0 #skip
-
-#   bucket_name = "g4t2-frontend-bucket"
-#   build_path  = "../../../frontend/dist"
-#   access_key = var.access_key
-#   secret_key = var.secret_key
-#   environment = var.environment
-#   alb_dns_name = module.networking.alb_dns_name
-#   frontend_source_path = "../../../frontend"
-# }
+module "frontend-s3" {
+  source="../../modules/frontend-s3"
+  bucket_name = var.bucket_name
+  frontend_source_path = var.frontend_source_path
+  build_path  = "${var.frontend_source_path}/dist"
+  frontend_access_key = var.frontend_access_key
+  frontend_secret_key = var.frontend_secret_key
+  environment = var.environment
+  alb_dns_name = module.networking.alb_dns_name
+}
 
 module "sqs" {
   source     = "../../modules/sqs"
@@ -97,4 +95,37 @@ module "logging" {
 #   vpc_id            = module.vpc.vpc_id
 #   public_subnet_ids = module.vpc.public_subnet_ids
 #   private_subnet_ids= module.vpc.private_subnet_ids
+# }
+
+# module "transaction-service" {
+#   source = "../../modules/transaction-service"
+  
+#   # EC2 configuration
+#   instance_type = var.instance_type
+  
+#   # GHCR/Docker configuration
+#   github_username  = var.github_username
+#   github_token     = var.github_token
+  
+#   # Database credentials
+#   db_username = var.db_username
+#   db_password = var.db_password
+  
+#   # Tags and environment
+#   tags = local.common_tags
+#   env  = var.environment
+
+#   vpc_id = module.vpc.vpc_id
+
+# # put in public subnet only for testing
+#   #subnet_az1     = module.vpc.public_subnet_ids[0]
+#   #subnet_az2     = module.vpc.public_subnet_ids[1]
+
+#   subnet_az1       = module.vpc.private_subnet_ids[0]
+#   subnet_az2       = module.vpc.private_subnet_ids[1]
+#   target_group_arn = module.networking.transactions_tg_arn
+#   alb_sg_id        = module.networking.alb_sg_id
+
+#   depends_on = [module.networking]
+  
 # }

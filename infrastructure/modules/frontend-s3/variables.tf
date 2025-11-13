@@ -1,17 +1,17 @@
-variable "secret_key" {
+variable "frontend_secret_key" {
   description = "AWS secret key"
   type        = string
   sensitive   = true
 }
 
-variable "access_key" {
+variable "frontend_access_key" {
   description = "AWS access key"
   type        = string
   sensitive   = true
 }
 
 # ============================================================================
-# REQUIRED VARIABLES
+# BUCKET VARIABLES
 # ============================================================================
 
 variable "bucket_name" {
@@ -25,21 +25,25 @@ variable "bucket_name" {
   }
 }
 
+# ============================================================================
+# BUILD FRONTEND VARIABLES
+# ============================================================================
+
 variable "build_path" {
   description = "Path to the frontend build directory (e.g., ./frontend/out or ./frontend/.next)"
   type        = string
-  default     = "../../frontend/dist"
-}
-
-variable "alb_dns_name" {
-  description = "DNS name of the Application Load Balancer"
-  type        = string
+  default = "../../../frontend/dist"
 }
 
 variable "frontend_source_path" {
   description = "Path to the frontend source code directory"
   type        = string
-  default     = "../../../frontend"
+  default = "../../../frontend"
+}
+
+variable "alb_dns_name" {
+  description = "DNS name of the Application Load Balancer"
+  type        = string
 }
 
 # ============================================================================
@@ -94,3 +98,4 @@ variable "environment" {
   type        = string
   default     = "local"
 }
+
