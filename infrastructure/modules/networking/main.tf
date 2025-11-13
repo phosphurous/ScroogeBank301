@@ -86,9 +86,22 @@ resource "aws_route_table_association" "private_assoc_2" {
   subnet_id      = var.private_subnets[1]
   route_table_id = aws_route_table.privateB.id
 }
-
+# VPC LINK SECURITY GROUP
+resource "aws_security_group" "vpc_link_sg" {
+  name        = "vpc-link-sg"
+  description = "Security group for VPC Link"
+  vpc_id      = var.vpc_id
+  
+  egress {
+    description = "Allow all outbound to reach ALB"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
 # -------------------------------
-# 3️⃣ ALB (public)
+# ALB (public)
 # -------------------------------
 resource "aws_security_group" "alb_sg" {
   name        = "alb-sg"
@@ -100,7 +113,7 @@ resource "aws_security_group" "alb_sg" {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"] # or specific SG IDs of calling services
+    security_groups = [aws_security_group.vpc_link_sg.id]
   }
 
   ingress {
@@ -108,7 +121,8 @@ resource "aws_security_group" "alb_sg" {
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    # cidr_blocks = ["0.0.0.0/0"]
+    security_groups = [aws_security_group.vpc_link_sg.id]
   }
 
   egress {
@@ -124,9 +138,12 @@ resource "aws_lb" "alb" {
   name               = "public-backend-alb-${var.environment}"
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb_sg.id] # attach your security group
+  internal           = true
   subnets            = [
-    var.public_subnets[0],
-    var.public_subnets[1]
+    # var.public_subnets[0],
+    # var.public_subnets[1]
+    var.private_subnets[0],
+    var.private_subnets[1]
   ]
 }
 
@@ -162,8 +179,22 @@ resource "aws_lb_target_group" "transactions_tg" {
   protocol = "HTTP"
   vpc_id   = var.vpc_id
   health_check {
-    path = "/api/transactions/health"
-    port = 8080
+    path     = "/api/transactions/health"
+    port     = 8080
+    matcher  = "200-399"
+    timeout  = 5
+    interval = 30
+  }
+}
+
+resource "aws_lb_target_group" "chatbot_tg" {
+  name    = "chatbot-tg-${var.environment}"
+  port    = 8080
+  protocol = "HTTP"
+  vpc_id   = var.vpc_id
+  health_check {
+    path     = "/api/chatbot/health"
+    port     = 8080
   }
 }
 
@@ -191,4 +222,54 @@ resource "aws_lb_listener_rule" "transactions" {
       values = ["/api/transactions*"]
     }
   }
+}
+
+resource "aws_lb_listener_rule" "chatbot" {
+  listener_arn = aws_lb_listener.http.arn
+  action {
+    type = "forward"
+    target_group_arn = aws_lb_target_group.chatbot_tg.arn
+  }
+  condition {
+    path_pattern {
+      values = ["/api/chatbot*"]
+    }
+  }
+}
+
+#VPC Link
+resource "aws_apigatewayv2_vpc_link" "alb_link" {
+  name               = "alb-vpc-link"
+  security_group_ids = [aws_security_group.vpc_link_sg.id]
+  subnet_ids         = var.private_subnets
+}
+
+#HTTP API Gateway
+resource "aws_apigatewayv2_api" "http_api" {
+  name          = "API-Gateway-Production"
+  protocol_type = "HTTP"
+}
+
+#Integration to ALB
+resource "aws_apigatewayv2_integration" "alb_integration" {
+  api_id             = aws_apigatewayv2_api.http_api.id
+  integration_type   = "HTTP_PROXY"
+  integration_method = "ANY"
+  integration_uri    = aws_lb_listener.http.arn
+  connection_type    = "VPC_LINK"
+  connection_id      = aws_apigatewayv2_vpc_link.alb_link.id
+}
+
+#API Gateway routes
+resource "aws_apigatewayv2_route" "default" {
+  api_id    = aws_apigatewayv2_api.http_api.id
+  route_key = "$default"
+  target    = "integrations/${aws_apigatewayv2_integration.alb_integration.id}"
+}
+
+#Deploy stage
+resource "aws_apigatewayv2_stage" "default" {
+  api_id      = aws_apigatewayv2_api.http_api.id
+  name        = "$default"
+  auto_deploy = true
 }

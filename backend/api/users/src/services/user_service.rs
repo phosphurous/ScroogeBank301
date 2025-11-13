@@ -1,16 +1,13 @@
-use std::fmt::format;
 
-use aws_config::default_provider::app_name;
-use aws_sdk_cognitoidentityprovider::{operation::{admin_list_groups_for_user, forgot_password::ForgotPasswordOutput}, types::{AttributeType, AuthFlowType, ChallengeNameType, CodeDeliveryDetailsType, SoftwareTokenMfaSettingsType}};
+use aws_sdk_cognitoidentityprovider::{ types::{AttributeType}};
 use oauth2::{
     basic::BasicTokenType, 
-    reqwest, CsrfToken, EmptyExtraTokenFields, PkceCodeChallenge, StandardTokenResponse
+    reqwest, CsrfToken, EmptyExtraTokenFields, StandardTokenResponse
 };
-
 use crate::{
     config::init::AppConfigWithAwsClients, 
     models::user::{
-        self, AuthenticatedResponse, CodeDeliveryDetails, DisableForm, MinUserDetails, SignUpForm, User, UserConfigStatus
+        DisableForm, MinUserDetails, SignUpForm, User, UserConfigStatus
     }, 
     services::user_utils::{UserRole, get_user_info}
 };
@@ -71,19 +68,20 @@ pub async fn create_user(sign_up_form: SignUpForm, app_config: &AppConfigWithAws
             .map_err(|e| format!("Failed to add user to group {}: {}", app_config.aws_cognito_agent_group_name.clone(), e))?;
     }
 
-    cognito_client
-        .admin_set_user_mfa_preference()
-        .user_pool_id(user_pool_id)
-        .username(email)
-        .software_token_mfa_settings(
-        SoftwareTokenMfaSettingsType::builder()
-                .enabled(true)
-                .preferred_mfa(true)
-                .build()
-        )
-        .send()
-        .await
-        .map_err(|e| format!("Failed to set mfa preference: {}", e))?;
+// need since enforced by user pool
+    // cognito_client
+    //     .admin_set_user_mfa_preference()
+    //     .user_pool_id(user_pool_id)
+    //     .username(email)
+    //     .software_token_mfa_settings(
+    //     SoftwareTokenMfaSettingsType::builder()
+    //             .enabled(true)
+    //             .preferred_mfa(true)
+    //             .build()
+    //     )
+    //     .send()
+    //     .await
+    //     .map_err(|e| format!("Failed to set mfa preference: {}", e))?;
 
     let user = get_user_info(&cognito_client, user_pool_id, email).await?;
     Ok(user)
@@ -208,27 +206,47 @@ pub fn logout(
 }
 
 
+// pub async fn reset_password(
+//     app_config: &AppConfigWithAwsClients,
+//     username: String
+// ) -> Result<CodeDeliveryDetails, String> {
+//     let client_id = &app_config.aws_cognito_user_pool_client_id;
+//     let cognito_client = &app_config.aws_cognito_client;
+
+//     // let response = cognito_client.forgot_password()
+//     let response = cognito_client.forgot_password()
+//         // .client_id(client_id)
+//         .client_id(client_id)
+//         .username(&username)
+//         .send()
+//         .await
+//         .map_err(|e| format!("failed to initiate forget password, {}", e))?;
+    
+//     match response.code_delivery_details() {
+//         Some(code_delivery_details) => Ok(CodeDeliveryDetails {
+//             destination: code_delivery_details.destination().map(|c| c.to_string()),
+//             delivery_medium: code_delivery_details.delivery_medium().map(|m| m.to_string()),
+//             attribute_name: code_delivery_details.attribute_name().map(|a| a.to_string())
+//         }),
+//         None => Err(format!("no code delivery details"))
+//     }
+// }
+
 pub async fn reset_password(
     app_config: &AppConfigWithAwsClients,
     username: String
-) -> Result<CodeDeliveryDetails, String> {
-    let client_id = &app_config.aws_cognito_user_pool_client_id;
+) -> Result<(), String> {
+    let user_pool_id = &app_config.aws_cognito_user_pool_id;
     let cognito_client = &app_config.aws_cognito_client;
 
-    let response = cognito_client.forgot_password()
-        .client_id(client_id)
+    cognito_client.admin_reset_user_password()
+        // .client_id(client_id)
+        .user_pool_id(user_pool_id)
         .username(&username)
         .send()
         .await
-        .map_err(|e| format!("failed to initiate forget password, {}", e))?;
-    
-    match response.code_delivery_details() {
-        Some(code_delivery_details) => Ok(CodeDeliveryDetails {
-            destination: code_delivery_details.destination().map(|c| c.to_string()),
-            delivery_medium: code_delivery_details.delivery_medium().map(|m| m.to_string()),
-            attribute_name: code_delivery_details.attribute_name().map(|a| a.to_string())
-        }),
-        None => Err(format!("no code delivery details"))
-    }
+        .map_err(|e| format!("failed to initiate reset password, {}", e))?;
+
+    Ok(())
 }
 

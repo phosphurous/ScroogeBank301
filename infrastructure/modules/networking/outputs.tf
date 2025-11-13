@@ -6,6 +6,10 @@ output "transactions_tg_arn" {
   value = aws_lb_target_group.transactions_tg.arn
 }
 
+output "chatbot_tg_arn" {
+  value = aws_lb_target_group.chatbot_tg.arn
+}
+
 output "alb_sg_id" {
   value = aws_security_group.alb_sg.id
 }
@@ -14,4 +18,14 @@ output "alb_sg_id" {
 output "alb_dns_name" {
   description = "DNS name of the Application Load Balancer"
   value       = aws_lb.alb.dns_name
+}
+
+output "alb_arn" {
+  description = "arn of alb"
+  value       = aws_lb.alb.arn  
+}
+
+output "api_gateway_endpoint" {
+  value       = aws_apigatewayv2_api.http_api.api_endpoint
+  description = "HTTPS endpoint from API Gateway"
 }

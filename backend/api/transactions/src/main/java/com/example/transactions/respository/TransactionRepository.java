@@ -7,8 +7,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
-public interface TransactionRepository extends JpaRepository<Transaction, Integer> {
+public interface TransactionRepository extends JpaRepository<Transaction, UUID> {
     List<Transaction> findByClientId(String clientId);
     List<Transaction> findByClientIdAndAccountId(String clientId, String accountId);
 

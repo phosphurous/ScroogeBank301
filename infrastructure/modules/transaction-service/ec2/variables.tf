@@ -24,18 +24,6 @@ variable "desired_capacity" {
   default     = 1
 }
 
-
-# Pass through variables from root
-#variable "vpc_id" {
-#  description = "VPC ID passed from root module"
-#  type        = string
-#}
-
-#variable "subnet_ids" {
-#  description = "List of subnet IDs for EC2 placement"
-#  type        = list(string)
-#}
-
 variable "tags" {
   description = "Tags to apply to EC2 resources"
   type        = map(string)
@@ -82,7 +70,24 @@ variable "subnet_az1" {
   type        = string
 }
 
+variable "subnet_az2" {
+  description = "Private subnet ID for AZ2"
+  type        = string
+}
+
+
 variable "alb_sg_id" {
   description = "ALB security group ID"
+  type        = string
+}
+
+variable "eventbridge_api_key" {
+  description = "API key for EventBridge authentication"
+  type        = string
+  sensitive   = true
+}
+
+variable "target_group_arn" {
+  description = "ARN of the ALB target group"
   type        = string
 }

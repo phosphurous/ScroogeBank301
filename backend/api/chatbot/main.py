@@ -2,7 +2,7 @@ import os
 
 import requests
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from google.genai import types
@@ -85,6 +85,37 @@ config = types.GenerateContentConfig(tools=[tools])
 async def root():
     return {"message": "Hello World"}
 
+@app.get("/api/chatbot/health")
+async def health():
+    """
+    Health check:
+    - verifies GEMINI_API_KEY presence
+    - optionally pings CLIENT_SERVICE /api/health (2s timeout)
+    Returns 200 when healthy, 503 with checks when unhealthy.
+    """
+    checks = {"ok": True}
+
+    if os.getenv("GEMINI_API_KEY"):
+        checks["gemini_api_key"] = "ok"
+    else:
+        checks["gemini_api_key"] = "missing"
+        checks["ok"] = False
+
+    # if CLIENT_SERVICE:
+    #     try:
+    #         resp = requests.get(f"{CLIENT_SERVICE}/api/health", timeout=2)
+    #         checks["client_service_status"] = resp.status_code
+    #         if resp.status_code != 200:
+    #             checks["ok"] = False
+    #     except Exception as e:
+    #         checks["client_service_error"] = str(e)
+    #         checks["ok"] = False
+    # else:
+    #     checks["client_service"] = "not_configured"
+
+    if not checks["ok"]:
+        raise HTTPException(status_code=503, detail=checks)
+    return {"status": "healthy", "checks": checks, "client_service": CLIENT_SERVICE}
 
 class ChatRequest(BaseModel):
     message: str
