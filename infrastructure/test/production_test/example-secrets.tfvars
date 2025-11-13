@@ -24,7 +24,7 @@ github_token = ""
 github_username = ""
 
 # logging service
-sesses_email = ""
+ses_email = ""
 
 # client service
 client_service_access_key = ""
