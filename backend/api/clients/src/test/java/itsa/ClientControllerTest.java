@@ -42,7 +42,7 @@ class ClientControllerTest {
         testClient.setFirstName("John");
         testClient.setLastName("Doe");
         testClient.setDob(new Date(946684800000L)); // 2000-01-01
-        testClient.setGender("Male");
+        testClient.setGender("Male");  // male
         testClient.setEmail("john.doe@example.com");
         testClient.setCountryCode("+65");
         testClient.setPhoneNo("12345678");
