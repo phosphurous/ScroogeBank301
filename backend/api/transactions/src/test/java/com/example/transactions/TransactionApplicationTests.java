@@ -1,7 +1,6 @@
-package com.example.transactions.controller;
+package com.example.transactions;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
@@ -23,6 +22,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +32,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.example.transactions.controller.TransactionController;
 import com.example.transactions.messaging.EmailService;
 import com.example.transactions.messaging.TransactionEventPublisher;
 import com.example.transactions.model.Transaction;
@@ -68,7 +69,7 @@ class TransactionControllerTest {
     @BeforeEach
     void setUp() {
         transaction1 = new Transaction();
-        transaction1.setId(1);
+        transaction1.setId(UUID.fromString("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"));
         transaction1.setClientId("CLIENT001");
         transaction1.setAccountId("ACC001");
         transaction1.setTransaction(TransactionType.D);
@@ -77,7 +78,7 @@ class TransactionControllerTest {
         transaction1.setStatus(TransactionStatus.COMPLETED);
 
         transaction2 = new Transaction();
-        transaction2.setId(2);
+        transaction2.setId(UUID.fromString("7f93a8c1-6d42-4d31-b9b8-1e6a4d2071a4"));
         transaction2.setClientId("CLIENT002");
         transaction2.setAccountId("ACC002");
         transaction2.setTransaction(TransactionType.W);
@@ -124,9 +125,9 @@ class TransactionControllerTest {
         mockMvc.perform(get("/api/transactions"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].id").value("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(jsonPath("$[0].clientId").value("CLIENT001"))
-                .andExpect(jsonPath("$[1].id").value(2))
+                .andExpect(jsonPath("$[1].id").value("7f93a8c1-6d42-4d31-b9b8-1e6a4d2071a4"))
                 .andExpect(jsonPath("$[1].clientId").value("CLIENT002"));
 
         verify(repository, times(1)).findAll();
@@ -173,25 +174,25 @@ class TransactionControllerTest {
 
     @Test
     void getById_ExistingTransaction_ShouldReturnTransaction() throws Exception {
-        when(repository.findById(1)).thenReturn(Optional.of(transaction1));
+        when(repository.findById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))).thenReturn(Optional.of(transaction1));
 
-        mockMvc.perform(get("/api/transactions/1"))
+        mockMvc.perform(get("/api/transactions/b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.id").value("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(jsonPath("$.clientId").value("CLIENT001"))
                 .andExpect(jsonPath("$.amount").value(100.00));
 
-        verify(repository, times(1)).findById(1);
+        verify(repository, times(1)).findById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"));
     }
 
     @Test
     void getById_NonExistingTransaction_ShouldReturnNotFound() throws Exception {
-        when(repository.findById(999)).thenReturn(Optional.empty());
+        when(repository.findById(UUID.fromString("3c8e12a9-4c6f-4d5a-90b5-1a22c8b0e74e"))).thenReturn(Optional.empty());
 
-        mockMvc.perform(get("/api/transactions/999"))
+        mockMvc.perform(get("/api/transactions/3c8e12a9-4c6f-4d5a-90b5-1a22c8b0e74e"))
                 .andExpect(status().isNotFound());
 
-        verify(repository, times(1)).findById(999);
+        verify(repository, times(1)).findById(UUID.fromString("3c8e12a9-4c6f-4d5a-90b5-1a22c8b0e74e"));
     }
 
     @Test
@@ -204,7 +205,7 @@ class TransactionControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(transaction1)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.id").value("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(jsonPath("$.clientId").value("CLIENT001"));
 
         verify(repository, times(1)).save(any(Transaction.class));
@@ -220,26 +221,26 @@ class TransactionControllerTest {
         updateRequest.setStatus(TransactionStatus.COMPLETED);
 
         Transaction updatedTransaction = new Transaction();
-        updatedTransaction.setId(1);
+        updatedTransaction.setId(UUID.fromString("b2c6d7b2-0f84-4a62-a879-1234abcd1a24"));
         updatedTransaction.setClientId("CLIENT001_UPDATED");
         updatedTransaction.setAmount(new BigDecimal("200.00"));
         updatedTransaction.setStatus(TransactionStatus.COMPLETED);
 
-        when(repository.findById(1)).thenReturn(Optional.of(transaction1));
+        when(repository.findById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-1234abcd1a24"))).thenReturn(Optional.of(transaction1));
         when(repository.save(any(Transaction.class))).thenReturn(updatedTransaction);
         doNothing().when(publisher).publishUpdated(any(Transaction.class));
         doNothing().when(emailService).sendSimple(any(), anyString(), anyString());
 
-        mockMvc.perform(put("/api/transactions/1")
+        mockMvc.perform(put("/api/transactions/b2c6d7b2-0f84-4a62-a879-1234abcd1a24")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.id").value("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(jsonPath("$.clientId").value("CLIENT001_UPDATED"))
                 .andExpect(jsonPath("$.amount").value(200.00))
                 .andExpect(jsonPath("$.status").value("COMPLETED"));
 
-        verify(repository, times(1)).findById(1);
+        verify(repository, times(1)).findById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-1234abcd1a24"));
         verify(repository, times(1)).save(any(Transaction.class));
         verify(publisher, times(1)).publishUpdated(any(Transaction.class));
         verify(emailService, times(1)).sendSimple(eq(null), eq("Transaction Updated"), anyString());
@@ -250,17 +251,17 @@ class TransactionControllerTest {
         Transaction partialUpdate = new Transaction();
         partialUpdate.setAmount(new BigDecimal("150.00"));
 
-        when(repository.findById(1)).thenReturn(Optional.of(transaction1));
+        when(repository.findById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))).thenReturn(Optional.of(transaction1));
         when(repository.save(any(Transaction.class))).thenReturn(transaction1);
         doNothing().when(publisher).publishUpdated(any(Transaction.class));
         doNothing().when(emailService).sendSimple(any(), anyString(), anyString());
 
-        mockMvc.perform(put("/api/transactions/1")
+        mockMvc.perform(put("/api/transactions/b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(partialUpdate)))
                 .andExpect(status().isOk());
 
-        verify(repository, times(1)).findById(1);
+        verify(repository, times(1)).findById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"));
         verify(repository, times(1)).save(any(Transaction.class));
     }
 
@@ -269,41 +270,42 @@ class TransactionControllerTest {
         Transaction updateRequest = new Transaction();
         updateRequest.setAmount(new BigDecimal("200.00"));
 
-        when(repository.findById(999)).thenReturn(Optional.empty());
+        when(repository.findById(UUID.fromString("3c8e12a9-4c6f-4d5a-90b5-1a22c8b0e74e"))).thenReturn(Optional.empty());
 
-        mockMvc.perform(put("/api/transactions/999")
+        mockMvc.perform(put("/api/transactions/3c8e12a9-4c6f-4d5a-90b5-1a22c8b0e74e")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isNotFound());
 
-        verify(repository, times(1)).findById(999);
+        verify(repository, times(1)).findById(UUID.fromString("3c8e12a9-4c6f-4d5a-90b5-1a22c8b0e74e"));
         verify(repository, times(0)).save(any(Transaction.class));
     }
 
+
     @Test
     void delete_ExistingTransaction_ShouldReturnNoContent() throws Exception {
-        when(repository.existsById(1)).thenReturn(true);
-        doNothing().when(repository).deleteById(1);
-        doNothing().when(publisher).publishDeleted(anyInt());
+        when(repository.existsById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))).thenReturn(true);
+        doNothing().when(repository).deleteById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"));
+        doNothing().when(publisher).publishDeleted(any(UUID.class));
         doNothing().when(emailService).sendSimple(any(), anyString(), anyString());
 
-        mockMvc.perform(delete("/api/transactions/1"))
+        mockMvc.perform(delete("/api/transactions/b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(status().isNoContent());
 
-        verify(repository, times(1)).existsById(1);
-        verify(repository, times(1)).deleteById(1);
-        verify(publisher, times(1)).publishDeleted(1);
+        verify(repository, times(1)).existsById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"));
+        verify(repository, times(1)).deleteById(UUID.fromString("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"));
+        verify(publisher, times(1)).publishDeleted(UUID.fromString("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"));
         verify(emailService, times(1)).sendSimple(eq(null), eq("Transaction Deleted"), anyString());
     }
 
     @Test
     void delete_NonExistingTransaction_ShouldReturnNotFound() throws Exception {
-        when(repository.existsById(999)).thenReturn(false);
+        when(repository.existsById(UUID.fromString("3c8e12a9-4c6f-4d5a-90b5-1a22c8b0e74e"))).thenReturn(false);
 
-        mockMvc.perform(delete("/api/transactions/999"))
+        mockMvc.perform(delete("/api/transactions/3c8e12a9-4c6f-4d5a-90b5-1a22c8b0e74e"))
                 .andExpect(status().isNotFound());
 
-        verify(repository, times(1)).existsById(999);
-        verify(repository, times(0)).deleteById(anyInt());
+        verify(repository, times(1)).existsById(UUID.fromString("3c8e12a9-4c6f-4d5a-90b5-1a22c8b0e74e"));
+        verify(repository, times(0)).deleteById(any(UUID.class));
     }
 }

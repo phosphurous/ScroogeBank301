@@ -36,3 +36,15 @@ output "instance_private_ip" {
 output "transaction_sg_id" {
   value = module.ec2.transaction_sg_id
 }
+
+output "asg_name" {
+  value = module.ec2.asg_name
+}
+
+output "scale_up_policy_arn" {
+  value = module.ec2.scale_up_policy_arn
+}
+
+output "scale_down_policy_arn" {
+  value = module.ec2.scale_down_policy_arn
+}

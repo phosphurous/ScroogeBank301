@@ -152,6 +152,7 @@ services:
       - SPRING_JPA_HIBERNATE_DDL_AUTO=create
       - SPRING_JPA_SHOW_SQL=true
       - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
+      - EVENTBRIDGE_API_KEY=okadsklsahd012830asdkjwqdkj92183
 
       - SFTP_HOST=host.docker.internal
       - SFTP_PORT=2222
