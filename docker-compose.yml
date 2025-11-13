@@ -17,8 +17,8 @@ services:
     ports:
       - "5173:5173"  # Vite's default port
     environment:
-      - VITE_CLIENT_SERVICE=http://localhost:8082/api/client
-      - VITE_CHATBOT_SERVICE=http://localhost:8002/api/chatbot
+      - VITE_CLIENT_SERVICE=http://localhost:8080/api
+      - VITE_CHATBOT_SERVICE=http://localhost:8080
       - VITE_USER_SERVICE=http://localhost:8080/api/users
       - VITE_TRANSACTIONS_SERVICE=http://localhost:8080/api/transactions
     command: npm run dev -- --host
@@ -91,17 +91,13 @@ services:
     build:
       context: ./backend/api/logging
       dockerfile: Dockerfile
-    depends_on:
-      - logging-db
     environment:
-      # Use the queue created by Terraform (LocalStack) and align region
-      - SQS_QUEUE_NAME=transaction-queue
-      - AWS_REGION=ap-southeast-1
+      - SQS_QUEUE_URL=http://localstack:4566/000000000000/my-queue
+      - AWS_REGION=us-east-1
       - AWS_ACCESS_KEY_ID=test
       - AWS_SECRET_ACCESS_KEY=test
       - AWS_ENDPOINT_URL=http://localstack:4566
       - LOG_LEVEL=INFO
-      - DB_URL=postgresql+psycopg2://logging:logging@logging-db:5432/loggingdb
     networks:
       - shared-net
   
@@ -162,8 +158,17 @@ services:
       - SFTP_LOCAL_DIRECTORY=/downloads
       - SFTP_FILENAME=transactions.csv
       # SQS publishing to logging service (LocalStack)
-      - SQS_QUEUE_URL=http://localstack:4566/000000000000/transaction-queue
-      - AWS_REGION=ap-southeast-1
+      - SQS_QUEUE_URL=http://localstack:4566/000000000000/my-queue
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_ENDPOINT=http://localstack:4566
+      # SES email configuration
+      - SES_SENDER_EMAIL=noreply@example.com
+      - SES_TO_EMAIL=demo@example.com
+      # SQS publishing to logging service (LocalStack)
+      - SQS_QUEUE_URL=http://localstack:4566/000000000000/my-queue
+      - AWS_REGION=us-east-1
       - AWS_ACCESS_KEY_ID=test
       - AWS_SECRET_ACCESS_KEY=test
       - AWS_ENDPOINT=http://localstack:4566
@@ -217,7 +222,7 @@ services:
     networks:
       - shared-net
 
-  # Client Service
+  #Client Service
   client-service:
     build:
       context: ./backend/api/clients
