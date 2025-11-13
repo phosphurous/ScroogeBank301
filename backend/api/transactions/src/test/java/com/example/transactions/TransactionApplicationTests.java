@@ -125,7 +125,7 @@ class TransactionControllerTest {
         mockMvc.perform(get("/api/transactions"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$[0].id").value("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(jsonPath("$[0].clientId").value("CLIENT001"))
                 .andExpect(jsonPath("$[1].id").value(2))
                 .andExpect(jsonPath("$[1].clientId").value("CLIENT002"));
@@ -178,7 +178,7 @@ class TransactionControllerTest {
 
         mockMvc.perform(get("/api/transactions/b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.id").value("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(jsonPath("$.clientId").value("CLIENT001"))
                 .andExpect(jsonPath("$.amount").value(100.00));
 
@@ -205,7 +205,7 @@ class TransactionControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(transaction1)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.id").value("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(jsonPath("$.clientId").value("CLIENT001"));
 
         verify(repository, times(1)).save(any(Transaction.class));
@@ -235,7 +235,7 @@ class TransactionControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.id").value("b2c6d7b2-0f84-4a62-a879-4f3aefb6cb7d"))
                 .andExpect(jsonPath("$.clientId").value("CLIENT001_UPDATED"))
                 .andExpect(jsonPath("$.amount").value(200.00))
                 .andExpect(jsonPath("$.status").value("COMPLETED"));
