@@ -13,7 +13,7 @@ export function getClients({ page, size, q }: Pagination) {
     queryKey: ["clients", page, size, q],
     queryFn: async () => {
       const response = await clientService.get(
-        `?page=${page}&size=${size}&q=${q}`
+        `/clients?page=${page}&size=${size}&q=${q}`
       );
       return response.data;
     },
@@ -26,7 +26,7 @@ async function fetchClientAccounts(
   { page, size }: Pagination
 ) {
   const response = await clientService.get(
-    `/${clientId}/accounts?page=${page}&size=${size}`
+    `/clients/${clientId}/accounts?page=${page}&size=${size}`
   );
   return response.data;
 }
@@ -42,7 +42,7 @@ export function getClientAccounts(
 }
 
 async function fetchClientById(clientId: string) {
-  const response = await clientService.get(`/${clientId}`);
+  const response = await clientService.get(`/clients/${clientId}`);
   return response.data;
 }
 
@@ -75,7 +75,7 @@ export function createClient() {
 
   return useMutation({
     mutationFn: async (clientData: Client) => {
-      const response = await clientService.post("", clientData);
+      const response = await clientService.post("/clients", clientData);
       console.log(response);
       return response.data;
     },
@@ -92,7 +92,7 @@ export function updateClient() {
     mutationFn: async (clientData: Client) => {
       console.log(clientData);
       const response = await clientService.put(
-        `/${clientData.clientId}`,
+        `/clients/${clientData.clientId}`,
         clientData
       );
       return response.data;
@@ -111,7 +111,7 @@ export function deleteClient() {
 
   return useMutation({
     mutationFn: async (clientId: string) => {
-      const response = await clientService.delete(`/${clientId}`);
+      const response = await clientService.delete(`/clients/${clientId}`);
       console.log(response);
       return response.data;
     },
@@ -133,7 +133,7 @@ export function createAccount() {
       payload: any;
     }) => {
       const res = await clientService.post(
-        `/${clientId}/accounts`,
+        `/clients/${clientId}/accounts`,
         payload
       );
       return res.data;
