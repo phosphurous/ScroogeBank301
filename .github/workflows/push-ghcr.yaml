@@ -2,9 +2,7 @@ name: Build and Push Docker image to GHCR (Org)
 
 on:
   push:
-    branches: [ backend/test/workflow ]
-    # paths:
-    #   - 'backend/api/users/**'
+    branches: [ develop ]
   workflow_dispatch:
 
 jobs:
@@ -18,7 +16,7 @@ jobs:
 
     strategy:
       matrix:
-        service: [users, transactions, notification, chatbot, clients]
+        service: [users, transactions, logging, chatbot, clients]
 
     steps:
       - name: Checkout code

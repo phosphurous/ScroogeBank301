@@ -76,3 +76,15 @@ variable "github_username" {
 variable "github_token" {
   type = string
 }
+
+variable "eventbridge_api_key" {
+  description = "API key for EventBridge authentication"
+  type        = string
+  sensitive   = true
+}
+
+variable "teams_webhook_url" {
+  description = "Microsoft Teams webhook URL"
+  type        = string
+  sensitive   = true
+}

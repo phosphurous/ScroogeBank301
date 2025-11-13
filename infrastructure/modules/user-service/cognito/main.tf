@@ -6,8 +6,11 @@ resource "aws_cognito_user_pool" "user_pool" {
   email_verification_message = "Your verification code is {####}."
   auto_verified_attributes = ["email"]
   mfa_configuration = var.environment == "production" ? "ON" : "OFF"
-  software_token_mfa_configuration {
-    enabled = true
+  dynamic "software_token_mfa_configuration" {
+    for_each = var.environment == "production" ? [1] : []
+    content {
+      enabled = true
+    }
   }
 
   email_configuration {

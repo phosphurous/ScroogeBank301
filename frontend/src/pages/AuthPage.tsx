@@ -28,9 +28,9 @@ export default function AuthPage() {
               <p className="text-sm text-slate-500">
                 Secure Partner Access Portal
               </p>
-              <Button className="w-full py-4">
-                <a href={data?.data?.auth_url}>Login to CRM</a>
-              </Button>
+              <a href={data?.data?.auth_url}>
+                <Button className="w-full py-4">Login to CRM</Button>
+              </a>
               <p className="text-center text-xs text-slate-400">
                 All access is logged and protected by Single Sign-On (SSO).
               </p>

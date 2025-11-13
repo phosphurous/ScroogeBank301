@@ -24,6 +24,13 @@ variable "ses_email" {
 variable "ami_id" {
   description = "AMI ID for the logging EC2 instance (e.g., Amazon Linux 2)."
   type        = string
+  default     = ""
+}
+
+variable "enable_logging" {
+  description = "When true, create the EC2 logging instance. Set to false to only create SES+SQS resources."
+  type        = bool
+  default     = false
 }
 
 variable "instance_type" {

@@ -40,26 +40,29 @@ services:
 
 # this must allow user service to communicate with localstack 
     - LOCALSTACK_COGNITO_CLIENT_ENDPOINT=http://localstack:4566 
+    - LOCALSTACK_COGNITO_ENDPOINT=http://localstack:4566
     - PRODUCTION_COGNITO_CLIENT_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com
 # this should be the iss in jwt
     - LOCALSTACK_ISS_ENDPOINT=http://localhost.localstack.cloud:4566 
     - PRODUCTION_ISS_ENDPOINT=https://cognito-idp.ap-southeast-1.amazonaws.com
 
 # this must be resolvable by client browser
-#     - LOCALSTACK_LOGIN_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/login
+    - LOCALSTACK_LOGIN_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/login
 #     - PRODUCTION_LOGIN_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com/oauth2/authorize
 
-#     - LOCALSTACK_LOGOUT_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/
+    - LOCALSTACK_LOGOUT_ENDPOINT=http://localhost.localstack.cloud:4566/_aws/cognito-idp/
 #     - PRODUCTION_LOGOUT_ENDPOINT=https://scrooge-bank.auth.ap-southeast-1.amazoncognito.com
 
-    # - LOCALSTACK_JWK_ENDPOINT=http://localstack:4566
+    - LOCALSTACK_JWK_ENDPOINT=http://localstack:4566
     # - PRODUCTION_JWK_ENDPOINT=https://cognito-idp.ap-southeast-1.amazonaws.com
 
     - LOCALSTACK_FE_DOMAIN=http://localhost:5173
     - PRODUCTION_FE_DOMAIN=http://localhost:3000
 
-    - AWS_COGNITO_USER_POOL_CLIENT_ID=XXX
-    - AWS_COGNITO_USER_POOL_ID=XXX
+    - LOCALSTACK_SELF_DOMAIN=http://localhost:8080
+
+    - AWS_COGNITO_USER_POOL_CLIENT_ID=z5ygeupe245i8z779gqikbygca
+    - AWS_COGNITO_USER_POOL_ID=ap-southeast-1_69536b66035047ec93a99a03df3dfb8d
     - AWS_COGNITO_SUPERADMIN_GROUP_NAME=superadmin
     - AWS_COGNITO_ADMIN_GROUP_NAME=admin
     - AWS_COGNITO_AGENT_GROUP_NAME=agent
@@ -97,6 +100,17 @@ services:
       - LOG_LEVEL=INFO
     networks:
       - shared-net
+  
+  # SFTP Server
+  sftp-server:
+    image: atmoz/sftp
+    container_name: sftp-server
+    ports:
+      - "2222:22"
+    volumes:
+      - ./backend/sftp-server/sftp-data:/home/demo/upload
+      - ./keys/authorized_keys:/home/demo/.ssh/authorized_keys:ro
+    command: demo:password:1000:1000:upload
 
   #Transaction Database
   transaction-db:
@@ -127,8 +141,6 @@ services:
     depends_on:
       transaction-db:
         condition: service_healthy
-      sftp-server:
-        condition: service_healthy
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://transaction-db:5432/transactionsdb
       - SPRING_DATASOURCE_USERNAME=postgres
@@ -136,6 +148,7 @@ services:
       - SPRING_JPA_HIBERNATE_DDL_AUTO=create
       - SPRING_JPA_SHOW_SQL=true
       - SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect
+      - EVENTBRIDGE_API_KEY=okadsklsahd012830asdkjwqdkj92183
 
       - SFTP_HOST=host.docker.internal
       - SFTP_PORT=2222
@@ -237,17 +250,6 @@ services:
     networks:
       - shared-net
 
-  # SFTP Server
-  sftp:
-    image: atmoz/sftp
-    container_name: sftp-server
-    ports:
-      - "2222:22"
-    volumes:
-      - ./backend/sftp-server/sftp-data:/home/demo/upload
-      - ./keys/authorized_keys:/home/demo/.ssh/authorized_keys:ro
-    command: demo:password:1000:1000:upload
-
 volumes:
   pgdata-transactions:
   pgdata-clients:
@@ -257,7 +259,3 @@ networks:
   shared-net:
     external: true
     name: shared-localstack-net
-
-
-
-

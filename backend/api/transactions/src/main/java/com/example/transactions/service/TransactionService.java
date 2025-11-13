@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.nio.file.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Optional;
 
 import com.jcraft.jsch.*;
@@ -39,7 +40,6 @@ public class TransactionService {
   @Value("${SFTP_LOCAL_DIRECTORY}")
   private String localDirectory;
 
-
   @Value("${SFTP_FILENAME}")
   private String sftpFileName;
 
@@ -52,93 +52,147 @@ public class TransactionService {
   }
 
   public void syncTransactionsFromSftp(String fileName) throws Exception {
+    int maxRetries = 3;
+    int retryDelayMs = 3000;
 
-    // 1. Connect to SFTP
-    JSch jsch = new JSch();
-    System.out.println("Opening Session...");
-    Session session = jsch.getSession(user, host, port);
-    System.out.println("Configuring credentials...");
-    session.setPassword(password);
-    session.setConfig("StrictHostKeyChecking", "no");
-    System.out.println("Connecting to SFTP: " + host + ":" + port + "...");
-    session.connect();
-    System.out.println("Session connected...");
+    ChannelSftp sftp = null;
+    Session session = null;
 
-    Channel channel = session.openChannel("sftp");
-    System.out.println("Channel opened...");
-    channel.connect();
-    System.out.println("Channel connected...");
-    ChannelSftp sftp = (ChannelSftp) channel;
-
-    // 2. Download file
-    String remoteFile = remoteDirectory + "/" + fileName;
-    Path localPath = Paths.get(localDirectory, fileName);
-    Files.createDirectories(localPath.getParent());
-
-    System.out.println("Downloading file: " + remoteFile + " → " + localPath + "...");
-    // sftp.get(remoteFile, localPath.toString());
     try {
+      // 1. Connect (with retry)
+      sftp = connectSftpWithRetry(user, host, port, password, maxRetries, retryDelayMs);
+      session = sftp.getSession();
+
+      // 2. Download file
+      String remoteFile = remoteDirectory + "/" + fileName;
+      Path localPath = Paths.get(localDirectory, fileName);
+      Files.createDirectories(localPath.getParent());
+      System.out.println("Downloading file: " + remoteFile + " → " + localPath + "...");
       sftp.get(remoteFile, localPath.toString());
-      sftp.exit();
-      session.disconnect();
       System.out.println("File downloaded successfully!");
-    } catch (SftpException e) {
-      System.err.println("Failed to download file: " + e.getMessage());
-      e.printStackTrace();
-    }
-    // sftp.get(remoteFile, localPath.toString());
-    try {
-      sftp.get(remoteFile, localPath.toString());
-      sftp.exit();
-      session.disconnect();
-      System.out.println("File downloaded successfully!");
-    } catch (SftpException e) {
-      System.err.println("Failed to download file: " + e.getMessage());
-      e.printStackTrace();
-    }
 
-    // 3. Parse CSV and save to DB
-    try (BufferedReader reader = Files.newBufferedReader(localPath)) {
-      String line;
-      boolean header = true;
-      while ((line = reader.readLine()) != null) {
-        // skip first line
-        if (header) {
-          header = false;
-          continue;
-        }
+      // 3. Parse CSV and store in DB
+      try (BufferedReader reader = Files.newBufferedReader(localPath)) {
+        String line;
+        boolean header = true;
+        while ((line = reader.readLine()) != null) {
+          if (header) {
+            header = false;
+            continue;
+          }
+          // skip empty lines
+          if (line.trim().isEmpty()) {
+            continue;
+          }
 
-        String[] cols = line.split(",");
+          String[] cols = line.split(",");
+          if (cols.length < 6) {
+            System.out.println("Skipped row: not enough columns");
+            continue;
+          }
 
-        String clientId = cols[0].trim();
-        TransactionType transType = TransactionType.valueOf(cols[1].trim());
-        BigDecimal amount = new BigDecimal(cols[2].trim());
-        // LocalDate date = LocalDate.parse(cols[3].trim());
+          String clientId = cols[0].trim();
+          if (clientId.isEmpty() || !clientId.matches("[0-9a-fA-F\\-]{36}")) {
+            System.out.println("Skipped row: invalid clientId. Not valid UUID format -> " + clientId);
+            continue;
+          }
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("[yyyy-MM-dd][dd/M/yyyy]");
-        LocalDate date = LocalDate.parse(cols[3].trim(), formatter);
+          TransactionType transType;
+          try {
+            transType = TransactionType.valueOf(cols[1].trim());
+          } catch (IllegalArgumentException e) {
+            System.out.println("Skipped row: invalid TransactionType -> " + cols[1].trim());
+            continue;
+          }
 
-        TransactionStatus status = TransactionStatus.valueOf(cols[4].trim().toUpperCase());
-        String accountId = cols[5].trim();
+          BigDecimal amount;
+          try {
+            amount = new BigDecimal(cols[2].trim());
+          } catch (NumberFormatException e) {
+            System.out.println("Skipped row: invalid amount -> " + cols[2].trim());
+            continue;
+          }
 
-        // Check if exact row exists
-        Optional<Transaction> existing = transactionRepository
-            .findByClientIdAndAccountIdAndDateAndAmountAndTransaction(
-              clientId, accountId, date, amount, transType);
-        
-        if (existing.isEmpty()) {
-          Transaction tx = new Transaction(clientId, transType, amount, date, status, accountId);
-          transactionRepository.save(tx);
-          System.out.println("Saved transaction: client: " + tx.getClientId());
-        } else {
-          System.out.println("Skipped duplicate: " + clientId + " | " + amount);
+          LocalDate date;
+          try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("[yyyy-MM-dd][dd/M/yyyy]");
+            date = LocalDate.parse(cols[3].trim(), formatter);
+          } catch (DateTimeParseException e) {
+            System.out.println("Skipped row: invalid date -> " + cols[3].trim());
+            continue;
+          }
+
+          TransactionStatus status;
+          try {
+            status = TransactionStatus.valueOf(cols[4].trim().toUpperCase());
+          } catch (IllegalArgumentException e) {
+            System.out.println("Skipped row: invalid TransactionStatus -> " + cols[4].trim());
+            continue;
+          }
+
+          String accountId = cols[5].trim();
+          if (accountId.isEmpty() || !accountId.matches("[0-9a-fA-F\\-]{36}")) {
+            System.out.println("Skipped row: invalid accountId. Not valid UUID format -> " + accountId);
+            continue;
+          }
+
+          Optional<Transaction> existing = transactionRepository
+              .findByClientIdAndAccountIdAndDateAndAmountAndTransaction(clientId, accountId, date, amount, transType);
+
+          if (existing.isEmpty()) {
+            Transaction tx = new Transaction(clientId, transType, amount, date, status, accountId);
+            transactionRepository.save(tx);
+            System.out.println("Saved transaction: clientId " + tx.getClientId());
+          } else {
+            System.out.println("Skipped duplicate: " + clientId);
+          }
         }
       }
-    } catch (Exception e) {
-      System.err.println("Failed to parse file: " + e.getMessage());
-      e.printStackTrace();
-    }
+      System.out.println("Transactions synced successfully!");
 
-    System.out.println("Transactions synced successfully!");
+    } catch (Exception e) {
+      System.err.println("syncTransactionsFromSftp failed: " + e.getMessage());
+      // e.printStackTrace();
+      throw e;
+    } finally {
+      if (sftp != null && sftp.isConnected()) {
+        sftp.exit();
+      }
+      if (session != null && session.isConnected()) {
+        session.disconnect();
+      }
+
+      System.out.println("SFTP session closed.");
+    }
+  }
+
+  private ChannelSftp connectSftpWithRetry(String user, String host, int port, String password, int maxRetries,
+      int retryDelayMs) throws Exception {
+    JSch jsch = new JSch();
+    Session session = null;
+
+    for (int attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        System.out.println("Attempt " + attempt + ": Connecting to SFTP " + host + ":" + port + "...");
+        session = jsch.getSession(user, host, port);
+        session.setPassword(password);
+        session.setConfig("StrictHostKeyChecking", "no");
+        session.connect(10000);
+        System.out.println("Session connected");
+
+        Channel channel = session.openChannel("sftp");
+        channel.connect(5000);
+        System.out.println("SFTP channel connected");
+        return (ChannelSftp) channel;
+
+      } catch (JSchException e) {
+        System.err.println("Attempt " + attempt + " failed: " + e.getMessage());
+        if (attempt < maxRetries) {
+          System.out.println("Retrying in " + (retryDelayMs / 1000) + " seconds...");
+          Thread.sleep(retryDelayMs);
+        } 
+      }
+    }
+    throw new Exception("Failed to connect to SFTP after " + maxRetries + " attempts.");
   }
 }

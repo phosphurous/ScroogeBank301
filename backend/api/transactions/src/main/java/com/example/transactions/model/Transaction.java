@@ -3,15 +3,16 @@ package com.example.transactions.model;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
 @Table(name = "transactions")
 public class Transaction {
 
     @Id
-    @Column(name = "trans_id", nullable = false, length = 64)
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    @Column(name = "trans_id", nullable = false, columnDefinition = "uuid")
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(name = "client_id", nullable = false, length = 64)
     private String clientId;
@@ -54,14 +55,14 @@ public class Transaction {
       this.accountId = accountId;
     }
 
-    public Integer getId() {
+    public UUID getId() {
       return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(UUID id) {
       this.id = id;
     }
-
+    
     public String getClientId() {
       return clientId;
     }

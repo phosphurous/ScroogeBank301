@@ -49,7 +49,8 @@ data "aws_iam_policy_document" "user_service_permissions" {
       "cognito-idp:AdminSetUserPassword",
       "cognito-idp:AdminAddUserToGroup",
       "cognito-idp:AdminListGroupsForUser",
-      "cognito-idp:AdminGetUser"
+      "cognito-idp:AdminGetUser",
+      "cognito-idp:AdminResetUserPassword"
     ]
     # principals {
     #   type        = "Service"
@@ -92,6 +93,15 @@ data "template_file" "userdata" {
     user_pool_id = var.user_pool_id
   }
 }
+
+locals {
+  userdata = templatefile("${path.module}/userdata.sh", {
+    frontend_domain   = var.frontend_domain
+    cognito_client_id = var.cognito_client_id
+    user_pool_id      = var.user_pool_id
+  })
+}
+
 resource "aws_launch_template" "user_service" {
   name_prefix   = "user-service-"
   key_name = "ec2-access"
@@ -101,7 +111,7 @@ resource "aws_launch_template" "user_service" {
   iam_instance_profile {
     name = aws_iam_instance_profile.user_service_ec2_profile.name
   }
-  user_data = base64encode(data.template_file.userdata.rendered)
+  user_data = base64encode(local.userdata)
 
   tag_specifications {
     resource_type = "instance"

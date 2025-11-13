@@ -11,6 +11,7 @@ terraform {
 
 provider "aws" {
   region  = "ap-southeast-1"
+  profile = "shawn" 
 }
 
 module "vpc" {
@@ -35,6 +36,7 @@ module "networking" {
   common_tags = local.common_tags
   vpc_id = module.vpc.vpc_id
   vpc_cidr_block = var.vpc_cidr_block
+  environment = var.environment
 
   depends_on = [module.vpc]
 }
@@ -62,12 +64,25 @@ module "transaction-service" {
 # put in public subnet only for testing
   #subnet_az1     = module.vpc.public_subnet_ids[0]
   #subnet_az2     = module.vpc.public_subnet_ids[1]
-
+  
   subnet_az1       = module.vpc.private_subnet_ids[0]
   subnet_az2       = module.vpc.private_subnet_ids[1]
   target_group_arn = module.networking.transactions_tg_arn
   alb_sg_id        = module.networking.alb_sg_id
 
+  api_gateway_endpoint = module.networking.api_gateway_endpoint
+  eventbridge_api_key  = var.eventbridge_api_key
+
   depends_on = [module.networking]
   
+}
+
+module "monitoring" {
+  source = "../../modules/monitoring"
+  
+  teams_webhook_url       = var.teams_webhook_url
+
+  asg_name              = module.transaction-service.asg_name
+  scale_up_policy_arn   = module.transaction-service.scale_up_policy_arn
+  scale_down_policy_arn = module.transaction-service.scale_down_policy_arn
 }

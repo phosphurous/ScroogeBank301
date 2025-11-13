@@ -3,6 +3,7 @@ package com.example.transactions.messaging;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +35,7 @@ public class TransactionEventPublisher {
 
     public void publishCreated(Transaction tx) { publish("transaction.created", tx); }
     public void publishUpdated(Transaction tx) { publish("transaction.updated", tx); }
-    public void publishDeleted(Integer id) {
+    public void publishDeleted(UUID id) {
         Map<String, Object> payload = base("transaction.deleted");
         payload.put("id", id);
         send(payload);

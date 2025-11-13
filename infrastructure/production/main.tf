@@ -30,32 +30,9 @@ module "client_service" {
   private_subnet_ids= module.vpc.private_subnet_ids
 }
 
-module "ec2_instances" {
- source = "../modules/ec2"
- instances = {
-
-  backend_chatbot = {
-    instance_type = "t3.micro"
-    subnet_id     = module.vpc.private_subnet_ids[0]
-    ami_id        = "ami-df5de72bdb3b"
-    tags = {
-       env  = "dev"
-       role = "web"
-    }
-  }
- }
-
-}
-
 #module "lambda_alert" {
 #  source = "../modules/lambdaAlert"
 #  teams_webhook_url = var.teams_webhook_url
-#}
-
-#module "eventbridge_sync" {
-#  source       = "../modules/eventBridge"
-#  api_endpoint = var.transactions_sync_api
-#  aws_region = "ap-southeast-1"
 #}
 
 module "frontend-s3" {
@@ -91,7 +68,7 @@ module "user-service" {
   admin_email = var.admin_email
   admin_default_password=var.admin_default_password
   frontend_domain = module.frontend-s3.website_url
-  ami         = "ami-df5de72bdb3b"
+  ami         = "ami-0827b3068f1548bf6"
   instance_type = "t3.micro"  
   vpc_id = module.vpc.vpc_id  
   subnet_az1     = module.vpc.private_subnet_ids[0]
@@ -106,23 +83,37 @@ module "transaction-service" {
   
   # EC2 configuration
   instance_type = var.instance_type
-  
   # GHCR/Docker configuration
   github_username  = var.github_username
   github_token     = var.github_token
-  
   # Database credentials
   db_username = var.db_username
   db_password = var.db_password
-  
   # Tags and environment
   tags = local.common_tags
   env  = var.environment
 
   vpc_id = module.vpc.vpc_id
-
   subnet_az1       = module.vpc.private_subnet_ids[0]
   subnet_az2       = module.vpc.private_subnet_ids[1]
   target_group_arn = module.networking.transactions_tg_arn
-  alb_sg_id        = module.networking.alb_sg_id  
+  alb_sg_id        = module.networking.alb_sg_id
+  api_gateway_endpoint = module.networking.api_gateway_endpoint
+  eventbridge_api_key  = var.eventbridge_api_key
+}
+
+module "waf" {
+  source = "../modules/waf"
+  # to be replaced with api gateway arn
+  alb_arn = module.networking.alb_arn
+}
+
+module "monitoring" {
+  source = "../modules/monitoring"
+  
+  teams_webhook_url       = var.teams_webhook_url
+
+  asg_name              = module.transaction-service.asg_name
+  scale_up_policy_arn   = module.transaction-service.scale_up_policy_arn
+  scale_down_policy_arn = module.transaction-service.scale_down_policy_arn
 }

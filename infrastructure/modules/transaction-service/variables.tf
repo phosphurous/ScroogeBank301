@@ -64,3 +64,13 @@ variable "subnet_az2" {
   description = "Private subnet ID for AZ2"
   type        = string
 }
+
+variable "api_gateway_endpoint" {
+  description = "HTTPS endpoint from API Gateway"
+  type        = string
+}
+variable "eventbridge_api_key" {
+  description = "API key for EventBridge authentication"
+  type        = string
+  sensitive   = true
+}
