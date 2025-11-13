@@ -99,8 +99,8 @@ module "transaction-service" {
   subnet_az2       = module.vpc.private_subnet_ids[1]
   target_group_arn = module.networking.transactions_tg_arn
   alb_sg_id        = module.networking.alb_sg_id
-  api_gateway_endpoint = module.networking.api_gateway_endpoint
-  eventbridge_api_key  = var.eventbridge_api_key
+  # api_gateway_endpoint = module.networking.api_gateway_endpoint
+  # eventbridge_api_key  = var.eventbridge_api_key
 }
 
 module "waf" {
