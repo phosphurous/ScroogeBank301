@@ -28,6 +28,8 @@ module "client_service" {
   vpc_id            = module.vpc.vpc_id
   public_subnet_ids = module.vpc.public_subnet_ids
   private_subnet_ids= module.vpc.private_subnet_ids
+  client_service_access_key = var.client_service_access_key
+  client_service_secret_key = var.client_service_secret_key
 }
 
 module "ec2_instances" {
@@ -61,7 +63,6 @@ module "ec2_instances" {
 module "frontend-s3" {
   source="../modules/frontend-s3"
   # count = 0 #skip
-  alb_dns_name = module.networking.alb_sg_id
   bucket_name = "g4t2-frontend-bucket"
   build_path  = "../../frontend/dist"
   frontend_access_key = var.frontend_access_key

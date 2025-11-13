@@ -73,7 +73,7 @@ public class SecurityConfig {
         OAuth2TokenValidator<Jwt> audience = jwt -> {
         List<String> aud = Optional.ofNullable(jwt.getAudience()).orElse(List.of());
         String clientId = jwt.getClaimAsString("client_id"); // present on Cognito access tokens
-        boolean ok = aud.contains(expectedAud) || expectedAud.equals(clientId);
+        boolean ok = aud.contains(expectedAud) || expectedAudience.equals(clientId);
         return ok
             ? OAuth2TokenValidatorResult.success()
             : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "required audience/client_id not present", null));
@@ -86,7 +86,7 @@ public class SecurityConfig {
             : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "token_use must be 'access'", null));
         };
 
-        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(base, timestamp, audience, token_use));
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(base, timestamp, audience, tokenUse));
         return decoder;
     }
 }
