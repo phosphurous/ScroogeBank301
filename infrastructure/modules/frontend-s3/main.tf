@@ -249,7 +249,7 @@ resource "null_resource" "build_frontend" {
     EOF
     
     # Use bash for better compatibility
-    interpreter = ["/bin/bash", "-c"]
+    # interpreter = ["/bin/bash", "-c"]
   }
 }
 

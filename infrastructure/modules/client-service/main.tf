@@ -1,3 +1,51 @@
+resource "aws_iam_role" "client_service_ec2_role" {
+  name = "client-service-ec2-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = { Service = "ec2.amazonaws.com" }
+        Action    = "sts:AssumeRole"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "client_service_policy" {
+  name = "client_service_policy"
+  role = aws_iam_role.client_service_ec2_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      # Allow reading the .env file from S3
+      {
+        Effect : "Allow",
+        Action : [
+          "s3:GetObject"
+        ],
+        Resource : "arn:aws:s3:::client-service-environment-variables/.env"
+      },
+
+      # Allow full RDS access (read/write/modify/delete)
+      {
+        Effect : "Allow",
+        Action : "rds:*",
+        Resource : "*"
+      }
+    ]
+  })
+}
+
+
+resource "aws_iam_instance_profile" "client_service_profile" {
+  name = "client-service-instance-profile"
+  role = aws_iam_role.client_service_ec2_role.name
+}
+
+
 ########################
 # 2️⃣ Security Groups
 ########################
@@ -99,17 +147,56 @@ data "aws_ami" "ubuntu" {
 resource "aws_instance" "app" {
   ami                         = data.aws_ami.ubuntu.id
   instance_type               = "t3.micro"
-  subnet_id                   = var.public_subnet_ids[0]  # public subnet from VPC module
+  subnet_id                   = var.public_subnet_ids[0]
   vpc_security_group_ids      = [aws_security_group.ec2_sg.id]
   associate_public_ip_address = true
   key_name                    = "client-service-key"
 
+  iam_instance_profile = aws_iam_instance_profile.client_service_profile.name
+
   user_data = <<-EOF
     #!/bin/bash
-    apt update -y
-    apt install -y postgresql-client
-    echo "Hello from EC2, RDS endpoint is: ${aws_db_instance.postgres.address}" > /home/ubuntu/info.txt
-  EOF
+    set -e
 
-  tags = { Name = "client-service-ec2" }
+    # Install Docker & AWS CLI
+    apt-get update -y
+    apt-get install -y ca-certificates curl awscli docker.io
+
+    systemctl enable docker
+    systemctl start docker
+    usermod -aG docker ubuntu || true
+
+    # Fetch .env from S3 (uses instance role credentials)
+    aws s3 cp s3://client-service-environment-variables/.env /home/ubuntu/.env
+    chown ubuntu:ubuntu /home/ubuntu/.env
+
+    # Load env vars (GITHUB_USER, GITHUB_PAT)
+    set -a
+    source /home/ubuntu/.env
+    set +a
+
+    # Login to GHCR
+    echo "$GITHUB_PAT" | docker login ghcr.io -u "$GITHUB_USER" --password-stdin
+
+    # Pull image
+    docker pull ghcr.io/cs301-itsa/g4t2-clients-service:latest
+
+    # Ensure idempotency
+    docker rm -f clients-service || true
+
+    # Run container
+    docker run -d --name clients-service -p 8080:8080 \
+      -e DB_URL=jdbc:postgresql://${aws_db_instance.postgres.address}:5432/clientdb \
+      -e DB_USER=$DB_USER \
+      -e DB_PASS=$DB_PASS \
+      ghcr.io/cs301-itsa/g4t2-clients-service:latest
+
+    echo "Client service container started" > /var/log/client-service-init.log
+    EOF
+
+  tags = {
+    Name = "g4t2-clients-service-ec2"
+  }
 }
+
+

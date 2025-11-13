@@ -64,8 +64,8 @@ module "frontend-s3" {
   alb_dns_name = module.networking.alb_sg_id
   bucket_name = "g4t2-frontend-bucket"
   build_path  = "../../frontend/dist"
-  access_key = var.access_key
-  secret_key = var.secret_key
+  frontend_access_key = var.frontend_access_key
+  frontend_secret_key = var.frontend_secret_key
   environment = var.environment
   alb_dns_name = module.networking.alb_dns_name
   frontend_source_path = "../../frontend"

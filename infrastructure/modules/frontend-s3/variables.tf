@@ -35,17 +35,6 @@ variable "build_path" {
   default = "../../../frontend/dist"
 }
 
-variable "frontend_source_path" {
-  description = "Path to the frontend source code directory"
-  type        = string
-  default = "../../../frontend"
-}
-
-variable "alb_dns_name" {
-  description = "DNS name of the Application Load Balancer"
-  type        = string
-}
-
 variable "alb_dns_name" {
   description = "DNS name of the Application Load Balancer"
   type        = string

@@ -90,12 +90,14 @@ module "logging" {
   user_data     = var.user_data
 }
 
-# module "client_service" {
-#   source            = "../../modules/client-service"
-#   vpc_id            = module.vpc.vpc_id
-#   public_subnet_ids = module.vpc.public_subnet_ids
-#   private_subnet_ids= module.vpc.private_subnet_ids
-# }
+module "client_service" {
+  source            = "../../modules/client-service"
+  vpc_id            = module.vpc.vpc_id
+  public_subnet_ids = module.vpc.public_subnet_ids
+  private_subnet_ids= module.vpc.private_subnet_ids
+  client_service_access_key = var.client_service_access_key
+  client_service_secret_key = var.client_service_secret_key
+}
 
 # module "transaction-service" {
 #   source = "../../modules/transaction-service"

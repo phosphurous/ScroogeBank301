@@ -86,13 +86,13 @@ variable "ses_email" {
   type        = string
 }
 
-variable "secret_key" {
+variable "frontend_secret_key" {
   description = "AWS secret key"
   type        = string
   sensitive   = true
 }
 
-variable "access_key" {
+variable "frontend_access_key" {
   description = "AWS access key"
   type        = string
   sensitive   = true
