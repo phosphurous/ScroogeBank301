@@ -26,7 +26,7 @@ public class ClientController {
         this.clientService = clientService;
     }
 
-    @GetMapping("/")
+    @GetMapping("/api/client/health")
     public String getHello() {
         return "Hello, World!";
     }

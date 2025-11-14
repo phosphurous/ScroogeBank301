@@ -29,7 +29,7 @@ docker rm -f clients-service || true
 
 # Run container
 docker run -d --name clients-service -p 8080:8080 \
-    -e DB_URL=jdbc:postgresql://${aws_db_instance.postgres.address}:5432/clientdb \
+    -e DB_URL=jdbc:postgresql://${aws_db_instance}:5432/clientdb \
     -e DB_USER=$DB_USER \
     -e DB_PASS=$DB_PASS \
     ghcr.io/cs301-itsa/g4t2-clients-service:latest
