@@ -104,6 +104,23 @@ module "user-service" {
 #   eventbridge_api_key  = var.eventbridge_api_key
 # }
 
+module "chatbot-service" {
+  source        = "../modules/chatbot-service"
+  ami           = "ami-0609186b60570e9c9"
+  instance_type = "t3.micro"
+  tags = local.common_tags
+  env  = var.environment
+  vpc_id = module.vpc.vpc_id
+  frontend_domain = module.frontend-s3.website_url
+
+  client_service_domain = "https://client-example.com"
+
+  subnet_az1     = module.vpc.private_subnet_ids[0]
+  subnet_az2     = module.vpc.private_subnet_ids[1]
+  target_group_arn = module.networking.chatbot_tg_arn
+  alb_sg_id = module.networking.alb_sg_id
+}
+
 module "waf" {
   source = "../modules/waf"
   # to be replaced with api gateway arn

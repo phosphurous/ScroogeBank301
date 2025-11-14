@@ -36,7 +36,6 @@ module "networking" {
   vpc_id = module.vpc.vpc_id
   vpc_cidr_block = var.vpc_cidr_block
   environment = var.environment
-  depends_on = [module.vpc]
 }
 
 module "chatbot-service" {
@@ -46,7 +45,6 @@ module "chatbot-service" {
   tags = local.common_tags
   env  = var.environment
   vpc_id = module.vpc.vpc_id
-  # frontend_domain = module.frontend-s3.cloudfront_url
   frontend_domain = "https://frontend-example.com"
   client_service_domain = "https://client-example.com"
 

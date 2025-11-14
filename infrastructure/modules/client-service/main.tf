@@ -1,5 +1,5 @@
 resource "aws_iam_role" "client_service_ec2_role" {
-  name = "client-service-ec2-role"
+  name = "client-service-ec2-role-prod"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -41,7 +41,7 @@ resource "aws_iam_role_policy" "client_service_policy" {
 
 
 resource "aws_iam_instance_profile" "client_service_profile" {
-  name = "client-service-instance-profile"
+  name = "client-service-instance-profile-prod"
   role = aws_iam_role.client_service_ec2_role.name
 }
 
@@ -151,7 +151,7 @@ locals {
 }
 
 resource "aws_launch_template" "client_service" {
-  name_prefix   = "user-service-"
+  name_prefix   = "client-service-"
   key_name = "ec2-access"
   image_id      = data.aws_ami.ubuntu.id
   instance_type = "t3.micro"
