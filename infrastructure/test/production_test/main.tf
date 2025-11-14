@@ -93,41 +93,45 @@ module "logging" {
 module "client_service" {
   source            = "../../modules/client-service"
   vpc_id            = module.vpc.vpc_id
-  public_subnet_ids = module.vpc.public_subnet_ids
+  # public_subnet_ids = module.vpc.public_subnet_ids
   private_subnet_ids= module.vpc.private_subnet_ids
+  target_group_arn = module.networking.clients_tg_arn
+  alb_sg_id = module.networking.alb_sg_id
   client_service_access_key = var.client_service_access_key
   client_service_secret_key = var.client_service_secret_key
 }
 
-# module "transaction-service" {
-#   source = "../../modules/transaction-service"
+module "transaction-service" {
+  source = "../../modules/transaction-service"
   
-#   # EC2 configuration
-#   instance_type = var.instance_type
+  # EC2 configuration
+  instance_type = var.instance_type
   
-#   # GHCR/Docker configuration
-#   github_username  = var.github_username
-#   github_token     = var.github_token
+  # GHCR/Docker configuration
+  github_username  = var.github_username
+  github_token     = var.github_token
   
-#   # Database credentials
-#   db_username = var.db_username
-#   db_password = var.db_password
+  # Database credentials
+  db_username = var.db_username
+  db_password = var.db_password
   
-#   # Tags and environment
-#   tags = local.common_tags
-#   env  = var.environment
+  # Tags and environment
+  tags = local.common_tags
+  env  = var.environment
 
-#   vpc_id = module.vpc.vpc_id
+  vpc_id = module.vpc.vpc_id
 
-# # put in public subnet only for testing
-#   #subnet_az1     = module.vpc.public_subnet_ids[0]
-#   #subnet_az2     = module.vpc.public_subnet_ids[1]
-
-#   subnet_az1       = module.vpc.private_subnet_ids[0]
-#   subnet_az2       = module.vpc.private_subnet_ids[1]
-#   target_group_arn = module.networking.transactions_tg_arn
-#   alb_sg_id        = module.networking.alb_sg_id
-
-#   depends_on = [module.networking]
+  # put in public subnet only for testing
+  # subnet_az1     = module.vpc.public_subnet_ids[0]
+  # subnet_az2     = module.vpc.public_subnet_ids[1]
   
-# }
+  subnet_az1       = module.vpc.private_subnet_ids[0]
+  subnet_az2       = module.vpc.private_subnet_ids[1]
+  target_group_arn = module.networking.transactions_tg_arn
+  alb_sg_id        = module.networking.alb_sg_id
+
+  api_gateway_endpoint = module.networking.api_gateway_endpoint
+  eventbridge_api_key  = var.eventbridge_api_key
+
+  depends_on = [module.networking]
+}
