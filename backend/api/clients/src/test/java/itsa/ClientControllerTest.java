@@ -65,7 +65,7 @@ class ClientControllerTest {
 
     @Test
     void getHello_shouldReturnHelloWorld() throws Exception {
-        mockMvc.perform(get("/"))
+        mockMvc.perform(get("/api/client/health"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Hello, World!"));
     }

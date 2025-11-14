@@ -61,6 +61,27 @@ public class SecurityConfig {
 
     @Bean
     JwtDecoder jwtDecoder(Environment env) {
+        boolean mockJwt = env.getProperty("app.security.mock-jwt", Boolean.class, false);
+
+        if (mockJwt) {
+            // MOCK MODE: accept any token string and fabricate a Jwt
+            return token -> {
+                Map<String, Object> claims = new HashMap<>();
+                claims.put("sub", "mock-user-id");
+                claims.put("username", "mock-user");
+                claims.put("cognito:groups", List.of("Admin")); // so you get ROLE_Admin from your converter
+
+                var now = java.time.Instant.now();
+
+                return Jwt.withTokenValue(token != null ? token : "mock-token")
+                        .header("alg", "none")
+                        .issuedAt(now)
+                        .expiresAt(now.plusSeconds(3600))
+                        .claims(c -> c.putAll(claims))
+                        .build();
+            };
+        }
+        
         String issuer = env.getProperty("spring.security.oauth2.resourceserver.jwt.issuer-uri");
         // String jwks = env.getProperty("spring.security.oauth2.resourceserver.jwt.jwk-set-uri");
         String expectedAudience = env.getProperty("app.auth.expected-audience");
