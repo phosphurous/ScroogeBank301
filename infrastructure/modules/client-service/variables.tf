@@ -19,3 +19,15 @@ variable "alb_sg_id" {
   description = "id of alb's security group"
   type        = string
 }
+
+variable "client_service_access_key" {
+  description = "AWS access key for client service"
+  type = string
+  sensitive = true
+}
+
+variable "client_service_secret_key" {
+  description = "AWS secrets key for client service"
+  type = string
+  sensitive = true
+}

@@ -1,10 +1,10 @@
-variable "secret_key" {
+variable "frontend_secret_key" {
   description = "AWS secret key"
   type        = string
   sensitive   = true
 }
 
-variable "access_key" {
+variable "frontend_access_key" {
   description = "AWS access key"
   type        = string
   sensitive   = true
@@ -32,7 +32,7 @@ variable "bucket_name" {
 variable "build_path" {
   description = "Path to the frontend build directory (e.g., ./frontend/out or ./frontend/.next)"
   type        = string
-  default     = "../../frontend/dist"
+  default = "../../../frontend/dist"
 }
 
 variable "alb_dns_name" {

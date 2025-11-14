@@ -11,6 +11,8 @@ terraform {
 
 provider "aws" {
   region = "ap-southeast-1"
+  access_key = var.client_service_access_key
+  secret_key = var.client_service_secret_key
 }
 
 ############################
@@ -151,6 +153,8 @@ module "client_service" {
   vpc_id             = aws_vpc.main.id
   public_subnet_ids  = [aws_subnet.public_a.id, aws_subnet.public_b.id]
   private_subnet_ids = [aws_subnet.private_a.id, aws_subnet.private_b.id]
+  client_service_access_key = var.client_service_access_key
+  client_service_secret_key = var.client_service_secret_key
 
   # If your module has other required vars (db username/password, etc.),
   # set them here instead of hardcoding in the module.
