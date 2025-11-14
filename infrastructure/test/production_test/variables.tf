@@ -159,3 +159,9 @@ variable "client_service_secret_key" {
   type = string
   sensitive = true
 }
+
+variable "eventbridge_api_key" {
+  description = "API key for EventBridge authentication"
+  type        = string
+  sensitive   = true
+}

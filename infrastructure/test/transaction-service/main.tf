@@ -61,9 +61,9 @@ module "transaction-service" {
 
   vpc_id = module.vpc.vpc_id
 
-# put in public subnet only for testing
-  #subnet_az1     = module.vpc.public_subnet_ids[0]
-  #subnet_az2     = module.vpc.public_subnet_ids[1]
+  # put in public subnet only for testing
+  # subnet_az1     = module.vpc.public_subnet_ids[0]
+  # subnet_az2     = module.vpc.public_subnet_ids[1]
   
   subnet_az1       = module.vpc.private_subnet_ids[0]
   subnet_az2       = module.vpc.private_subnet_ids[1]
