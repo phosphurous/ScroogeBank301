@@ -93,8 +93,10 @@ module "logging" {
 module "client_service" {
   source            = "../../modules/client-service"
   vpc_id            = module.vpc.vpc_id
-  public_subnet_ids = module.vpc.public_subnet_ids
+  # public_subnet_ids = module.vpc.public_subnet_ids
   private_subnet_ids= module.vpc.private_subnet_ids
+  target_group_arn = module.networking.clients_tg_arn
+  alb_sg_id = module.networking.alb_sg_id
   client_service_access_key = var.client_service_access_key
   client_service_secret_key = var.client_service_secret_key
 }
