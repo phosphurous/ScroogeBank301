@@ -2,6 +2,10 @@ output "users_tg_arn" {
   value = aws_lb_target_group.users_tg.arn
 }
 
+output "clients_tg_arn" {
+  value = aws_lb_target_group.clients_tg.arn
+}
+
 output "transactions_tg_arn" {
   value = aws_lb_target_group.transactions_tg.arn
 }

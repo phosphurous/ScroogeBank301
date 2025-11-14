@@ -63,11 +63,11 @@ resource "aws_security_group" "ec2_sg" {
   }
 
   ingress {
-    description = "App HTTP (8080)"
+    description = "Allow ALB"
     from_port   = 8080
     to_port     = 8080
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    security_groups = [var.alb_sg_id]
   }
 
   egress {
@@ -144,59 +144,49 @@ data "aws_ami" "ubuntu" {
   }
 }
 
-resource "aws_instance" "app" {
-  ami                         = data.aws_ami.ubuntu.id
-  instance_type               = "t3.micro"
-  subnet_id                   = var.public_subnet_ids[0]
-  vpc_security_group_ids      = [aws_security_group.ec2_sg.id]
-  associate_public_ip_address = true
-  key_name                    = "client-service-key"
-
-  iam_instance_profile = aws_iam_instance_profile.client_service_profile.name
-
-  user_data = <<-EOF
-    #!/bin/bash
-    set -e
-
-    # Install Docker & AWS CLI
-    apt-get update -y
-    apt-get install -y ca-certificates curl awscli docker.io
-
-    systemctl enable docker
-    systemctl start docker
-    usermod -aG docker ubuntu || true
-
-    # Fetch .env from S3 (uses instance role credentials)
-    aws s3 cp s3://client-service-environment-variables/.env /home/ubuntu/.env
-    chown ubuntu:ubuntu /home/ubuntu/.env
-
-    # Load env vars (GITHUB_USER, GITHUB_PAT)
-    set -a
-    source /home/ubuntu/.env
-    set +a
-
-    # Login to GHCR
-    echo "$GITHUB_PAT" | docker login ghcr.io -u "$GITHUB_USER" --password-stdin
-
-    # Pull image
-    docker pull ghcr.io/cs301-itsa/g4t2-clients-service:latest
-
-    # Ensure idempotency
-    docker rm -f clients-service || true
-
-    # Run container
-    docker run -d --name clients-service -p 8080:8080 \
-      -e DB_URL=jdbc:postgresql://${aws_db_instance.postgres.address}:5432/clientdb \
-      -e DB_USER=$DB_USER \
-      -e DB_PASS=$DB_PASS \
-      ghcr.io/cs301-itsa/g4t2-clients-service:latest
-
-    echo "Client service container started" > /var/log/client-service-init.log
-    EOF
-
-  tags = {
-    Name = "g4t2-clients-service-ec2"
-  }
+locals {
+  userdata = templatefile("${path.module}/userdata.sh",{
+    aws_db_instance = aws_db_instance.postgres.address
+  })
 }
 
+resource "aws_launch_template" "client_service" {
+  name_prefix   = "user-service-"
+  key_name = "ec2-access"
+  image_id      = data.aws_ami.ubuntu.id
+  instance_type = "t3.micro"
+  vpc_security_group_ids = [aws_security_group.ec2_sg.id]
+  iam_instance_profile {
+    name = aws_iam_instance_profile.client_service_profile.name
+  }
+  user_data = base64encode(local.userdata)
+}
 
+resource "aws_autoscaling_group" "client_service" {
+  name                      = "client-service-asg"
+  max_size                  = 2
+  min_size                  = 1
+  desired_capacity          = 1
+  launch_template {
+    id      = aws_launch_template.client_service.id
+    version = "$Latest"
+  }
+
+  vpc_zone_identifier = var.private_subnet_ids
+  target_group_arns = [var.target_group_arn]
+
+  # Optional health checks & termination policies
+  health_check_type         = "ELB"
+  health_check_grace_period = 300
+  force_delete              = true
+  wait_for_capacity_timeout = "0"
+
+  tag {
+    key                 = "Name"
+    value               = "client-service"
+    propagate_at_launch = true
+  }
+
+# plus your other tags
+
+}
