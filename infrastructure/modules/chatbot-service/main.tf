@@ -20,9 +20,35 @@ resource "aws_security_group" "chatbot_sg" {
   }
 }
 
+resource "aws_iam_role" "chatbot_ec2_role" {
+  name = "ChatbotServiceEC2S3ReadRoleProd" # This is the name your profile expects
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Action    = "sts:AssumeRole"
+      Effect    = "Allow"
+      Principal = { Service = "ec2.amazonaws.com" }
+    }]
+  })
+}
+
+# 2. CREATE THE POLICY (the "permission slip")
+resource "aws_iam_role_policy" "s3_read_policy" {
+  name = "ChatbotS3ReadAccessPolicy"
+  role = aws_iam_role.chatbot_ec2_role.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Action   = ["s3:GetObject"]
+      Effect   = "Allow"
+      Resource = "arn:aws:s3:::chatbot-service-environment-variables/.env"
+    }]
+  })
+}
+
 resource "aws_iam_instance_profile" "chatbot_ec2_profile" {
-  name = "ChatbotEC2InstanceProfile"
-  role = "ChatbotServiceEC2S3ReadRole"
+  name = "ChatbotEC2InstanceProfileProd"
+  role = "ChatbotServiceEC2S3ReadRoleProd"
 }
 
 locals {

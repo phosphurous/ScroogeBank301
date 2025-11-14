@@ -8,7 +8,7 @@ resource "aws_wafv2_web_acl" "waf" {
 
   visibility_config {
     cloudwatch_metrics_enabled = true
-    metric_name                = "web-acl"
+    metric_name                = "web-acl-rule"
     sampled_requests_enabled   = true
   }
 
@@ -39,7 +39,7 @@ resource "aws_wafv2_web_acl" "waf" {
   }
 
   rule {
-    name     = "aws-managed-rule"
+    name     = "aws-managed"
     priority = 1
 
     override_action {
@@ -77,7 +77,7 @@ resource "aws_wafv2_web_acl" "waf" {
 
     visibility_config {
       cloudwatch_metrics_enabled = false
-      metric_name                = "web-acl"
+      metric_name                = "aws-managed-rule"
       sampled_requests_enabled   = false
     }
   }

@@ -14,7 +14,7 @@ provider "aws" {
 }
 
 resource "aws_iam_role" "client_service_ec2_role" {
-  name = "client-service-ec2-role"
+  name = "client-service-ec2-role-prod"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

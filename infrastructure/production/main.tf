@@ -111,7 +111,7 @@ module "chatbot-service" {
   tags = local.common_tags
   env  = var.environment
   vpc_id = module.vpc.vpc_id
-  frontend_domain = module.frontend-s3.cloudfront_url
+  frontend_domain = module.frontend-s3.website_url
 
   client_service_domain = "https://client-example.com"
 
@@ -119,7 +119,6 @@ module "chatbot-service" {
   subnet_az2     = module.vpc.private_subnet_ids[1]
   target_group_arn = module.networking.chatbot_tg_arn
   alb_sg_id = module.networking.alb_sg_id
-  api_gateway_endpoint = module.networking.api_gateway_endpoint
 }
 
 module "waf" {
