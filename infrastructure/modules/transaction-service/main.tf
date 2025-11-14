@@ -3,6 +3,7 @@ module "ec2" {
   
   vpc_id           = var.vpc_id
   subnet_az1       = var.subnet_az1
+  subnet_az2       = var.subnet_az2
   alb_sg_id        = var.alb_sg_id
   instance_type    = var.instance_type
   github_username  = var.github_username
@@ -16,6 +17,7 @@ module "ec2" {
   db_password = var.db_password
 
   eventbridge_api_key = var.eventbridge_api_key
+  target_group_arn = var.target_group_arn
 
   depends_on = [module.rds]
 }
@@ -34,11 +36,11 @@ module "rds" {
   subnet_az2  = var.subnet_az2
 }
 
-resource "aws_lb_target_group_attachment" "transaction" {
-  target_group_arn = var.target_group_arn
-  target_id        = module.ec2.instance_id 
-  port             = 8080
-}
+# resource "aws_lb_target_group_attachment" "transaction" {
+#   target_group_arn = var.target_group_arn
+#   target_id        = module.ec2.instance_id 
+#   port             = 8080
+# }
 
 # -------------------------------
 #      EventBridge IAM Role

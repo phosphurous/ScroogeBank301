@@ -70,6 +70,11 @@ variable "subnet_az1" {
   type        = string
 }
 
+variable "subnet_az2" {
+  description = "Private subnet ID for AZ2"
+  type        = string
+}
+
 variable "alb_sg_id" {
   description = "ALB security group ID"
   type        = string
@@ -79,4 +84,9 @@ variable "eventbridge_api_key" {
   description = "API key for EventBridge authentication"
   type        = string
   sensitive   = true
+}
+
+variable "target_group_arn" {
+  description = "ARN of the ALB target group"
+  type        = string
 }

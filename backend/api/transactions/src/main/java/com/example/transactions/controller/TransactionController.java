@@ -1,6 +1,7 @@
 package com.example.transactions.controller;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -106,7 +107,7 @@ public class TransactionController {
 
     // GET by transaction ID
     @GetMapping("/{id}")
-    public ResponseEntity<Transaction> getById(@PathVariable Integer id) {
+    public ResponseEntity<Transaction> getById(@PathVariable UUID id) {
         return repository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -123,7 +124,7 @@ public class TransactionController {
 
     // PUT update transaction
     @PutMapping("/{id}")
-    public ResponseEntity<Transaction> update(@PathVariable Integer id, @RequestBody Transaction transaction) {
+    public ResponseEntity<Transaction> update(@PathVariable UUID id, @RequestBody Transaction transaction) {
         return repository.findById(id)
                 .map(existing -> {
                     if (transaction.getClientId() != null) {
@@ -151,7 +152,7 @@ public class TransactionController {
 
     // DELETE transaction
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Integer id) {
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
         if (!repository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }

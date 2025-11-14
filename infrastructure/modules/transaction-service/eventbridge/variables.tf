@@ -1,7 +1,3 @@
-#variable "ec2_private_ip" {
-#  type = string
-#}
-
 variable "eventbridge_role_arn" {
   type        = string
   description = "ARN of manually created EventBridge IAM role"

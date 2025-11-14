@@ -3,9 +3,12 @@ package itsa;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import itsa.security.TestSecurityConfig;
+import org.springframework.context.annotation.Import;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -18,6 +21,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ClientController.class)
+@AutoConfigureMockMvc(addFilters = false) 
+@Import(TestSecurityConfig.class)
 class ClientControllerTest {
 
     @Autowired
@@ -39,7 +44,7 @@ class ClientControllerTest {
         testClient.setFirstName("John");
         testClient.setLastName("Doe");
         testClient.setDob(new Date(946684800000L)); // 2000-01-01
-        testClient.setGender("Male");
+        testClient.setGender("Male");  // male
         testClient.setEmail("john.doe@example.com");
         testClient.setCountryCode("+65");
         testClient.setPhoneNo("12345678");

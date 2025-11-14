@@ -28,6 +28,8 @@ module "client_service" {
   vpc_id            = module.vpc.vpc_id
   public_subnet_ids = module.vpc.public_subnet_ids
   private_subnet_ids= module.vpc.private_subnet_ids
+  client_service_access_key = var.client_service_access_key
+  client_service_secret_key = var.client_service_secret_key
 }
 
 #module "lambda_alert" {
@@ -38,11 +40,10 @@ module "client_service" {
 module "frontend-s3" {
   source="../modules/frontend-s3"
   # count = 0 #skip
-
   bucket_name = "g4t2-frontend-bucket"
   build_path  = "../../frontend/dist"
-  access_key = var.access_key
-  secret_key = var.secret_key
+  frontend_access_key = var.frontend_access_key
+  frontend_secret_key = var.frontend_secret_key
   environment = var.environment
   alb_dns_name = module.networking.alb_dns_name
   frontend_source_path = "../../frontend"
@@ -124,4 +125,14 @@ module "waf" {
   source = "../modules/waf"
   # to be replaced with api gateway arn
   alb_arn = module.networking.alb_arn
+}
+
+module "monitoring" {
+  source = "../modules/monitoring"
+  
+  teams_webhook_url       = var.teams_webhook_url
+
+  asg_name              = module.transaction-service.asg_name
+  scale_up_policy_arn   = module.transaction-service.scale_up_policy_arn
+  scale_down_policy_arn = module.transaction-service.scale_down_policy_arn
 }
