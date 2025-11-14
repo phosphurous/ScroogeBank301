@@ -36,7 +36,6 @@ module "networking" {
   vpc_id = module.vpc.vpc_id
   vpc_cidr_block = var.vpc_cidr_block
   environment = var.environment
-  depends_on = [module.vpc]
 }
 
 module "chatbot-service" {
@@ -56,5 +55,4 @@ module "chatbot-service" {
   subnet_az2     = module.vpc.private_subnet_ids[1]
   target_group_arn = module.networking.chatbot_tg_arn
   alb_sg_id = module.networking.alb_sg_id
-  api_gateway_endpoint = module.networking.api_gateway_endpoint
 }

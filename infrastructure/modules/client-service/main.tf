@@ -151,7 +151,7 @@ locals {
 }
 
 resource "aws_launch_template" "client_service" {
-  name_prefix   = "user-service-"
+  name_prefix   = "client-service-"
   key_name = "ec2-access"
   image_id      = data.aws_ami.ubuntu.id
   instance_type = "t3.micro"
