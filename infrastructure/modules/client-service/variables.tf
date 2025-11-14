@@ -9,3 +9,13 @@ variable "public_subnet_ids" {
 variable "private_subnet_ids" {
   type = list(string)
 }
+
+variable "target_group_arn" {
+  description = "arn of target group for clients"
+  type        = string
+}
+
+variable "alb_sg_id" {
+  description = "id of alb's security group"
+  type        = string
+}

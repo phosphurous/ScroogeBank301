@@ -28,6 +28,8 @@ module "client_service" {
   vpc_id            = module.vpc.vpc_id
   public_subnet_ids = module.vpc.public_subnet_ids
   private_subnet_ids= module.vpc.private_subnet_ids
+  target_group_arn = module.networking.clients_tg_arn
+  alb_sg_id = module.networking.alb_sg_id
 }
 
 #module "lambda_alert" {
