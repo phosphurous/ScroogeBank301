@@ -174,8 +174,8 @@ resource "aws_launch_template" "client_service" {
 resource "aws_autoscaling_group" "client_service" {
   name                      = "client-service-asg"
   max_size                  = 3
-  min_size                  = 2
-  desired_capacity          = 2
+  min_size                  = 1
+  desired_capacity          = 1
   launch_template {
     id      = aws_launch_template.client_service.id
     version = "$Latest"
@@ -200,20 +200,20 @@ resource "aws_autoscaling_group" "client_service" {
 
 }
 
-resource "aws_autoscaling_policy" "client_cpu_target" {
-  name                   = "client-service-cpu-target"
+# Scale-up policy (triggered by high CPU alarm)
+resource "aws_autoscaling_policy" "client_scale_up" {
+  name = "client-service-scale-up"
   autoscaling_group_name = aws_autoscaling_group.client_service.name
-  policy_type            = "TargetTrackingScaling"
+  adjustment_type = "ChangeInCapacity"
+  scaling_adjustment = 1 # add 1 instance
+  cooldown = 300 # 5 minutes
+}
 
-  target_tracking_configuration {
-    predefined_metric_specification {
-      predefined_metric_type = "ASGAverageCPUUtilization"
-    }
-
-    # Aim to keep average CPU at ~50%
-    target_value = 50
-
-    # allow scale in as well as scale out
-    disable_scale_in = false
-  }
+# Scale-down policy (triggered by low CPU alarm)
+resource "aws_autoscaling_policy" "client_scale_down" {
+  name = "client-service-scale-down"
+  autoscaling_group_name = aws_autoscaling_group.client_service.name
+  adjustment_type = "ChangeInCapacity"
+  scaling_adjustment = -1 # remove 1 instance
+  cooldown = 300 # 5 minutes
 }
