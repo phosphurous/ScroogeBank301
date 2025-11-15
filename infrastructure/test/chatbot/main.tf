@@ -56,3 +56,13 @@ module "chatbot-service" {
   target_group_arn = module.networking.chatbot_tg_arn
   alb_sg_id = module.networking.alb_sg_id
 }
+
+module "cloudwatch_chatbot" {
+  source = "../../modules/monitoring"
+  teams_webhook_url = var.teams_webhook_url
+
+  # --- Get these values from your new chatbot_service module's outputs ---
+  asg_name = module.chatbot-service.asg_name
+  scale_up_policy_arn = module.chatbot-service.scale_up_policy_arn
+  scale_down_policy_arn = module.chatbot-service.scale_down_policy_arn
+}

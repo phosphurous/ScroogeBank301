@@ -45,9 +45,8 @@ module "user-service" {
   environment = var.environment
   admin_email = var.admin_email
   admin_default_password=var.admin_default_password
-  # frontend_domain = module.frontend-s3.cloudfront_url
-  frontend_domain = "https://example.com"
-  ami         = "ami-df5de72bdb3b"
+  frontend_domain = module.frontend-s3.website_url
+  ami         = "ami-0827b3068f1548bf6"
   instance_type = "t3.micro"
   vpc_id = module.vpc.vpc_id
 
@@ -134,4 +133,43 @@ module "transaction-service" {
   eventbridge_api_key  = var.eventbridge_api_key
 
   depends_on = [module.networking]
+}
+
+module "chatbot-service" {
+  source        = "../../modules/chatbot-service"
+  ami           = "ami-0609186b60570e9c9"
+  instance_type = "t3.micro"
+  tags = local.common_tags
+  env  = var.environment
+  vpc_id = module.vpc.vpc_id
+  frontend_domain = "https://frontend-example.com"
+  client_service_domain = "https://client-example.com"
+
+  # put in public subnet only for testing
+  # subnet_az1     = module.vpc.public_subnet_ids[0]
+  # subnet_az2     = module.vpc.public_subnet_ids[1]
+  subnet_az1     = module.vpc.private_subnet_ids[0]
+  subnet_az2     = module.vpc.private_subnet_ids[1]
+  target_group_arn = module.networking.chatbot_tg_arn
+  alb_sg_id = module.networking.alb_sg_id
+}
+
+module "cloudwatch_chatbot" {
+  source = "../../modules/monitoring"
+  teams_webhook_url = var.teams_webhook_url
+
+  # --- Get these values from your new chatbot_service module's outputs ---
+  asg_name = module.chatbot-service.asg_name
+  scale_up_policy_arn = module.chatbot-service.scale_up_policy_arn
+  scale_down_policy_arn = module.chatbot-service.scale_down_policy_arn
+}
+
+module "cloudwatch_transaction" {
+  source = "../modules/monitoring"
+  
+  teams_webhook_url       = var.teams_webhook_url
+
+  asg_name              = module.transaction-service.asg_name
+  scale_up_policy_arn   = module.transaction-service.scale_up_policy_arn
+  scale_down_policy_arn = module.transaction-service.scale_down_policy_arn
 }

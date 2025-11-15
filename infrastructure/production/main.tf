@@ -23,23 +23,12 @@ module "networking" {
   environment = var.environment
 }
 
-module "client_service" {
-  source            = "../modules/client-service"
-  vpc_id            = module.vpc.vpc_id
-  private_subnet_ids= module.vpc.private_subnet_ids
-  target_group_arn = module.networking.clients_tg_arn
-  alb_sg_id = module.networking.alb_sg_id
-  client_service_access_key = var.client_service_access_key
-  client_service_secret_key = var.client_service_secret_key
-  clientdb_username = var.clientdb_username
-  clientdb_password = var.clientdb_password
-}
-
 #module "lambda_alert" {
 #  source = "../modules/lambdaAlert"
 #  teams_webhook_url = var.teams_webhook_url
 #}
 
+# -- FRONTEND -- 
 module "frontend-s3" {
   source="../modules/frontend-s3"
   # count = 0 #skip
@@ -48,14 +37,15 @@ module "frontend-s3" {
   frontend_access_key = var.frontend_access_key
   frontend_secret_key = var.frontend_secret_key
   environment = var.environment
-  alb_dns_name = module.networking.alb_dns_name
+  # alb_dns_name = module.networking.alb_dns_name
+  alb_dns_name = module.networking.api_gateway_endpoint
   frontend_source_path = "../../frontend"
 }
 
-
+# -- LOGGING --
 module "SQS" {
   source = "../modules/sqs"
-  queue_name = "transaction-queue"
+  queue_name = var.queue_name
 }
 
 module "SES" {
@@ -65,6 +55,7 @@ module "SES" {
   ses_email  = var.ses_email
 }
 
+# -- USER SERVICE --
 module "user-service" {
   source = "../modules/user-service"
   common_tags = local.common_tags
@@ -81,31 +72,65 @@ module "user-service" {
   alb_sg_id = module.networking.alb_sg_id
 }
 
+# -- CLIENT SERVICE --
+module "client_service" {
+  source            = "../modules/client-service"
+  vpc_id            = module.vpc.vpc_id
+  private_subnet_ids= module.vpc.private_subnet_ids
+  target_group_arn = module.networking.clients_tg_arn
+  alb_sg_id = module.networking.alb_sg_id
+  client_service_access_key = var.client_service_access_key
+  client_service_secret_key = var.client_service_secret_key
+  clientdb_username = var.clientdb_username
+  clientdb_password = var.clientdb_password
+}
 
-# module "transaction-service" {
-#   source = "../modules/transaction-service"
+# -- TRANSACTION SERVICE --
+module "transaction-service" {
+  source = "../modules/transaction-service"
   
-#   # EC2 configuration
-#   instance_type = var.instance_type
-#   # GHCR/Docker configuration
-#   github_username  = var.github_username
-#   github_token     = var.github_token
-#   # Database credentials
-#   db_username = var.db_username
-#   db_password = var.db_password
-#   # Tags and environment
-#   tags = local.common_tags
-#   env  = var.environment
+  # EC2 configuration
+  instance_type = var.instance_type
+  
+  # GHCR/Docker configuration
+  github_username  = var.github_username
+  github_token     = var.github_token
+  
+  # Database credentials
+  db_username = var.db_username
+  db_password = var.db_password
+  
+  # Tags and environment
+  tags = local.common_tags
+  env  = var.environment
 
-#   vpc_id = module.vpc.vpc_id
-#   subnet_az1       = module.vpc.private_subnet_ids[0]
-#   subnet_az2       = module.vpc.private_subnet_ids[1]
-#   target_group_arn = module.networking.transactions_tg_arn
-#   alb_sg_id        = module.networking.alb_sg_id
-#   api_gateway_endpoint = module.networking.api_gateway_endpoint
-#   eventbridge_api_key  = var.eventbridge_api_key
-# }
+  vpc_id = module.vpc.vpc_id
 
+  # put in public subnet only for testing
+  # subnet_az1     = module.vpc.public_subnet_ids[0]
+  # subnet_az2     = module.vpc.public_subnet_ids[1]
+  
+  subnet_az1       = module.vpc.private_subnet_ids[0]
+  subnet_az2       = module.vpc.private_subnet_ids[1]
+  target_group_arn = module.networking.transactions_tg_arn
+  alb_sg_id        = module.networking.alb_sg_id
+
+  api_gateway_endpoint = module.networking.api_gateway_endpoint
+  eventbridge_api_key  = var.eventbridge_api_key
+
+  depends_on = [module.networking]
+}
+
+module "cloudwatch_transaction" {
+  source = "../modules/monitoring"
+  teams_webhook_url       = var.teams_webhook_url
+
+  asg_name              = module.transaction-service.asg_name
+  scale_up_policy_arn   = module.transaction-service.scale_up_policy_arn
+  scale_down_policy_arn = module.transaction-service.scale_down_policy_arn
+}
+
+# -- CHATBOT SERVICE -- 
 module "chatbot-service" {
   source        = "../modules/chatbot-service"
   ami           = "ami-0609186b60570e9c9"
@@ -123,18 +148,17 @@ module "chatbot-service" {
   alb_sg_id = module.networking.alb_sg_id
 }
 
+module "cloudwatch_chatbot" {
+  source = "../modules/monitoring"
+  teams_webhook_url = var.teams_webhook_url
+
+  asg_name = module.chatbot-service.asg_name
+  scale_up_policy_arn = module.chatbot-service.scale_up_policy_arn
+  scale_down_policy_arn = module.chatbot-service.scale_down_policy_arn
+}
+
 # module "waf" {
 #   source = "../modules/waf"
 #   # to be replaced with api gateway arn
 #   resource_arn = module.networking.api_gateway_stage_arn
-# }
-
-# module "monitoring" {
-#   source = "../modules/monitoring"
-  
-#   teams_webhook_url       = var.teams_webhook_url
-
-#   asg_name              = module.transaction-service.asg_name
-#   scale_up_policy_arn   = module.transaction-service.scale_up_policy_arn
-#   scale_down_policy_arn = module.transaction-service.scale_down_policy_arn
 # }
