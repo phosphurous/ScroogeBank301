@@ -37,7 +37,7 @@ module "frontend-s3" {
   frontend_access_key = var.frontend_access_key
   frontend_secret_key = var.frontend_secret_key
   environment = var.environment
-  alb_dns_name = module.networking.api_gateway_endpoint # ??
+  alb_dns_name = module.networking.api_gateway_endpoint
 }
 
 # -- LOGGING --
