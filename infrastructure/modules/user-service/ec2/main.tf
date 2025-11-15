@@ -1,15 +1,15 @@
 resource "aws_security_group" "user_service_sg" {
   name        = "user-service-sg"
-  description = "Allow HTTP and SSH"
+  description = "Allow ALB"
   vpc_id      = var.vpc_id
-  ingress {
-    description = "Allow SSH from your IP"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"] 
-  }
 
+  # ingress {
+  #   description = "Allow SSH from your IP"
+  #   from_port   = 22
+  #   to_port     = 22
+  #   protocol    = "tcp"
+  #   cidr_blocks = ["0.0.0.0/0"] 
+  # }
   ingress {
     description = "Allow ALB"
     from_port   = 8080
@@ -129,8 +129,8 @@ resource "aws_launch_template" "user_service" {
 resource "aws_autoscaling_group" "user_service" {
   name                      = "user-service-asg"
   max_size                  = var.max_size
-  min_size                  = 1
-  desired_capacity          = 1
+  min_size                  = 2
+  desired_capacity          = 2
   launch_template {
     id      = aws_launch_template.user_service.id
     version = "$Latest"

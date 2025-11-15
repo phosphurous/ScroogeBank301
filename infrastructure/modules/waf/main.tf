@@ -34,18 +34,13 @@ resource "aws_wafv2_web_acl" "waf" {
     visibility_config {
     cloudwatch_metrics_enabled = true
     metric_name                = "rate-limit-rule"
-    sampled_requests_enabled   = false
+    sampled_requests_enabled   = true
     }
   }
 
   rule {
     name     = "aws-managed"
     priority = 1
-
-    override_action {
-      count {}
-    }
-
     statement {
       managed_rule_group_statement {
         name        = "AWSManagedRulesCommonRuleSet"
@@ -56,29 +51,15 @@ resource "aws_wafv2_web_acl" "waf" {
             count {}
           }
 
-          name = "SizeRestrictions_QUERYSTRING"
-        }
-
-        rule_action_override {
-          action_to_use {
-            count {}
-          }
-
           name = "NoUserAgent_HEADER"
-        }
-
-        scope_down_statement {
-          geo_match_statement {
-            country_codes = ["US", "NL"]
-          }
         }
       }
     }
 
     visibility_config {
-      cloudwatch_metrics_enabled = false
+      cloudwatch_metrics_enabled = true
       metric_name                = "aws-managed-rule"
-      sampled_requests_enabled   = false
+      sampled_requests_enabled   = true
     }
   }
 }
