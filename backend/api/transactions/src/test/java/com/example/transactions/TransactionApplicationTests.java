@@ -31,7 +31,10 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 
+import com.example.transactions.security.TestSecurityConfig;
 import com.example.transactions.controller.TransactionController;
 import com.example.transactions.messaging.EmailService;
 import com.example.transactions.messaging.TransactionEventPublisher;
@@ -43,6 +46,8 @@ import com.example.transactions.service.TransactionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @WebMvcTest(TransactionController.class)
+@Import(TestSecurityConfig.class)
+@AutoConfigureMockMvc(addFilters = false)
 class TransactionControllerTest {
 
     @Autowired

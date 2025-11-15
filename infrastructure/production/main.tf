@@ -26,8 +26,9 @@ module "networking" {
 module "client_service" {
   source            = "../modules/client-service"
   vpc_id            = module.vpc.vpc_id
-  public_subnet_ids = module.vpc.public_subnet_ids
   private_subnet_ids= module.vpc.private_subnet_ids
+  target_group_arn = module.networking.clients_tg_arn
+  alb_sg_id = module.networking.alb_sg_id
   client_service_access_key = var.client_service_access_key
   client_service_secret_key = var.client_service_secret_key
 }
@@ -79,28 +80,45 @@ module "user-service" {
 }
 
 
-module "transaction-service" {
-  source = "../modules/transaction-service"
+# module "transaction-service" {
+#   source = "../modules/transaction-service"
   
-  # EC2 configuration
-  instance_type = var.instance_type
-  # GHCR/Docker configuration
-  github_username  = var.github_username
-  github_token     = var.github_token
-  # Database credentials
-  db_username = var.db_username
-  db_password = var.db_password
-  # Tags and environment
+#   # EC2 configuration
+#   instance_type = var.instance_type
+#   # GHCR/Docker configuration
+#   github_username  = var.github_username
+#   github_token     = var.github_token
+#   # Database credentials
+#   db_username = var.db_username
+#   db_password = var.db_password
+#   # Tags and environment
+#   tags = local.common_tags
+#   env  = var.environment
+
+#   vpc_id = module.vpc.vpc_id
+#   subnet_az1       = module.vpc.private_subnet_ids[0]
+#   subnet_az2       = module.vpc.private_subnet_ids[1]
+#   target_group_arn = module.networking.transactions_tg_arn
+#   alb_sg_id        = module.networking.alb_sg_id
+#   api_gateway_endpoint = module.networking.api_gateway_endpoint
+#   eventbridge_api_key  = var.eventbridge_api_key
+# }
+
+module "chatbot-service" {
+  source        = "../modules/chatbot-service"
+  ami           = "ami-0609186b60570e9c9"
+  instance_type = "t3.micro"
   tags = local.common_tags
   env  = var.environment
-
   vpc_id = module.vpc.vpc_id
-  subnet_az1       = module.vpc.private_subnet_ids[0]
-  subnet_az2       = module.vpc.private_subnet_ids[1]
-  target_group_arn = module.networking.transactions_tg_arn
-  alb_sg_id        = module.networking.alb_sg_id
-  api_gateway_endpoint = module.networking.api_gateway_endpoint
-  eventbridge_api_key  = var.eventbridge_api_key
+  frontend_domain = module.frontend-s3.website_url
+
+  client_service_domain = "https://client-example.com"
+
+  subnet_az1     = module.vpc.private_subnet_ids[0]
+  subnet_az2     = module.vpc.private_subnet_ids[1]
+  target_group_arn = module.networking.chatbot_tg_arn
+  alb_sg_id = module.networking.alb_sg_id
 }
 
 module "waf" {
@@ -109,12 +127,12 @@ module "waf" {
   alb_arn = module.networking.alb_arn
 }
 
-module "monitoring" {
-  source = "../modules/monitoring"
+# module "monitoring" {
+#   source = "../modules/monitoring"
   
-  teams_webhook_url       = var.teams_webhook_url
+#   teams_webhook_url       = var.teams_webhook_url
 
-  asg_name              = module.transaction-service.asg_name
-  scale_up_policy_arn   = module.transaction-service.scale_up_policy_arn
-  scale_down_policy_arn = module.transaction-service.scale_down_policy_arn
-}
+#   asg_name              = module.transaction-service.asg_name
+#   scale_up_policy_arn   = module.transaction-service.scale_up_policy_arn
+#   scale_down_policy_arn = module.transaction-service.scale_down_policy_arn
+# }

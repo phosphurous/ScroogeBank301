@@ -173,6 +173,17 @@ resource "aws_lb_target_group" "users_tg" {
   }
 }
 
+resource "aws_lb_target_group" "clients_tg" {
+  name     = "clients-tg-${var.environment}"
+  port     = 8080
+  protocol = "HTTP"
+  vpc_id   = var.vpc_id
+  health_check {
+    path = "/api/client/health"
+    port = 8080
+  }
+}
+
 resource "aws_lb_target_group" "transactions_tg" {
   name     = "transactions-tg-${var.environment}"
   port     = 8080
@@ -207,6 +218,19 @@ resource "aws_lb_listener_rule" "users" {
   condition {
     path_pattern {
       values = ["/api/users/*"]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "clients" {
+  listener_arn = aws_lb_listener.http.arn
+  action {
+    type = "forward"
+    target_group_arn = aws_lb_target_group.clients_tg.arn
+  }
+  condition {
+    path_pattern {
+      values = ["/api/client/*"]
     }
   }
 }

@@ -47,3 +47,7 @@ variable "client_service_domain" {
   description = "DNS name or endpoint for the client service"
   type        = string
 }
+# variable "api_gateway_endpoint" {
+#   description = "HTTPS endpoint from API Gateway"
+#   type        = string
+# }
