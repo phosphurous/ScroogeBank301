@@ -171,3 +171,27 @@ variable "teams_webhook_url" {
   type        = string
   sensitive   = true
 }
+
+variable "logging_db_username" {
+  description = "Database username for logging service"
+  type        = string
+}
+
+variable "logging_db_password" {
+  description = "Database password for logging service"
+  type        = string
+  sensitive   = true
+}
+
+variable "clientdb_username" {
+  description = "Username for Postgres client db"
+  type = string
+  sensitive = true
+}
+
+variable "clientdb_password" {
+  description = "Password for Postgres client db"
+  type = string
+  sensitive = true
+}
+

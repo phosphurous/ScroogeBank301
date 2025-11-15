@@ -20,17 +20,21 @@ public class ClientServiceTest {
         EmailService email = mock(EmailService.class);
         CommunicationEventPublisher communicationEventPublisher = mock(CommunicationEventPublisher.class);
         
-        ClientService svc = new ClientService(clientRepo, accountRepo, publisher, email, communicationEventPublisher);
+    ClientService svc = new ClientService(clientRepo, accountRepo, publisher, email, communicationEventPublisher);
 
         Client c = new Client();
         c.setFirstName("Alice");
         c.setLastName("Doe");
         c.setEmail("alice@example.com");
 
-        svc.addClient(c);
+        // call with actor email (service sends notifications to the actor)
+        svc.addClient(c, "alice@example.com");
 
         verify(clientRepo, times(1)).save(any(Client.class));
         verify(publisher, times(1)).publishCreated(any(Client.class));
-        verify(email, times(1)).sendWelcome(eq("alice@example.com"), eq("Alice"));
+        // new service also emits a structured CRUD created event
+        verify(publisher, times(1)).publishCrudCreated(any(Client.class));
+        // Email API changed to sendSimple(actorEmail, subject, body)
+        verify(email, times(1)).sendSimple(eq("alice@example.com"), anyString(), anyString());
     }
 }
