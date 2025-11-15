@@ -181,6 +181,8 @@ resource "aws_lb_target_group" "clients_tg" {
   health_check {
     path = "/api/client/health"
     port = 8080
+    timeout  = 5
+    interval = 30
   }
 }
 

@@ -31,6 +31,8 @@ module "client_service" {
   alb_sg_id = module.networking.alb_sg_id
   client_service_access_key = var.client_service_access_key
   client_service_secret_key = var.client_service_secret_key
+  clientdb_username = var.clientdb_username
+  clientdb_password = var.clientdb_password
 }
 
 #module "lambda_alert" {

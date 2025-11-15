@@ -31,8 +31,37 @@ docker rm -f clients-service || true
 # Run container
 docker run -d --name clients-service -p 8080:8080 \
     -e DB_URL=jdbc:postgresql://${aws_db_instance}:5432/clientdb \
-    -e DB_USER="$DB_USER" \
-    -e DB_PASS="$DB_PASS" \
+    -e DB_USER=${DB_USER} \
+    -e DB_PASS=${DB_PASS} \
     ghcr.io/cs301-itsa/g4t2-clients-service:latest
+
+######################################
+# Install CloudWatch Agent
+######################################
+CW_DEB_URL="https://s3.amazonaws.com/amazoncloudwatch-agent/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb"
+curl -o /tmp/amazon-cloudwatch-agent.deb "$CW_DEB_URL"
+dpkg -i /tmp/amazon-cloudwatch-agent.deb || apt-get install -f -y
+
+
+######################################
+# Copy CloudWatch Config (from Terraform-rendered file)
+######################################
+mkdir -p /opt/aws/amazon-cloudwatch-agent/etc
+cat > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json <<'EOF'
+${cloudwatch_agent_config}
+EOF
+
+
+######################################
+# Start CloudWatch Agent
+######################################
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+  -a stop || true
+
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+  -a start \
+  -m ec2 \
+  -c file:/opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json \
+  -s
 
 echo "Client service container started" > /var/log/client-service-init.log
