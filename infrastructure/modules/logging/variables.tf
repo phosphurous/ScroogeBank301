@@ -1,3 +1,9 @@
+variable "tags" {
+  description = "Common tags to apply to all resources"
+  type        = map(string)
+  default     = {}
+}
+
 variable "ami_id" {
   description = "AMI ID for the logging service EC2 instance"
   type        = string
@@ -14,8 +20,74 @@ variable "queue_arn" {
   type        = string
 }
 
-variable "user_data" {
-  description = "Optional user data script to configure the logging service instance"
+variable "enable_rds" {
+  description = "Whether to provision an RDS instance for logging storage"
+  type        = bool
+  default     = true
+}
+
+variable "logging_db_name" {
+  description = "Initial database name"
   type        = string
-  default     = ""
+  default     = "logging"
+}
+
+variable "logging_db_username" {
+  description = "Master username for the RDS instance"
+  type        = string
+}
+
+variable "logging_db_password" {
+  description = "Master password for the RDS instance (sensitive)"
+  type        = string
+}
+
+variable "db_subnet_ids" {
+  description = "List of subnet IDs for RDS subnet group"
+  type        = list(string)
+  default     = []
+}
+
+variable "db_vpc_security_group_ids" {
+  description = "List of security group ids to attach to RDS"
+  type        = list(string)
+  default     = []
+}
+
+variable "vpc_id" {
+  type = string
+}
+
+variable "alb_sg_id" {
+  description = "id of alb's security group"
+  type        = string
+}
+
+variable "subnet_az1" {
+  description = "Private subnet ID for AZ1"
+  type        = string
+}
+
+variable "subnet_az2" {
+  description = "Private subnet ID for AZ2"
+  type        = string
+}
+
+variable "api_gateway_endpoint" {
+  description = "HTTPS endpoint from API Gateway"
+  type        = string
+}
+
+variable "target_group_arn" {
+  description = "ALB target group ARN"
+  type        = string
+}
+
+variable "github_username" {
+  type = string
+}
+
+variable "github_token" {
+  type      = string
+  sensitive = true
 }

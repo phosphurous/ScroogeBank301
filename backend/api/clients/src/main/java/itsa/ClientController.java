@@ -55,9 +55,10 @@ public class ClientController {
     }
 
     @PostMapping("/api/client/clients")
-    public ResponseEntity<?> addClient(@Valid @RequestBody Client client) {
+    public ResponseEntity<?> addClient(@Valid @RequestBody Client client,
+                                       @org.springframework.web.bind.annotation.RequestHeader(value = "X-User-Email", required = false) String userEmail) {
         try {
-            Client saved = clientService.addClient(client);
+            Client saved = clientService.addClient(client, userEmail);
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -80,9 +81,11 @@ public class ClientController {
     }
 
     @PutMapping("/api/client/clients/{clientId}")
-    public ResponseEntity<?> updateClient(@Valid @PathVariable String clientId, @RequestBody Client client) {
+    public ResponseEntity<?> updateClient(@Valid @PathVariable String clientId,
+                                          @RequestBody Client client,
+                                          @org.springframework.web.bind.annotation.RequestHeader(value = "X-User-Email", required = false) String userEmail) {
         try {
-            Client updated = clientService.updateClient(clientId, client);
+            Client updated = clientService.updateClient(clientId, client, userEmail);
             return ResponseEntity.status(HttpStatus.CREATED).body(updated);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -91,9 +94,10 @@ public class ClientController {
     }
 
     @DeleteMapping("/api/client/clients/{clientId}")
-    public ResponseEntity<?> deleteClient(@PathVariable String clientId) {
+    public ResponseEntity<?> deleteClient(@PathVariable String clientId,
+                                          @org.springframework.web.bind.annotation.RequestHeader(value = "X-User-Email", required = false) String userEmail) {
         try {
-            clientService.deleteClient(clientId);
+            clientService.deleteClient(clientId, userEmail);
             return ResponseEntity.ok("Client deleted");
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

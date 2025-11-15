@@ -90,6 +90,17 @@ variable "ses_email" {
   type        = string
 }
 
+variable "logging_db_username" {
+  description = "Database username for logging service"
+  type        = string
+}
+
+variable "logging_db_password" {
+  description = "Database password for logging service"
+  type        = string
+  sensitive   = true
+}
+
 variable "frontend_secret_key" {
   description = "AWS secret key"
   type        = string
