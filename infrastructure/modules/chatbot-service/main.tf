@@ -96,3 +96,21 @@ resource "aws_autoscaling_group" "chatbot_asg" {
     propagate_at_launch = true
   }
 }
+
+# Scale-up policy (triggered by high CPU alarm)
+resource "aws_autoscaling_policy" "chatbot_scale_up" {
+  name = "chatbot-service-scale-up"
+  autoscaling_group_name = aws_autoscaling_group.chatbot_asg
+  adjustment_type = "ChangeInCapacity"
+  scaling_adjustment = 1 # add 1 instance
+  cooldown = 300 # 5 minutes
+}
+
+# Scale-down policy (triggered by low CPU alarm)
+resource "aws_autoscaling_policy" "chatbot_scale_down" {
+  name = "chatbot-service-scale-down"
+  autoscaling_group_name = aws_autoscaling_group.chatbot_asg
+  adjustment_type = "ChangeInCapacity"
+  scaling_adjustment = -1 # remove 1 instance
+  cooldown = 300 # 5 minutes
+}
