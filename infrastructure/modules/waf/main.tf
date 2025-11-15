@@ -67,6 +67,6 @@ resource "aws_wafv2_web_acl" "waf" {
 
 # to be replaced with api gateway arn
 resource "aws_wafv2_web_acl_association" "alb_waf_association" {
-  resource_arn = var.alb_arn
+  resource_arn = var.resource_arn
   web_acl_arn  = aws_wafv2_web_acl.waf.arn
 }

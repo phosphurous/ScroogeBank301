@@ -27,3 +27,15 @@ variable "client_service_secret_key" {
   type = string
   sensitive = true
 }
+
+variable "clientdb_username" {
+  description = "Username for Postgres client db"
+  type = string
+  sensitive = true
+}
+
+variable "clientdb_password" {
+  description = "Password for Postgres client db"
+  type = string
+  sensitive = true
+}

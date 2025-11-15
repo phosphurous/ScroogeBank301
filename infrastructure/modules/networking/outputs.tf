@@ -33,3 +33,8 @@ output "api_gateway_endpoint" {
   value       = aws_apigatewayv2_api.http_api.api_endpoint
   description = "HTTPS endpoint from API Gateway"
 }
+
+output "api_gateway_stage_arn" {
+  value       = aws_apigatewayv2_stage.default.arn
+  description = "api gateway stage arn"
+}

@@ -31,6 +31,8 @@ module "client_service" {
   alb_sg_id = module.networking.alb_sg_id
   client_service_access_key = var.client_service_access_key
   client_service_secret_key = var.client_service_secret_key
+  clientdb_username = var.clientdb_username
+  clientdb_password = var.clientdb_password
 }
 
 #module "lambda_alert" {
@@ -121,11 +123,11 @@ module "chatbot-service" {
   alb_sg_id = module.networking.alb_sg_id
 }
 
-module "waf" {
-  source = "../modules/waf"
-  # to be replaced with api gateway arn
-  alb_arn = module.networking.alb_arn
-}
+# module "waf" {
+#   source = "../modules/waf"
+#   # to be replaced with api gateway arn
+#   resource_arn = module.networking.api_gateway_stage_arn
+# }
 
 # module "monitoring" {
 #   source = "../modules/monitoring"

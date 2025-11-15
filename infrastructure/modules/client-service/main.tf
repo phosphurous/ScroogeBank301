@@ -39,6 +39,10 @@ resource "aws_iam_role_policy" "client_service_policy" {
   })
 }
 
+resource "aws_iam_role_policy_attachment" "cw_agent_attach" {
+  role       = aws_iam_role.client_service_ec2_role.name
+  policy_arn = "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy"
+}
 
 resource "aws_iam_instance_profile" "client_service_profile" {
   name = "client-service-instance-profile-prod"
@@ -120,8 +124,8 @@ resource "aws_db_instance" "postgres" {
   storage_type           = "gp3"
 
   db_name                = "clientdb"
-  username               = "clientuser"
-  password               = "clientpass"
+  username               = var.clientdb_username
+  password               = var.clientdb_password
 
   vpc_security_group_ids = [aws_security_group.rds_sg.id]
   db_subnet_group_name   = aws_db_subnet_group.rds_subnets.name
@@ -146,8 +150,13 @@ data "aws_ami" "ubuntu" {
 
 locals {
   userdata = templatefile("${path.module}/userdata.sh",{
-    aws_db_instance = aws_db_instance.postgres.address
+    aws_db_instance = aws_db_instance.postgres.address,
+    DB_USER = var.clientdb_username,
+    DB_PASS = var.clientdb_password,
+    cloudwatch_agent_config = "${path.module}/cloudwatch-agent-config.json"
   })
+
+  cloudwatch_agent_config = file("${path.module}/cloudwatch-agent-config.json")
 }
 
 resource "aws_launch_template" "client_service" {
@@ -164,9 +173,9 @@ resource "aws_launch_template" "client_service" {
 
 resource "aws_autoscaling_group" "client_service" {
   name                      = "client-service-asg"
-  max_size                  = 2
-  min_size                  = 1
-  desired_capacity          = 1
+  max_size                  = 3
+  min_size                  = 2
+  desired_capacity          = 2
   launch_template {
     id      = aws_launch_template.client_service.id
     version = "$Latest"
@@ -189,4 +198,22 @@ resource "aws_autoscaling_group" "client_service" {
 
 # plus your other tags
 
+}
+
+resource "aws_autoscaling_policy" "client_cpu_target" {
+  name                   = "client-service-cpu-target"
+  autoscaling_group_name = aws_autoscaling_group.client_service.name
+  policy_type            = "TargetTrackingScaling"
+
+  target_tracking_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ASGAverageCPUUtilization"
+    }
+
+    # Aim to keep average CPU at ~50%
+    target_value = 50
+
+    # allow scale in as well as scale out
+    disable_scale_in = false
+  }
 }

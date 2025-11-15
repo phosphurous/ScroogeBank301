@@ -1,3 +1,3 @@
-variable "alb_arn" {
+variable "resource_arn" {
   type = string
 }
