@@ -6,36 +6,6 @@ provider "aws" {
   skip_credentials_validation = true
   skip_metadata_api_check     = true
   skip_requesting_account_id  = true
-
-  # endpoints {
-  #   apigateway      = "http://localhost:4566"
-  #   apigatewayv2    = "http://localhost:4566"
-  #   autoscaling     = "http://localhost:4566"
-  #   cloudformation  = "http://localhost:4566"
-  #   cloudfront      = "http://localhost:4566"
-  #   cloudwatch      = "http://localhost:4566"
-  #   cognitoidentity = "http://localhost:4566"
-  #   cognitoidp      = "http://localhost:4566"
-  #   dynamodb        = "http://localhost:4566"
-  #   ec2             = "http://localhost:4566"
-  #   elbv2           = "http://localhost:4566"
-  #   es              = "http://localhost:4566"
-  #   elasticache     = "http://localhost:4566"
-  #   events          = "http://localhost:4566"
-  #   iam             = "http://localhost:4566"
-  #   lambda          = "http://localhost:4566"
-  #   rds             = "http://localhost:4566"
-  #   route53         = "http://localhost:4566"
-  #   s3              = "http://s3.localhost.localstack.cloud:4566"
-  #   secretsmanager  = "http://localhost:4566"
-  #   ses             = "http://localhost:4566"
-  #   sesv2           = "http://localhost:4566"
-  #   sns             = "http://localhost:4566"
-  #   sqs             = "http://localhost:4566"
-  #   ssm             = "http://localhost:4566"
-  #   stepfunctions   = "http://localhost:4566"
-  #   sts             = "http://localhost:4566"
-  # }
 }
 
 # ============================================================================
@@ -235,18 +205,28 @@ resource "null_resource" "build_frontend" {
   }
 
   provisioner "local-exec" {
-    command = <<-EOF
-      cd ${var.frontend_source_path}
-      echo "Installing dependencies..."
-      npm ci
-      echo "Building frontend with API_URL=http://${var.alb_dns_name}"
-      export VITE_CLIENT_SERVICE=http://${var.alb_dns_name}/api/client
-      export VITE_CHATBOT_SERVICE=http://${var.alb_dns_name}/api/chatbot
-      export VITE_USER_SERVICE=http://${var.alb_dns_name}/api/users
-      export VITE_TRANSACTIONS_SERVICE=http://${var.alb_dns_name}/api/transactions
-      npm run build
-      echo "Frontend build complete!"
-    EOF
+      command = <<-EOF
+        cd ${var.frontend_source_path}
+        
+        # Create .env file with Terraform variables
+        cat > .env << 'ENVFILE'
+  VITE_CLIENT_SERVICE=http://${var.alb_dns_name}/api/client
+  VITE_CHATBOT_SERVICE=http://${var.alb_dns_name}/api/chatbot
+  VITE_USER_SERVICE=http://${var.alb_dns_name}/api/users
+  VITE_TRANSACTIONS_SERVICE=http://${var.alb_dns_name}/api/transactions
+  ENVFILE
+        
+        echo "Environment variables written to .env:"
+        cat .env
+        
+        echo "Installing dependencies..."
+        npm ci
+        
+        echo "Building frontend..."
+        npm run build
+        
+        echo "Frontend build complete!"
+      EOF
     
     # Use bash for better compatibility
     # interpreter = ["/bin/bash", "-c"]

@@ -296,6 +296,7 @@ resource "aws_apigatewayv2_route" "default" {
 #Deploy stage
 resource "aws_apigatewayv2_stage" "default" {
   api_id      = aws_apigatewayv2_api.http_api.id
-  name        = "$default"
+  # name        = "$default"
+  name = "production"
   auto_deploy = true
 }
