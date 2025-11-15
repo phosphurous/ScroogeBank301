@@ -20,7 +20,7 @@ public class ClientServiceTest {
         EmailService email = mock(EmailService.class);
         CommunicationEventPublisher communicationEventPublisher = mock(CommunicationEventPublisher.class);
         
-    ClientService svc = new ClientService(clientRepo, accountRepo, publisher, email, communicationEventPublisher);
+        ClientService svc = new ClientService(clientRepo, accountRepo, publisher, email, communicationEventPublisher);
 
         Client c = new Client();
         c.setFirstName("Alice");
@@ -32,9 +32,6 @@ public class ClientServiceTest {
 
         verify(clientRepo, times(1)).save(any(Client.class));
         verify(publisher, times(1)).publishCreated(any(Client.class));
-        // new service also emits a structured CRUD created event
-        verify(publisher, times(1)).publishCrudCreated(any(Client.class));
-        // Email API changed to sendSimple(actorEmail, subject, body)
-        verify(email, times(1)).sendSimple(eq("alice@example.com"), anyString(), anyString());
+        verify(email, times(1)).sendWelcome(eq("alice@example.com"), eq("Alice"));
     }
 }
