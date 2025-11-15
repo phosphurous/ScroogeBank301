@@ -25,10 +25,10 @@ resource "aws_wafv2_web_acl" "waf" {
     }
 
     statement {
-    rate_based_statement {
-        limit              = 500
-        aggregate_key_type = "IP"
-    }
+      rate_based_statement {
+          limit              = 500
+          aggregate_key_type = "IP"
+      }
     }
 
     visibility_config {
@@ -41,17 +41,25 @@ resource "aws_wafv2_web_acl" "waf" {
   rule {
     name     = "aws-managed"
     priority = 1
+
+    # --- THIS IS THE FIX ---
+    # Managed rule groups use "override_action", not "action".
+    # This tells WAF to use the default actions from the managed rule group.
+    override_action {
+      none {}
+    }
+
     statement {
       managed_rule_group_statement {
         name        = "AWSManagedRulesCommonRuleSet"
         vendor_name = "AWS"
 
+        # This part is fine. It overrides one specific rule within the group.
         rule_action_override {
-          action_to_use {
-            count {}
-          }
-
           name = "NoUserAgent_HEADER"
+          action_to_use {
+            block {}
+          }
         }
       }
     }
@@ -63,7 +71,6 @@ resource "aws_wafv2_web_acl" "waf" {
     }
   }
 }
-
 
 # to be replaced with api gateway arn
 resource "aws_wafv2_web_acl_association" "alb_waf_association" {

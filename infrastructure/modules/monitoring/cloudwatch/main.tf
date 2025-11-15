@@ -1,6 +1,6 @@
-# Transaction Service ASG Monitoring
-resource "aws_cloudwatch_metric_alarm" "transaction_ec2_high_usage" {
-  alarm_name          = "transaction-service-asg-high-usage" 
+# ASG Monitoring
+resource "aws_cloudwatch_metric_alarm" "ec2_high_usage" {
+  alarm_name          = "${var.asg_name}-high-usage" 
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 2
   metric_name         = "CPUUtilization"
@@ -8,7 +8,7 @@ resource "aws_cloudwatch_metric_alarm" "transaction_ec2_high_usage" {
   period              = 300                                    
   statistic           = "Average"
   threshold           = 70                  #70% threshold
-  alarm_description   = "Alert when transaction ASG has high CPU usage"
+  alarm_description   = "Alert when ASG has high CPU usage"
   treat_missing_data  = "notBreaching"
 
   dimensions = {
@@ -24,8 +24,8 @@ resource "aws_cloudwatch_metric_alarm" "transaction_ec2_high_usage" {
 }
 
 # NEW: Low CPU alarm for scale-down
-resource "aws_cloudwatch_metric_alarm" "transaction_ec2_low_usage" {
-  alarm_name          = "transaction-service-asg-low-usage"
+resource "aws_cloudwatch_metric_alarm" "ec2_low_usage" {
+  alarm_name          = "${var.asg_name}-low-usage"
   comparison_operator = "LessThanThreshold"
   evaluation_periods  = 2
   metric_name         = "CPUUtilization"
@@ -33,7 +33,7 @@ resource "aws_cloudwatch_metric_alarm" "transaction_ec2_low_usage" {
   period              = 300
   statistic           = "Average"
   threshold           = 30
-  alarm_description   = "Alert when transaction ASG has low CPU usage"
+  alarm_description   = "Alert when ASG has low CPU usage"
   treat_missing_data  = "notBreaching"
 
   dimensions = {

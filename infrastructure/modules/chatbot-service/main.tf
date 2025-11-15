@@ -74,9 +74,9 @@ resource "aws_launch_template" "chatbot_service" {
 
 resource "aws_autoscaling_group" "chatbot_asg" {
   name = "chatbot-service-asg"
-  max_size             = 2
-  min_size             = 1
-  desired_capacity     = 1
+  max_size             = 3
+  min_size             = 2
+  desired_capacity     = 2
   launch_template {
     id      = aws_launch_template.chatbot_service.id
     version = "$Latest"
@@ -100,7 +100,7 @@ resource "aws_autoscaling_group" "chatbot_asg" {
 # Scale-up policy (triggered by high CPU alarm)
 resource "aws_autoscaling_policy" "chatbot_scale_up" {
   name = "chatbot-service-scale-up"
-  autoscaling_group_name = aws_autoscaling_group.chatbot_asg
+  autoscaling_group_name = aws_autoscaling_group.chatbot_asg.name
   adjustment_type = "ChangeInCapacity"
   scaling_adjustment = 1 # add 1 instance
   cooldown = 300 # 5 minutes
@@ -109,7 +109,7 @@ resource "aws_autoscaling_policy" "chatbot_scale_up" {
 # Scale-down policy (triggered by low CPU alarm)
 resource "aws_autoscaling_policy" "chatbot_scale_down" {
   name = "chatbot-service-scale-down"
-  autoscaling_group_name = aws_autoscaling_group.chatbot_asg
+  autoscaling_group_name = aws_autoscaling_group.chatbot_asg.name
   adjustment_type = "ChangeInCapacity"
   scaling_adjustment = -1 # remove 1 instance
   cooldown = 300 # 5 minutes

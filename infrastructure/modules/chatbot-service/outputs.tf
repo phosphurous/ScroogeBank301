@@ -5,7 +5,7 @@ output "asg_name" {
 
 output "scale_up_policy_arn" {
     description = "ARN for the scale-up policy"
-    value = aws_security_group.chatbot_scale_up.arn
+    value = aws_autoscaling_policy.chatbot_scale_up.arn
 }
 
 output "scale_down_policy_arn" {

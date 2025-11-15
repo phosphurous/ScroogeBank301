@@ -62,7 +62,7 @@ module "cloudwatch_chatbot" {
   teams_webhook_url = var.teams_webhook_url
 
   # --- Get these values from your new chatbot_service module's outputs ---
-  asg_name = module.chatbot_service.asg_name
-  scale_up_policy_arn = module.chatbot_service.scale_up_policy_arn
-  scale_down_policy_arn = module.chatbot_service.scale_down_policy_arn
+  asg_name = module.chatbot-service.asg_name
+  scale_up_policy_arn = module.chatbot-service.scale_up_policy_arn
+  scale_down_policy_arn = module.chatbot-service.scale_down_policy_arn
 }

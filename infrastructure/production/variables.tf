@@ -69,6 +69,12 @@ variable "admin_default_password" {
   type        = string
 }
 
+variable "queue_name" {
+  description = "Name of the SQS queue to create"
+  type        = string
+  default     = "g4t2-test-logging-queue"
+}
+
 # SES configuration: domain/email to verify with SES
 variable "ses_domain" {
   description = "Domain for SES verification (e.g. example.com)"

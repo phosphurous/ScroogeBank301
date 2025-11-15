@@ -3,3 +3,8 @@ variable "teams_webhook_url" {
   type        = string
   sensitive   = true
 }
+
+variable "asg_name" {
+  description = "Name of ASG"
+  type = string
+}

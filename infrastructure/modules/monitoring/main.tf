@@ -1,8 +1,9 @@
 # Lambda module
 module "lambda" {
   source = "./lambda"
-  
+
   teams_webhook_url = var.teams_webhook_url
+  asg_name = var.asg_name
 }
 
 # CloudWatch alarms module

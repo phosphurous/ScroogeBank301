@@ -7,7 +7,7 @@ data "archive_file" "lambda_zip" {
 
 # Lambda IAM Role
 resource "aws_iam_role" "lambda_role" {
-  name = "cloudwatch-teams-lambda-role"
+  name = "cloudwatch-teams-lambda-role-${var.asg_name}"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -30,7 +30,7 @@ resource "aws_iam_role_policy_attachment" "lambda_basic" {
 # Lambda Function
 resource "aws_lambda_function" "teams_notifier" {
   filename          = data.archive_file.lambda_zip.output_path
-  function_name     = "cloudwatch-teams-notifier"
+  function_name     = "cloudwatch-teams-notifier-${var.asg_name}"
   role              = aws_iam_role.lambda_role.arn
   handler           = "lambda_function.lambda_handler"
   source_code_hash  = data.archive_file.lambda_zip.output_base64sha256
