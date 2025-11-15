@@ -44,3 +44,25 @@ variable "user_data" {
   type        = string
   default     = "#!/bin/bash\necho 'Logging service test instance booted' > /var/log/logging-service-init.log\n"
 }
+
+variable "logging_db_username" {
+  description = "Database username for logging service"
+  type        = string
+}
+
+variable "logging_db_password" {
+  description = "Database password for logging service"
+  type        = string
+  sensitive   = true
+}
+
+variable "github_username" {
+  description = "GitHub username for accessing private repos"
+  type        = string
+}
+
+variable "github_token" {
+  description = "GitHub token for accessing private repos (sensitive)"
+  type        = string
+  sensitive   = true
+}

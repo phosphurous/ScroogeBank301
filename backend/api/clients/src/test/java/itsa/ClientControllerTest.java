@@ -170,6 +170,7 @@ class ClientControllerTest {
         when(clientService.addClient(any(Client.class), anyString())).thenReturn(testClient);
 
         mockMvc.perform(post("/api/client/clients")
+                        .header("X-User-Email", "tester@example.com")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testClient)))
                 .andExpect(status().isCreated())
@@ -185,6 +186,7 @@ class ClientControllerTest {
                 .thenThrow(new RuntimeException("Database error"));
 
         mockMvc.perform(post("/api/client/clients")
+                        .header("X-User-Email", "tester@example.com")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testClient)))
                 .andExpect(status().isInternalServerError())
@@ -233,6 +235,7 @@ class ClientControllerTest {
         when(clientService.updateClient(eq("C001"), any(Client.class), anyString())).thenReturn(testClient);
 
         mockMvc.perform(put("/api/client/clients/C001")
+                        .header("X-User-Email", "tester@example.com")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testClient)))
                 .andExpect(status().isCreated())
@@ -248,6 +251,7 @@ class ClientControllerTest {
                 .thenThrow(new RuntimeException("Update failed"));
 
         mockMvc.perform(put("/api/client/clients/C001")
+                        .header("X-User-Email", "tester@example.com")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testClient)))
                 .andExpect(status().isInternalServerError())
@@ -260,7 +264,8 @@ class ClientControllerTest {
     void deleteClient_shouldReturnOk() throws Exception {
         doNothing().when(clientService).deleteClient(eq("C001"), anyString());
 
-        mockMvc.perform(delete("/api/client/clients/C001"))
+        mockMvc.perform(delete("/api/client/clients/C001")
+                        .header("X-User-Email", "tester@example.com"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Client deleted"));
 
@@ -272,7 +277,8 @@ class ClientControllerTest {
         doThrow(new RuntimeException("Delete failed"))
                 .when(clientService).deleteClient(eq("C001"), anyString());
 
-        mockMvc.perform(delete("/api/client/clients/C001"))
+        mockMvc.perform(delete("/api/client/clients/C001")
+                        .header("X-User-Email", "tester@example.com"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Something went wrong")));
 

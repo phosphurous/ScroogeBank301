@@ -131,6 +131,9 @@ module "transaction-service" {
   target_group_arn = module.networking.transactions_tg_arn
   alb_sg_id        = module.networking.alb_sg_id
 
+  eventbridge_api_key = ""
+  api_gateway_endpoint = "http://localhost:4566"
+
   depends_on = [module.networking]
   
 }
