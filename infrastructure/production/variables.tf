@@ -52,11 +52,14 @@ variable "base_tag" {
   type        = string
 }
 
-#variable "teams_webhook_url" {
-#  description = "Teams webhook URL for alerts"
-#  type        = string
-#  sensitive   = true
-#}
+variable "bucket_name" {
+  type = string
+}
+
+variable "frontend_source_path" {
+  description = "absolute path to frontend source code"
+  type = string
+}
 
 variable "admin_email" {
   description = "Email to use when creating admin"

@@ -31,15 +31,13 @@ module "networking" {
 # -- FRONTEND -- 
 module "frontend-s3" {
   source="../modules/frontend-s3"
-  # count = 0 #skip
-  bucket_name = "g4t2-frontend-bucket"
-  build_path  = "../../frontend/dist"
+  bucket_name = var.bucket_name
+  frontend_source_path = var.frontend_source_path
+  build_path  = "${var.frontend_source_path}/dist"
   frontend_access_key = var.frontend_access_key
   frontend_secret_key = var.frontend_secret_key
   environment = var.environment
-  # alb_dns_name = module.networking.alb_dns_name
-  alb_dns_name = module.networking.api_gateway_endpoint
-  frontend_source_path = "../../frontend"
+  alb_dns_name = module.networking.api_gateway_endpoint # ??
 }
 
 # -- LOGGING --
