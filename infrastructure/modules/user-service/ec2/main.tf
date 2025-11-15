@@ -164,3 +164,19 @@ resource "aws_autoscaling_group" "user_service" {
 # plus your other tags
 
 }
+
+resource "aws_autoscaling_policy" "scale_up" {
+  name                   = "scale-up-policy"
+  scaling_adjustment     = 1              # Add 1 instance
+  adjustment_type        = "ChangeInCapacity"
+  cooldown              = 300
+  autoscaling_group_name = aws_autoscaling_group.user_service.name
+}
+#Scale Down Policy (Custom because have more control to utilize the alarm)
+resource "aws_autoscaling_policy" "scale_down" {
+  name                   = "scale-down-policy"
+  scaling_adjustment     = -1             # Remove 1 instance
+  adjustment_type        = "ChangeInCapacity"
+  cooldown              = 300
+  autoscaling_group_name = aws_autoscaling_group.user_service.name
+}

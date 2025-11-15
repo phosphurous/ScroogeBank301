@@ -155,8 +155,8 @@ module "cloudwatch_chatbot" {
   scale_down_policy_arn = module.chatbot-service.scale_down_policy_arn
 }
 
-# module "waf" {
-#   source = "../modules/waf"
-#   # to be replaced with api gateway arn
-#   resource_arn = module.networking.api_gateway_stage_arn
-# }
+module "waf" {
+  source = "../modules/waf"
+  # to be replaced with api gateway arn
+  resource_arn = module.networking.alb_arn
+}

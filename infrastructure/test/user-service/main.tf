@@ -105,5 +105,5 @@ module "user-service" {
 module "waf" {
   source = "../../modules/waf"
   # to be replaced with api gateway arn
-  alb_arn = module.networking.alb_arn
+  resource_arn = module.networking.alb_arn
 }
