@@ -123,11 +123,11 @@ module "chatbot-service" {
   alb_sg_id = module.networking.alb_sg_id
 }
 
-module "waf" {
-  source = "../modules/waf"
-  # to be replaced with api gateway arn
-  resource_arn = module.networking.api_gateway_stage_arn
-}
+# module "waf" {
+#   source = "../modules/waf"
+#   # to be replaced with api gateway arn
+#   resource_arn = module.networking.api_gateway_stage_arn
+# }
 
 # module "monitoring" {
 #   source = "../modules/monitoring"

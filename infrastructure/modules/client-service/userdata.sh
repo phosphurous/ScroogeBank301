@@ -47,7 +47,7 @@ dpkg -i /tmp/amazon-cloudwatch-agent.deb || apt-get install -f -y
 # Copy CloudWatch Config (from Terraform-rendered file)
 ######################################
 mkdir -p /opt/aws/amazon-cloudwatch-agent/etc
-cat > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json <<'EOF'
+cat > /opt/aws/amazon-cloudwatch-agent/etc/amazon-cloudwatch-agent.json <<EOF
 ${cloudwatch_agent_config}
 EOF
 
