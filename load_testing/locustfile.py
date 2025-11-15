@@ -1,7 +1,9 @@
 from locust import HttpUser, task
 
-class HelloWorldUser(HttpUser):
+class HealthEndpoint(HttpUser):
     @task
-    def hello_world(self):
-        self.client.get("/hello")
-        self.client.get("/world")
+    def get_health(self):
+        self.client.get("/api/users/health")
+        self.client.get("/api/client/health")
+        self.client.get("/api/transactions/health")
+        self.client.get("/api/chatbot/health")
