@@ -40,8 +40,8 @@ variable "clientdb_username" {
 
 variable "clientdb_password" {
   description = "Password for Postgres client db"
-  type = string
-  sensitive = true
+  type        = string
+  sensitive   = true
 }
 
 variable "alb_arn_suffix" {

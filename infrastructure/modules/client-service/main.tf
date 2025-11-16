@@ -175,8 +175,8 @@ locals {
     DB_PASS                 = var.clientdb_password,
     cloudwatch_agent_config = "${path.module}/cloudwatch-agent-config.json",
     # Optional wiring from Terraform: inject SQS queue URL and SES sender into the instance .env
-    sqs_queue_url           = var.sqs_queue_url,
-    ses_sender_email        = var.ses_sender_email
+    sqs_queue_url    = var.sqs_queue_url,
+    ses_sender_email = var.ses_sender_email
   })
 }
 
@@ -243,9 +243,9 @@ resource "aws_cloudwatch_dashboard" "cpu_and_requests" {
   dashboard_name = "client-cpu-and-requests"
 
   dashboard_body = templatefile("${path.module}/dashboard.json", {
-    alb_arn_suffix     = var.alb_arn_suffix
-    tg_arn_suffix      = var.clients_tg_arn_suffix
-    asg_name           = aws_autoscaling_group.client_service_asg.name
-    region             = var.region
+    alb_arn_suffix = var.alb_arn_suffix
+    tg_arn_suffix  = var.clients_tg_arn_suffix
+    asg_name       = aws_autoscaling_group.client_service_asg.name
+    region         = var.region
   })
 }
