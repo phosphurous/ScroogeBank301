@@ -4,7 +4,7 @@ resource "aws_instance" "logging_service" {
   iam_instance_profile = aws_iam_instance_profile.logging_profile.name
 
   tags = {
-    Name = "LoggingService"
+    Name = "logging-service"
   }
 }
 

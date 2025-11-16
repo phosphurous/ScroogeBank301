@@ -15,7 +15,7 @@ availability_zone2 = "ap-southeast-1b"
 vpc_name           = "production-vpc"
 
 # local or production
-environment = "local"
+environment = "production"
 base_tag    = "G4T2"
 
 # user_container_image  = "864981721412.dkr.ecr.ap-southeast-1.amazonaws.com/user-service:latest-v8"

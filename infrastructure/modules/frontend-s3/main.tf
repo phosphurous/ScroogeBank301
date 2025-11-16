@@ -240,53 +240,56 @@ resource "aws_cloudfront_distribution" "frontend" {
 resource "null_resource" "build_frontend" {
   # Rebuild when ALB DNS changes or frontend code changes
   triggers = {
-    # always_run   = timestamp() # force rebuild
+    always_run   = timestamp()
     alb_dns_name = var.alb_dns_name
     bucket_name  = var.bucket_name
     package_json = filemd5("${var.frontend_source_path}/package.json")
     package_lock = fileexists("${var.frontend_source_path}/package-lock.json") ? filemd5("${var.frontend_source_path}/package-lock.json") : ""
-    # Add trigger for source code changes (optional, can be expensive for large projects)
-    # src_hash = sha256(join("", [for f in fileset("${var.frontend_source_path}/src", "**/*") : filemd5("${var.frontend_source_path}/src/${f}")]))
   }
 
   provisioner "local-exec" {
-    command = <<-EOF
-        cd ${var.frontend_source_path}
+    # Use PowerShell on Windows instead of /bin/bash
+    interpreter = ["PowerShell", "-Command"]
 
-        # Create .env file with Terraform variables
-        cat > .env << ENVFILE
+    command = <<-EOT
+      # Go to frontend folder
+      Set-Location "${var.frontend_source_path}"
+
+      # ----- Write .env -----
+      $envContent = @"
 VITE_CLIENT_SERVICE=${var.alb_dns_name}/api/client
 VITE_CHATBOT_SERVICE=${var.alb_dns_name}/api/chatbot
 VITE_USER_SERVICE=${var.alb_dns_name}/api/users
 VITE_TRANSACTIONS_SERVICE=${var.alb_dns_name}/api/transactions
-ENVFILE
-        
-        # Create .env.production file with Terraform variables
-        cat > .env.production << ENVFILE
+"@
+      Set-Content -Path ".env" -Value $envContent -NoNewline
+
+      # ----- Write .env.production -----
+      $envProdContent = @"
 VITE_CLIENT_SERVICE=${var.alb_dns_name}/api/client
 VITE_CHATBOT_SERVICE=${var.alb_dns_name}/api/chatbot
 VITE_USER_SERVICE=${var.alb_dns_name}/api/users
 VITE_TRANSACTIONS_SERVICE=${var.alb_dns_name}/api/transactions
-ENVFILE
+"@
+      Set-Content -Path ".env.production" -Value $envProdContent -NoNewline
 
-        echo "Environment variables written to .env:"
-        cat .env
-        
-        echo "Environment variables written to .env.production:"
-        cat .env.production
-        
-        echo "Installing dependencies..."
-        npm ci
-        
-        echo "Building frontend..."
-        npm run build 
+      Write-Host "Environment variables written to .env:"
+      Get-Content .env
 
-        echo "Frontend build complete!"
-      EOF
+      Write-Host "Environment variables written to .env.production:"
+      Get-Content .env.production
 
-    interpreter = ["/bin/bash", "-c"]
+      Write-Host "Installing dependencies..."
+      npm ci
+
+      Write-Host "Building frontend..."
+      npm run build
+
+      Write-Host "Frontend build complete!"
+    EOT
   }
 }
+
 
 # ============================================================================
 # UPLOAD FRONTEND BUILD TO S3
