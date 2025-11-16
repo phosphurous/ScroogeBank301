@@ -10,7 +10,7 @@ aws s3 cp s3://chatbot-service-environment-variables/.env /home/ec2-user/.env
 
 # Append additional variables
 echo "FRONTEND_ORIGIN=${frontend_domain}" >> /home/ec2-user/.env
-echo "CLIENT_SERVICE=${client_service_domain}" >> /home/ec2-user/.env
+echo "BACKEND_SERVICE=${backend_service_domain}" >> /home/ec2-user/.env
 
 # Log in to Docker
 source /home/ec2-user/.env

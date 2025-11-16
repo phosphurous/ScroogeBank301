@@ -43,8 +43,8 @@ variable "frontend_domain" {
   description = "Cloudfront domain of frontend"
   type        = string
 }
-variable "client_service_domain" {
-  description = "DNS name or endpoint for the client service"
+variable "backend_service_domain" {
+  description = "DNS name or endpoint for the backend service"
   type        = string
 }
 # variable "api_gateway_endpoint" {

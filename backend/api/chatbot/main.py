@@ -7,6 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from google.genai import types
 from pydantic import BaseModel
+from fastapi import Header, HTTPException, status
+from httpx import AsyncClient
 
 app = FastAPI()
 
@@ -23,7 +25,9 @@ app.add_middleware(
     allow_headers=["*"],  # Allow all headers
 )
 
-CLIENT_SERVICE = os.getenv("CLIENT_SERVICE")
+BACKEND_SERVICE = os.getenv("BACKEND_SERVICE")
+CLIENT_SERVICE = BACKEND_SERVICE + "/api/client"
+USER_SERVICE = BACKEND_SERVICE + "/api/users"
 
 get_all_clients_function = {
     "name": "get_all_clients",
@@ -65,7 +69,7 @@ generate_draft_function = {
 
 FUNCTION_MAP = {
     "get_all_clients": lambda args: requests.get(
-        f"{CLIENT_SERVICE}/api/client/clients",
+        f"{CLIENT_SERVICE}/clients",
         params={
             "page": args.get("page", 0),
             "size": args.get("size", 10),
@@ -115,14 +119,55 @@ async def health():
 
     if not checks["ok"]:
         raise HTTPException(status_code=503, detail=checks)
-    return {"status": "healthy", "checks": checks, "client_service": CLIENT_SERVICE}
+    return {"status": "healthy", "checks": checks, "client_service": CLIENT_SERVICE, "user_service": USER_SERVICE}
 
+def verify_token(authorization: str = Header(...)):
+    """Verify bearer token with User Service"""
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authorization header"
+        )
+    
+    try:
+        response = requests.get(
+            f"{USER_SERVICE}/authenticated",
+            headers={"Authorization": authorization},
+            timeout=5.0
+        )
+        
+        if response.status_code != 200:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication failed"
+            )
+        
+        data = response.json()
+        
+        if data.get("data") is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired token"
+            )
+        
+        return data["data"]  # Returns {username, groups, attributes}
+        
+    except HTTPException:
+        raise
+    except requests.exceptions.RequestException as e:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"User service unavailable: {str(e)}"
+        )
+    
 class ChatRequest(BaseModel):
     message: str
 
-
 @app.post("/api/chatbot/chat")
-async def chat(req: ChatRequest):
+async def chat(req: ChatRequest, authorization: str = Header(...),):
+    user_info = verify_token(authorization)
+    print(f"Authenticated user: {user_info}")
+
     # Define user prompt
     contents = [types.Content(role="user", parts=[types.Part(text=req.message)])]
 
