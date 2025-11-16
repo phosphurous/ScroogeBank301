@@ -103,6 +103,11 @@ module "client-service" {
   alb_arn_suffix = module.networking.alb_arn_suffix
   clients_tg_arn_suffix = module.networking.clients_tg_arn_suffix
   region = var.region
+  # Wire SQS queue URL and SES sender from top-level modules/vars so userdata can inject them
+  sqs_queue_url = module.SQS.queue_url
+  ses_sender_email = var.ses_email
+  # Pass the SQS queue ARN so the module can scope IAM permissions
+  sqs_queue_arn = module.SQS.queue_arn
 }
 
 module "cloudwatch_client" {

@@ -25,7 +25,8 @@ public class CommunicationEventPublisher {
 
     public CommunicationEventPublisher(SqsClient sqs,
                                        ObjectMapper mapper,
-                                       @Value("${sqs.queue-url:${sqs.queueUrl}}") String queueUrl) {
+                                       // Read queue URL from property, or relaxed env name SQS_QUEUE_URL as fallback
+                                       @Value("${sqs.queue-url:${sqs.queueUrl:${SQS_QUEUE_URL:}}}") String queueUrl) {
         this.sqs = sqs;
         this.mapper = mapper;
         this.queueUrl = queueUrl;

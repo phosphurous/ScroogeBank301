@@ -14,10 +14,12 @@ import software.amazon.awssdk.services.sesv2.SesV2ClientBuilder;
 @Configuration
 public class SesConfig {
 
-    @Value("${aws.region:us-east-1}")
+    // Region can be provided by property aws.region or by env AWS_REGION
+    @Value("${aws.region:${AWS_REGION:us-east-1}}")
     private String awsRegion;
 
-    @Value("${aws.endpoint:}")
+    // Optional endpoint override (used for LocalStack/testing). Can be set via property aws.endpoint or env AWS_ENDPOINT
+    @Value("${aws.endpoint:${AWS_ENDPOINT:}}")
     private String awsEndpoint;
 
     @Bean

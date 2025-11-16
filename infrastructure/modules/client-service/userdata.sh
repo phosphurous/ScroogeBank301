@@ -14,7 +14,26 @@ aws s3 cp s3://client-service-environment-variables/.env /home/ubuntu/.env
 chown ubuntu:ubuntu /home/ubuntu/.env
 dos2unix /home/ubuntu/.env
 
-# Load env vars (GITHUB_USER, GITHUB_PAT)
+# Inject SQS / SES values produced by Terraform into the .env so the container can pick them up.
+# These template variables are provided by Terraform when rendering this userdata script:
+#   ${sqs_queue_url} and ${ses_sender_email}
+if [ -n "${sqs_queue_url}" ]; then
+  if grep -q '^SQS_QUEUE_URL=' /home/ubuntu/.env 2>/dev/null; then
+    sed -i "s|^SQS_QUEUE_URL=.*|SQS_QUEUE_URL=${sqs_queue_url}|" /home/ubuntu/.env
+  else
+    echo "SQS_QUEUE_URL=${sqs_queue_url}" >> /home/ubuntu/.env
+  fi
+fi
+
+if [ -n "${ses_sender_email}" ]; then
+  if grep -q '^SES_SENDER_EMAIL=' /home/ubuntu/.env 2>/dev/null; then
+    sed -i "s|^SES_SENDER_EMAIL=.*|SES_SENDER_EMAIL=${ses_sender_email}|" /home/ubuntu/.env
+  else
+    echo "SES_SENDER_EMAIL=${ses_sender_email}" >> /home/ubuntu/.env
+  fi
+fi
+
+# Load env vars (GITHUB_USER, GITHUB_PAT and injected SQS/SES vars)
 set -a
 source /home/ubuntu/.env
 set +a
@@ -30,10 +49,13 @@ docker rm -f clients-service || true
 
 # Run container
 docker run -d --name clients-service -p 8080:8080 \
-    -e DB_URL=jdbc:postgresql://${aws_db_instance}:5432/clientdb \
-    -e DB_USER=${DB_USER} \
-    -e DB_PASS=${DB_PASS} \
-    ghcr.io/cs301-itsa/g4t2-clients-service:latest
+  -e DB_URL=jdbc:postgresql://${aws_db_instance}:5432/clientdb \
+  -e DB_USER=${DB_USER} \
+  -e DB_PASS=${DB_PASS} \
+  -e SQS_QUEUE_URL=${SQS_QUEUE_URL} \
+  -e SES_SENDER_EMAIL=${SES_SENDER_EMAIL} \
+  -e AWS_REGION=${AWS_REGION} \
+  ghcr.io/cs301-itsa/g4t2-clients-service:latest
 
 ######################################
 # Install CloudWatch Agent

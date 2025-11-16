@@ -35,6 +35,26 @@ resource "aws_iam_role_policy" "client_service_policy" {
         Action : "rds:*",
         Resource : "*"
       }
+      ,
+      # Allow publishing messages to SQS for logging/events
+      {
+        Effect : "Allow",
+        Action : [
+          "sqs:SendMessage",
+          "sqs:GetQueueUrl",
+          "sqs:GetQueueAttributes"
+        ],
+        Resource : var.sqs_queue_arn != "" ? var.sqs_queue_arn : "*"
+      },
+      # Allow sending email via SES
+      {
+        Effect : "Allow",
+        Action : [
+          "ses:SendEmail",
+          "ses:SendRawEmail"
+        ],
+        Resource : "*"
+      }
     ]
   })
 }
@@ -153,7 +173,10 @@ locals {
     aws_db_instance         = aws_db_instance.postgres.address,
     DB_USER                 = var.clientdb_username,
     DB_PASS                 = var.clientdb_password,
-    cloudwatch_agent_config = "${path.module}/cloudwatch-agent-config.json"
+    cloudwatch_agent_config = "${path.module}/cloudwatch-agent-config.json",
+    # Optional wiring from Terraform: inject SQS queue URL and SES sender into the instance .env
+    sqs_queue_url           = var.sqs_queue_url,
+    ses_sender_email        = var.ses_sender_email
   })
 }
 
