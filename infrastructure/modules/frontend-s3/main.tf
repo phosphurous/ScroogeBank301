@@ -67,7 +67,6 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
   ignore_public_acls      = true
   restrict_public_buckets = true
   depends_on              = [aws_s3_bucket.frontend]
-  depends_on              = [aws_s3_bucket.frontend]
 }
 
 # ============================================================================
@@ -138,11 +137,11 @@ resource "aws_cloudfront_distribution" "frontend" {
   origin {
     domain_name = regex("^(?:https?://)?([^:/]+)", var.alb_dns_name)[0]
     origin_id   = "ALB-Backend"
-    
+
     custom_origin_config {
       http_port              = 80
       https_port             = 443
-      origin_protocol_policy = "http-only"  # Change to "https-only" if ALB has HTTPS
+      origin_protocol_policy = "http-only" # Change to "https-only" if ALB has HTTPS
       origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
@@ -171,13 +170,13 @@ resource "aws_cloudfront_distribution" "frontend" {
   ordered_cache_behavior {
     path_pattern     = "/api/*"
     target_origin_id = "ALB-Backend"
-    
-    allowed_methods  = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
-    cached_methods   = ["GET", "HEAD"]
-    
+
+    allowed_methods = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
+    cached_methods  = ["GET", "HEAD"]
+
     forwarded_values {
       query_string = true
-      
+
       headers = [
         "Origin",
         "Access-Control-Request-Headers",
@@ -192,10 +191,10 @@ resource "aws_cloudfront_distribution" "frontend" {
         forward = "all"
       }
     }
-    
+
     viewer_protocol_policy = "redirect-to-https"
     min_ttl                = 0
-    default_ttl            = 0  # Don't cache API responses
+    default_ttl            = 0 # Don't cache API responses
     max_ttl                = 0
     compress               = true
   }
@@ -240,7 +239,7 @@ resource "aws_cloudfront_distribution" "frontend" {
 resource "null_resource" "build_frontend" {
   # Rebuild when ALB DNS changes or frontend code changes
   triggers = {
-    always_run = timestamp() # force rebuild
+    always_run   = timestamp() # force rebuild
     alb_dns_name = var.alb_dns_name
     bucket_name  = var.bucket_name
     package_json = filemd5("${var.frontend_source_path}/package.json")
