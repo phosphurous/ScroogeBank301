@@ -7,7 +7,12 @@ import { getClients, deleteClient, usePrefetchClientPage } from "../api/clients.
 import type { Client } from "@/types";
 
 // Mock the API functions
-jest.mock("../api/clients.query");
+jest.mock("../api/clients.query", () => ({
+  getClients: jest.fn(),
+  deleteClient: jest.fn(),
+  usePrefetchClientPage: jest.fn(),
+}));
+
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"),
   useNavigate: jest.fn(),
