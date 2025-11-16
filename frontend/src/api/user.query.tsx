@@ -107,7 +107,7 @@ export function useDisableUser() {
 
 export function useUsers({ page, size, q = "" }: Pagination) {
   const qs = new URLSearchParams({
-    page: String(page),
+    per_page: String(page),
     size: String(size),
     q: q ?? ""
   }).toString();
