@@ -22,8 +22,8 @@ variable "subnet_az2" {
 }
 
 variable "max_size" {
-    description = "maximum number of instances allowed in ASG"
-    type        = number
+  description = "maximum number of instances allowed in ASG"
+  type        = number
 }
 variable "frontend_domain" {
   description = "Cloudfront domain of frontend"

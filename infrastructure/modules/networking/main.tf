@@ -37,13 +37,13 @@ resource "aws_eip" "nat_b" {}
 resource "aws_nat_gateway" "nat_a" {
   allocation_id = aws_eip.nat_a.id
   subnet_id     = var.public_subnets[0]
-  depends_on = [aws_internet_gateway.this]
+  depends_on    = [aws_internet_gateway.this]
 }
 
 resource "aws_nat_gateway" "nat_b" {
   allocation_id = aws_eip.nat_b.id
   subnet_id     = var.public_subnets[1]
-  depends_on = [aws_internet_gateway.this]
+  depends_on    = [aws_internet_gateway.this]
 }
 
 
@@ -91,7 +91,7 @@ resource "aws_security_group" "vpc_link_sg" {
   name        = "vpc-link-sg"
   description = "Security group for VPC Link"
   vpc_id      = var.vpc_id
-  
+
   egress {
     description = "Allow all outbound to reach ALB"
     from_port   = 0
@@ -109,10 +109,10 @@ resource "aws_security_group" "alb_sg" {
   vpc_id      = var.vpc_id
 
   ingress {
-    description = "Allow HTTP from internal CIDR"
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
+    description     = "Allow HTTP from internal CIDR"
+    from_port       = 80
+    to_port         = 80
+    protocol        = "tcp"
     security_groups = [aws_security_group.vpc_link_sg.id]
   }
 
@@ -139,7 +139,7 @@ resource "aws_lb" "alb" {
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb_sg.id] # attach your security group
   internal           = true
-  subnets            = [
+  subnets = [
     # var.public_subnets[0],
     # var.public_subnets[1]
     var.private_subnets[0],
@@ -179,8 +179,8 @@ resource "aws_lb_target_group" "clients_tg" {
   protocol = "HTTP"
   vpc_id   = var.vpc_id
   health_check {
-    path = "/api/client/health"
-    port = 8080
+    path     = "/api/client/health"
+    port     = 8080
     timeout  = 5
     interval = 30
   }
@@ -201,20 +201,31 @@ resource "aws_lb_target_group" "transactions_tg" {
 }
 
 resource "aws_lb_target_group" "chatbot_tg" {
-  name    = "chatbot-tg-${var.environment}"
-  port    = 8080
+  name     = "chatbot-tg-${var.environment}"
+  port     = 8080
   protocol = "HTTP"
   vpc_id   = var.vpc_id
   health_check {
-    path     = "/api/chatbot/health"
-    port     = 8080
+    path = "/api/chatbot/health"
+    port = 8080
+  }
+}
+
+resource "aws_lb_target_group" "logging_tg" {
+  name     = "logging-tg-${var.environment}"
+  port     = 8080
+  protocol = "HTTP"
+  vpc_id   = var.vpc_id
+  health_check {
+    path = "/api/logging/health"
+    port = 8080
   }
 }
 
 resource "aws_lb_listener_rule" "users" {
   listener_arn = aws_lb_listener.http.arn
   action {
-    type = "forward"
+    type             = "forward"
     target_group_arn = aws_lb_target_group.users_tg.arn
   }
   condition {
@@ -227,7 +238,7 @@ resource "aws_lb_listener_rule" "users" {
 resource "aws_lb_listener_rule" "clients" {
   listener_arn = aws_lb_listener.http.arn
   action {
-    type = "forward"
+    type             = "forward"
     target_group_arn = aws_lb_target_group.clients_tg.arn
   }
   condition {
@@ -240,7 +251,7 @@ resource "aws_lb_listener_rule" "clients" {
 resource "aws_lb_listener_rule" "transactions" {
   listener_arn = aws_lb_listener.http.arn
   action {
-    type = "forward"
+    type             = "forward"
     target_group_arn = aws_lb_target_group.transactions_tg.arn
   }
   condition {
@@ -253,12 +264,25 @@ resource "aws_lb_listener_rule" "transactions" {
 resource "aws_lb_listener_rule" "chatbot" {
   listener_arn = aws_lb_listener.http.arn
   action {
-    type = "forward"
+    type             = "forward"
     target_group_arn = aws_lb_target_group.chatbot_tg.arn
   }
   condition {
     path_pattern {
       values = ["/api/chatbot*"]
+    }
+  }
+}
+
+resource "aws_lb_listener_rule" "logging" {
+  listener_arn = aws_lb_listener.http.arn
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.logging_tg.arn
+  }
+  condition {
+    path_pattern {
+      values = ["/api/logging*"]
     }
   }
 }
@@ -295,8 +319,8 @@ resource "aws_apigatewayv2_route" "default" {
 
 #Deploy stage
 resource "aws_apigatewayv2_stage" "default" {
-  api_id      = aws_apigatewayv2_api.http_api.id
-  name        = "$default"
+  api_id = aws_apigatewayv2_api.http_api.id
+  name   = "$default"
   # name = "production"
   auto_deploy = true
 }

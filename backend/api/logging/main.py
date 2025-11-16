@@ -378,7 +378,7 @@ def query_status_by_correlation(correlation_id: str):
 # ------------------------
 app = FastAPI(title="Logging Status API", version="1.0.0")
 
-@app.get("/health")
+@app.get("/api/logging/health")
 def health():
     return {"ok": True}
 

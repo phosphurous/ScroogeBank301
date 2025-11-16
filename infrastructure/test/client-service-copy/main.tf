@@ -20,7 +20,7 @@ resource "aws_iam_role" "client_service_ec2_role" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect = "Allow"
+        Effect    = "Allow"
         Principal = { Service = "ec2.amazonaws.com" }
         Action    = "sts:AssumeRole"
       }
@@ -190,8 +190,8 @@ resource "aws_route_table_association" "private_b" {
 }
 
 resource "aws_db_subnet_group" "rds_subnets" {
-  name       = "client-service-rds-subnets"
-   subnet_ids = [
+  name = "client-service-rds-subnets"
+  subnet_ids = [
     aws_subnet.private_a.id,
     aws_subnet.private_b.id
   ]
@@ -255,20 +255,20 @@ resource "aws_security_group" "rds_sg" {
 
 
 resource "aws_db_instance" "postgres" {
-  identifier             = "client-service-postgres"
-  engine                 = "postgres"
-  engine_version         = "15"
-  instance_class         = "db.t3.micro"
-  allocated_storage      = 20
-  storage_type           = "gp3"
+  identifier        = "client-service-postgres"
+  engine            = "postgres"
+  engine_version    = "15"
+  instance_class    = "db.t3.micro"
+  allocated_storage = 20
+  storage_type      = "gp3"
 
-  db_name                = "clientdb"
-  username               = "clientuser"
-  password               = "clientpass"
+  db_name  = "clientdb"
+  username = "clientuser"
+  password = "clientpass"
 
   vpc_security_group_ids = [aws_security_group.rds_sg.id]
   db_subnet_group_name   = aws_db_subnet_group.rds_subnets.name
-  publicly_accessible    = false          # stays private
+  publicly_accessible    = false # stays private
   skip_final_snapshot    = true
 
   tags = { Name = "client-service-postgres" }
@@ -284,7 +284,7 @@ data "aws_ami" "ubuntu" {
 }
 
 locals {
-  userdata = templatefile("${path.module}/userdata.sh",{
+  userdata = templatefile("${path.module}/userdata.sh", {
     aws_db_instance = aws_db_instance.postgres.address
   })
 }

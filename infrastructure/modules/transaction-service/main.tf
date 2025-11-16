@@ -1,14 +1,14 @@
 module "ec2" {
-  source       = "./ec2"
-  
-  vpc_id           = var.vpc_id
-  subnet_az1       = var.subnet_az1
-  subnet_az2       = var.subnet_az2
-  alb_sg_id        = var.alb_sg_id
-  instance_type    = var.instance_type
-  github_username  = var.github_username
-  github_token     = var.github_token
-  tags             = var.tags
+  source = "./ec2"
+
+  vpc_id          = var.vpc_id
+  subnet_az1      = var.subnet_az1
+  subnet_az2      = var.subnet_az2
+  alb_sg_id       = var.alb_sg_id
+  instance_type   = var.instance_type
+  github_username = var.github_username
+  github_token    = var.github_token
+  tags            = var.tags
 
   db_host     = module.rds.db_address
   db_name     = module.rds.db_name
@@ -17,13 +17,13 @@ module "ec2" {
   db_password = var.db_password
 
   eventbridge_api_key = var.eventbridge_api_key
-  target_group_arn = var.target_group_arn
+  target_group_arn    = var.target_group_arn
 
   depends_on = [module.rds]
 }
 
 module "rds" {
-  source      = "./rds"
+  source = "./rds"
   #vpc_id     = var.vpc_id
   #subnet_ids = [var.subnet_az1, var.subnet_az2]
 
@@ -31,9 +31,9 @@ module "rds" {
   db_username = var.db_username
   db_password = var.db_password
 
-  vpc_id      = var.vpc_id
-  subnet_az1  = var.subnet_az1
-  subnet_az2  = var.subnet_az2
+  vpc_id     = var.vpc_id
+  subnet_az1 = var.subnet_az1
+  subnet_az2 = var.subnet_az2
 }
 
 # resource "aws_lb_target_group_attachment" "transaction" {
@@ -77,8 +77,8 @@ resource "aws_iam_role_policy" "eventbridge_invoke_api" {
 # EventBridge module - receives API Gateway endpoint from variable
 module "eventbridge" {
   source = "./eventbridge"
-  
-  api_gateway_endpoint = var.api_gateway_endpoint  # Passed from root module
+
+  api_gateway_endpoint = var.api_gateway_endpoint # Passed from root module
   eventbridge_role_arn = aws_iam_role.eventbridge_role.arn
   api_key              = var.eventbridge_api_key
 }

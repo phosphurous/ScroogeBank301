@@ -3,7 +3,7 @@
 # ========================
 output "db_endpoint" {
   description = "RDS instance endpoint"
-  value       = module.rds.db_endpoint 
+  value       = module.rds.db_endpoint
 }
 
 output "db_name" {
@@ -22,7 +22,7 @@ output "ec2_private_ip" {
 }
 
 output "instance_id" {
-  value = module.ec2.instance_id 
+  value = module.ec2.instance_id
 }
 
 output "instance_public_ip" {

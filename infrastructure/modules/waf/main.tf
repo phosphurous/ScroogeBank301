@@ -21,20 +21,20 @@ resource "aws_wafv2_web_acl" "waf" {
     priority = 30
 
     action {
-    block {}
+      block {}
     }
 
     statement {
       rate_based_statement {
-          limit              = 500
-          aggregate_key_type = "IP"
+        limit              = 500
+        aggregate_key_type = "IP"
       }
     }
 
     visibility_config {
-    cloudwatch_metrics_enabled = true
-    metric_name                = "rate-limit-rule"
-    sampled_requests_enabled   = true
+      cloudwatch_metrics_enabled = true
+      metric_name                = "rate-limit-rule"
+      sampled_requests_enabled   = true
     }
   }
 

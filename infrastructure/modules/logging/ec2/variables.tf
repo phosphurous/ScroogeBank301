@@ -47,12 +47,12 @@ variable "db_host" {
 }
 
 variable "logging_db_password" {
-  type = string
+  type      = string
   sensitive = true
 }
 
 variable "db_port" {
-  type = number
+  type    = number
   default = 5432
 }
 
@@ -61,7 +61,7 @@ variable "logging_db_username" {
 }
 
 variable "db_name" {
-  type = string
+  type    = string
   default = "loggingdb"
 }
 

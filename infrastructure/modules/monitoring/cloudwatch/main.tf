@@ -1,13 +1,13 @@
 # ASG Monitoring
 resource "aws_cloudwatch_metric_alarm" "ec2_high_usage" {
-  alarm_name          = "${var.asg_name}-high-usage" 
+  alarm_name          = "${var.asg_name}-high-usage"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 2
   metric_name         = "CPUUtilization"
   namespace           = "AWS/EC2"
-  period              = 300                                    
+  period              = 300
   statistic           = "Average"
-  threshold           = 70                  #70% threshold
+  threshold           = 70 #70% threshold
   alarm_description   = "Alert when ASG has high CPU usage"
   treat_missing_data  = "notBreaching"
 

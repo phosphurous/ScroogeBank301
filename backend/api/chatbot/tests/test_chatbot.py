@@ -35,16 +35,20 @@ def test_health_check():
 
 def test_chat_no_function_call():
     # Model returns no function call, response.text should be returned
+    main.verify_token = Mock(return_value={"username": "test"})
+    
     resp = make_response(text="No function", function_call=None)
     main.client.models.generate_content = Mock(return_value=resp)
 
-    r = client.post("/api/chatbot/chat", json={"message": "hello"})
+    r = client.post("/api/chatbot/chat", json={"message": "hello"}, headers={"Authorization": "Bearer testtoken"})
     assert r.status_code == 200
     assert r.json() == {"response": "No function"}
 
 
 def test_chat_generate_draft_function_call():
     # First call: model asks to call generate_draft
+    main.verify_token = Mock(return_value={"username": "test"})
+    
     fc = SimpleNamespace(name="generate_draft", args={"message": "Hello!"})
     first = make_response(text="", function_call=fc)
     # Second call: final model reply
@@ -58,13 +62,15 @@ def test_chat_generate_draft_function_call():
     )
     main.types.Content = lambda **kwargs: SimpleNamespace(**kwargs)
 
-    r = client.post("/api/chatbot/chat", json={"message": "please draft"})
+    r = client.post("/api/chatbot/chat", json={"message": "please draft"}, headers={"Authorization": "Bearer testtoken"})
     assert r.status_code == 200
     assert r.json() == {"response": "Final reply"}
 
 
 def test_chat_get_all_clients_function_call():
     # First call: model requests get_all_clients with args
+    main.verify_token = Mock(return_value={"username": "test"})
+    
     fc = SimpleNamespace(
         name="get_all_clients", args={"page": "1", "size": "2", "q": "john"}
     )
@@ -85,7 +91,7 @@ def test_chat_get_all_clients_function_call():
             json=Mock(return_value={"clients": [{"id": 1}]})
         )
 
-        r = client.post("/api/chatbot/chat", json={"message": "list clients"})
+        r = client.post("/api/chatbot/chat", json={"message": "list clients"}, headers={"Authorization": "Bearer testtoken"})
         assert r.status_code == 200
         assert r.json() == {"response": "Clients returned"}
         mock_requests.get.assert_called()

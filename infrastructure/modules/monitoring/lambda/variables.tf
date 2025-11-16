@@ -6,5 +6,5 @@ variable "teams_webhook_url" {
 
 variable "asg_name" {
   description = "Name of ASG"
-  type = string
+  type        = string
 }

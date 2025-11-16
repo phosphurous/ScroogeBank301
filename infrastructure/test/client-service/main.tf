@@ -10,7 +10,7 @@ terraform {
 }
 
 provider "aws" {
-  region = "ap-southeast-1"
+  region     = "ap-southeast-1"
   access_key = var.client_service_access_key
   secret_key = var.client_service_secret_key
 }
@@ -150,9 +150,9 @@ resource "aws_route_table_association" "private_b" {
 module "client_service" {
   source = "../../modules/client-service" # <-- change to your module path
 
-  vpc_id             = aws_vpc.main.id
-  public_subnet_ids  = [aws_subnet.public_a.id, aws_subnet.public_b.id]
-  private_subnet_ids = [aws_subnet.private_a.id, aws_subnet.private_b.id]
+  vpc_id                    = aws_vpc.main.id
+  public_subnet_ids         = [aws_subnet.public_a.id, aws_subnet.public_b.id]
+  private_subnet_ids        = [aws_subnet.private_a.id, aws_subnet.private_b.id]
   client_service_access_key = var.client_service_access_key
   client_service_secret_key = var.client_service_secret_key
 

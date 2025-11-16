@@ -77,17 +77,17 @@ variable "secret_key" {
 
 variable "frontend_access_key" {
   description = "AWS access key"
-  type = string
+  type        = string
 }
 
 variable "frontend_secret_key" {
   description = "AWS secret key"
-  type = string
+  type        = string
 }
 
 variable "frontend_source_path" {
   description = "absolute path to frontend source code"
-  type = string
+  type        = string
 }
 
 variable "queue_name" {
@@ -110,7 +110,7 @@ variable "ses_email" {
 variable "ami_id" {
   description = "AMI ID for the logging EC2 instance (e.g., Amazon Linux 2)."
   type        = string
-  default = "ami-0a277168b24e51187"
+  default     = "ami-0a277168b24e51187"
 }
 
 variable "instance_type" {
@@ -126,7 +126,7 @@ variable "user_data" {
 }
 
 variable "enable_logging" {
-  type = bool
+  type    = bool
   default = true
 }
 
@@ -151,12 +151,12 @@ variable "github_token" {
 }
 
 variable "client_service_access_key" {
-  type = string
+  type      = string
   sensitive = true
 }
 
 variable "client_service_secret_key" {
-  type = string
+  type      = string
   sensitive = true
 }
 
@@ -185,13 +185,13 @@ variable "logging_db_password" {
 
 variable "clientdb_username" {
   description = "Username for Postgres client db"
-  type = string
-  sensitive = true
+  type        = string
+  sensitive   = true
 }
 
 variable "clientdb_password" {
   description = "Password for Postgres client db"
-  type = string
-  sensitive = true
+  type        = string
+  sensitive   = true
 }
 

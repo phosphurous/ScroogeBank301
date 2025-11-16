@@ -4,13 +4,13 @@ resource "aws_security_group" "user_service_sg" {
   vpc_id      = var.vpc_id
 
   ingress {
-    description = "Allow ALB"
-    from_port   = 8080
-    to_port     = 8080
-    protocol    = "tcp"
+    description     = "Allow ALB"
+    from_port       = 8080
+    to_port         = 8080
+    protocol        = "tcp"
     security_groups = [var.alb_sg_id]
   }
- 
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -21,7 +21,7 @@ resource "aws_security_group" "user_service_sg" {
 
 data "aws_iam_policy_document" "assume_role" {
   statement {
-    effect = "Allow"
+    effect  = "Allow"
     actions = ["sts:AssumeRole"]
 
     principals {
@@ -49,14 +49,14 @@ data "aws_iam_policy_document" "user_service_permissions" {
     #   type        = "Service"
     #   identifiers = ["ec2.amazonaws.com"]
     # }
-    resources = [ "*" ]
+    resources = ["*"]
   }
   statement {
     effect = "Allow"
     actions = [
       "s3:GetObject"
     ]
-    resources = [ "arn:aws:s3:::g4t2-user-service/.env" ]
+    resources = ["arn:aws:s3:::g4t2-user-service/.env"]
   }
 }
 
@@ -81,9 +81,9 @@ data "template_file" "userdata" {
   template = file("${path.module}/userdata.sh")
 
   vars = {
-    frontend_domain = var.frontend_domain
+    frontend_domain   = var.frontend_domain
     cognito_client_id = var.cognito_client_id
-    user_pool_id = var.user_pool_id
+    user_pool_id      = var.user_pool_id
   }
 }
 
@@ -96,10 +96,10 @@ locals {
 }
 
 resource "aws_launch_template" "user_service" {
-  name_prefix   = "user-service-"
-  key_name = "ec2-access"
-  image_id      = var.ami
-  instance_type = var.instance_type
+  name_prefix            = "user-service-"
+  key_name               = "ec2-access"
+  image_id               = var.ami
+  instance_type          = var.instance_type
   vpc_security_group_ids = [aws_security_group.user_service_sg.id]
   iam_instance_profile {
     name = aws_iam_instance_profile.user_service_ec2_profile.name
@@ -108,10 +108,10 @@ resource "aws_launch_template" "user_service" {
 
   tag_specifications {
     resource_type = "instance"
-    tags = merge(var.service_tags, { env = "dev", role = "web" })
+    tags          = merge(var.service_tags, { env = "dev", role = "web" })
   }
 
-# this will give a public ip address mutually exclusive with vpc_security_group_ids
+  # this will give a public ip address mutually exclusive with vpc_security_group_ids
   # network_interfaces {
   #   associate_public_ip_address = true
   #   device_index = 0
@@ -120,10 +120,10 @@ resource "aws_launch_template" "user_service" {
 }
 
 resource "aws_autoscaling_group" "user_service" {
-  name                      = "user-service-asg"
-  max_size                  = var.max_size
-  min_size                  = 2
-  desired_capacity          = 2
+  name             = "user-service-asg"
+  max_size         = var.max_size
+  min_size         = 2
+  desired_capacity = 2
   launch_template {
     id      = aws_launch_template.user_service.id
     version = "$Latest"
@@ -131,7 +131,7 @@ resource "aws_autoscaling_group" "user_service" {
 
   vpc_zone_identifier = [
     var.subnet_az1,
-    var.subnet_az2   
+    var.subnet_az2
   ]
   target_group_arns = [var.target_group_arn]
 
@@ -142,11 +142,11 @@ resource "aws_autoscaling_group" "user_service" {
 
   dynamic "tag" {
     for_each = [
-        for k, v in var.service_tags : {
-            key                 = k
-            value               = v
-            propagate_at_launch = true
-        }
+      for k, v in var.service_tags : {
+        key                 = k
+        value               = v
+        propagate_at_launch = true
+      }
     ]
     content {
       key                 = tag.value.key
@@ -161,22 +161,22 @@ resource "aws_autoscaling_group" "user_service" {
     propagate_at_launch = true
   }
 
-# plus your other tags
+  # plus your other tags
 
 }
 
 resource "aws_autoscaling_policy" "scale_up" {
   name                   = "scale-up-policy"
-  scaling_adjustment     = 1              # Add 1 instance
+  scaling_adjustment     = 1 # Add 1 instance
   adjustment_type        = "ChangeInCapacity"
-  cooldown              = 300
+  cooldown               = 300
   autoscaling_group_name = aws_autoscaling_group.user_service.name
 }
 #Scale Down Policy (Custom because have more control to utilize the alarm)
 resource "aws_autoscaling_policy" "scale_down" {
   name                   = "scale-down-policy"
-  scaling_adjustment     = -1             # Remove 1 instance
+  scaling_adjustment     = -1 # Remove 1 instance
   adjustment_type        = "ChangeInCapacity"
-  cooldown              = 300
+  cooldown               = 300
   autoscaling_group_name = aws_autoscaling_group.user_service.name
 }
