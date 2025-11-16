@@ -59,6 +59,7 @@ module "logging" {
   tags                 = local.common_tags
   instance_type        = var.instance_type
   queue_arn            = module.SQS.queue_arn
+  queue_url            = module.SQS.queue_url
   vpc_id               = module.vpc.vpc_id
   alb_sg_id            = module.networking.alb_sg_id
   subnet_az1           = module.vpc.private_subnet_ids[0]
@@ -70,6 +71,7 @@ module "logging" {
   github_username      = var.github_username
   github_token         = var.github_token
   api_gateway_endpoint = module.networking.api_gateway_endpoint
+  region               = var.region
 }
 
 # -- USER SERVICE --

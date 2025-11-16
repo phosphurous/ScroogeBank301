@@ -25,6 +25,8 @@ module "ec2" {
   db_port             = module.rds.db_port
   logging_db_password = var.logging_db_password
   logging_db_username = var.logging_db_username
+  sqs_queue_url       = var.queue_url
+  region              = var.region
 
   target_group_arn = var.target_group_arn
 

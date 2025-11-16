@@ -65,6 +65,16 @@ variable "db_name" {
   default = "loggingdb"
 }
 
+variable "sqs_queue_url" {
+  description = "SQS queue URL to consume logging events"
+  type        = string
+}
+
+variable "region" {
+  description = "AWS region for the logging service"
+  type        = string
+}
+
 variable "subnet_az1" {
   description = "Private subnet ID for AZ1"
   type        = string

@@ -31,6 +31,19 @@ if [ -n "${ses_sender_email}" ]; then
   else
     echo "SES_SENDER_EMAIL=${ses_sender_email}" >> /home/ubuntu/.env
   fi
+  # Ensure default recipient fallback mirrors sender when not otherwise supplied
+  if ! grep -q '^SES_TO_EMAIL=' /home/ubuntu/.env 2>/dev/null; then
+    echo "SES_TO_EMAIL=${ses_sender_email}" >> /home/ubuntu/.env
+  fi
+fi
+
+# Always persist AWS region into the environment file for the Spring app
+if [ -n "${AWS_REGION}" ]; then
+  if grep -q '^AWS_REGION=' /home/ubuntu/.env 2>/dev/null; then
+    sed -i "s|^AWS_REGION=.*|AWS_REGION=${AWS_REGION}|" /home/ubuntu/.env
+  else
+    echo "AWS_REGION=${AWS_REGION}" >> /home/ubuntu/.env
+  fi
 fi
 
 # Load env vars (GITHUB_USER, GITHUB_PAT and injected SQS/SES vars)

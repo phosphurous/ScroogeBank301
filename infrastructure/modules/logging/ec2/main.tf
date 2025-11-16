@@ -115,6 +115,12 @@ resource "aws_launch_template" "logging_service" {
     # Login to GHCR
     echo "${var.github_token}" | docker login ghcr.io -u "${var.github_username}" --password-stdin
 
+    # Persist AWS + SQS configuration for the container runtime
+    cat <<'ENVEOF' >/tmp/.env
+SQS_QUEUE_URL=${var.sqs_queue_url}
+AWS_REGION=${var.region}
+ENVEOF
+
     # Pull and run your image
     docker run -d \
       --name logging-service \

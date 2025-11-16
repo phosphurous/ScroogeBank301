@@ -20,6 +20,11 @@ variable "queue_arn" {
   type        = string
 }
 
+variable "queue_url" {
+  description = "URL of the SQS queue the logging service will consume from"
+  type        = string
+}
+
 variable "enable_rds" {
   description = "Whether to provision an RDS instance for logging storage"
   type        = bool
@@ -70,6 +75,11 @@ variable "subnet_az1" {
 
 variable "subnet_az2" {
   description = "Private subnet ID for AZ2"
+  type        = string
+}
+
+variable "region" {
+  description = "AWS region where the resources are deployed"
   type        = string
 }
 

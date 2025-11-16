@@ -25,7 +25,8 @@ resource "aws_iam_role_policy" "logging_policy" {
         Action = [
           "sqs:ReceiveMessage",
           "sqs:DeleteMessage",
-          "sqs:GetQueueAttributes"
+          "sqs:GetQueueAttributes",
+          "sqs:GetQueueUrl"
         ]
         Resource = var.queue_arn
       },
