@@ -29,11 +29,15 @@ public class ClientController {
     }
 
     @GetMapping("/api/client/health")
-    public String health() throws UnknownHostException {
-        InetAddress ip = InetAddress.getLocalHost();
-        return "Hello, World! From IP: " + ip.getHostAddress();
+    public String health() {
+        try {
+            InetAddress ip = InetAddress.getLocalHost();
+            return "Hello, World! From IP: " + ip.getHostAddress();
+        } catch (Exception e) {
+            return "Hello, World!";
+        }
     }
-    
+
     // sample request GET /api/client/clients?page=0&size=5
     @GetMapping("/api/client/clients")
     public PaginatedResponse<Client> getAllClients(
