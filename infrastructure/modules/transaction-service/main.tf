@@ -18,6 +18,7 @@ module "ec2" {
 
   eventbridge_api_key = var.eventbridge_api_key
   target_group_arn    = var.target_group_arn
+  api_gateway_endpoint = var.api_gateway_endpoint
 
   depends_on = [module.rds]
 }

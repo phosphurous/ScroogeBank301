@@ -184,6 +184,7 @@ locals {
     # ARN used only for IAM scoping (passed for completeness)
     SQS_QUEUE_ARN = var.sqs_queue_arn,
     AWS_REGION    = var.region
+    API_GATEWAY_ENDPOINT = var.api_gateway_endpoint
   })
 }
 

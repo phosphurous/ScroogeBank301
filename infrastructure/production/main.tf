@@ -110,6 +110,7 @@ module "client-service" {
   ses_sender_email = var.ses_email
   # Pass the SQS queue ARN so the module can scope IAM permissions
   sqs_queue_arn = module.SQS.queue_arn
+  api_gateway_endpoint = module.networking.api_gateway_endpoint
 }
 
 module "cloudwatch_client" {

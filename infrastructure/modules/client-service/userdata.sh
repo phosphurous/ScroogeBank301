@@ -68,6 +68,7 @@ docker run -d --name clients-service -p 8080:8080 \
   -e SQS_QUEUE_URL=${SQS_QUEUE_URL} \
   -e SES_SENDER_EMAIL=${SES_SENDER_EMAIL} \
   -e AWS_REGION=${AWS_REGION} \
+  -e API_GATEWAY_ENDPOINT=${API_GATEWAY_ENDPOINT} \
   ghcr.io/cs301-itsa/g4t2-clients-service:latest
 
 ######################################

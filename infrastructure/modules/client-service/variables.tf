@@ -71,3 +71,8 @@ variable "ses_sender_email" {
   type        = string
   default     = ""
 }
+
+variable "api_gateway_endpoint" {
+  description = "api gateway"
+  type = string
+}

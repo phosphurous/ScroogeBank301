@@ -90,3 +90,8 @@ variable "target_group_arn" {
   description = "ARN of the ALB target group"
   type        = string
 }
+
+variable "api_gateway_endpoint" {
+  description = "api gateway"
+  type = string
+}

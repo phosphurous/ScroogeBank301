@@ -65,5 +65,4 @@ public class AuthFilter extends OncePerRequestFilter {
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
         }
     }
-
 }
