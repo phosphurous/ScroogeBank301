@@ -8,6 +8,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel
 from fastapi import Header, HTTPException, status
+import socket
 
 app = FastAPI()
 
@@ -106,7 +107,11 @@ async def health():
 
     if not checks["ok"]:
         raise HTTPException(status_code=503, detail=checks)
-    return {"status": "healthy", "checks": checks, "client_service": CLIENT_SERVICE, "user_service": USER_SERVICE}
+    
+    hostname = socket.gethostname()
+    ip = socket.gethostbyname(hostname)
+
+    return {"status": "healthy", "checks": checks, "ip": ip, "client_service": CLIENT_SERVICE, "user_service": USER_SERVICE}
 
 def verify_token(authorization: str = Header(...)):
     """Verify bearer token with User Service"""
