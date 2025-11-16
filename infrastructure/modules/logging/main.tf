@@ -1,13 +1,3 @@
-resource "aws_instance" "logging_service" {
-  ami                  = var.ami_id
-  instance_type        = var.instance_type
-  iam_instance_profile = aws_iam_instance_profile.logging_profile.name
-
-  tags = {
-    Name = "logging-service"
-  }
-}
-
 module "ec2" {
   source = "./ec2"
 
@@ -19,6 +9,7 @@ module "ec2" {
   github_username = var.github_username
   github_token    = var.github_token
   tags            = var.tags
+  queue_arn = var.queue_arn
 
   db_host             = module.rds.db_address
   db_name             = module.rds.db_name
@@ -45,9 +36,4 @@ module "rds" {
   vpc_id     = var.vpc_id
   subnet_az1 = var.subnet_az1
   subnet_az2 = var.subnet_az2
-}
-
-resource "aws_iam_instance_profile" "logging_profile" {
-  name = "logging-instance-profile"
-  role = aws_iam_role.logging_role.name
 }
