@@ -10,7 +10,6 @@ import itsa.messaging.ClientEventPublisher;
 import itsa.messaging.EmailService;
 import itsa.messaging.CommunicationEventPublisher;
 
-
 @Service
 public class ClientService {
         private final ClientRepository clientRepository;
@@ -67,7 +66,7 @@ public class ClientService {
                                 .orElse(null);
         }
 
-        public Client addClient(Client client, String actorEmail) {
+        public Client addClient(Client client) {
                 if (client.getClientId() == null || client.getClientId().isEmpty()) {
                         client.setClientId(UUID.randomUUID().toString());
                 }
@@ -83,25 +82,25 @@ public class ClientService {
                         System.err.println("Failed to publish client.created event: " + e.getMessage());
                 }
 
-                // Send welcome email to the user (actor) who performed the operation, not the client
-                if (actorEmail != null && !actorEmail.isBlank()) {
-                        String commId = UUID.randomUUID().toString();
-                        long start = System.nanoTime();
-                        try {
-                                // Use sendSimple to allow custom subject/body for actor notifications
-                                String subject = "Client " + client.getClientId() + " was created";
-                                String body = String.format("You created client %s.\n\nName: %s %s\nEmail: %s", client.getClientId(), client.getFirstName(), client.getLastName(), client.getEmail());
-                                emailService.sendSimple(actorEmail, subject, body);
-                                long latencyMs = (System.nanoTime() - start) / 1_000_000L;
-                                commPublisher.publish("communication.sent", client.getClientId(), commId, "SUCCESS", latencyMs, client.getClientId());
-                        } catch (Exception e) {
-                                long latencyMs = (System.nanoTime() - start) / 1_000_000L;
-                                commPublisher.publish("communication.failed", client.getClientId(), commId, "FAILURE", latencyMs, client.getClientId());
-                                System.err.println("Failed to send welcome email to actor: " + e.getMessage());
-                        }
-                } else {
-                        // Actor email not provided; skip sending actor notification
-                        System.err.println("Actor email not provided; skipping welcome notification for clientId=" + client.getClientId());
+                // Send welcome email to the client and publish logging event
+                String commId = UUID.randomUUID().toString();
+                long start = System.nanoTime();
+                try {
+                        // Use sendSimple to allow custom subject/body for actor notifications
+                        String subject = "Client " + client.getClientId() + " was created";
+                        String body = String.format(
+                                        "Client %s was created in the Scrooge Bank CRM system.\n\nName: %s %s\nEmail: %s",
+                                        client.getClientId(), client.getFirstName(), client.getLastName(),
+                                        client.getEmail());
+                        emailService.sendSimple(client.getEmail(), subject, body);
+                        long latencyMs = (System.nanoTime() - start) / 1_000_000L;
+                        commPublisher.publish("communication.sent", client.getClientId(), commId, "SUCCESS", latencyMs,
+                                        client.getClientId());
+                } catch (Exception e) {
+                        long latencyMs = (System.nanoTime() - start) / 1_000_000L;
+                        commPublisher.publish("communication.failed", client.getClientId(), commId, "FAILURE",
+                                        latencyMs, client.getClientId());
+                        System.err.println("Failed to send welcome email to actor: " + e.getMessage());
                 }
 
                 return client;
@@ -113,8 +112,9 @@ public class ClientService {
                 return true;
         }
 
-        public Client updateClient(String clientId, Client updatedClient, String actorEmail) {
-                Client existing = clientRepository.findById(clientId).orElseThrow(() -> new NoSuchElementException("Client not found: " + clientId));
+        public Client updateClient(String clientId, Client updatedClient) {
+                Client existing = clientRepository.findById(clientId)
+                                .orElseThrow(() -> new NoSuchElementException("Client not found: " + clientId));
 
                 // keep a shallow copy of previous values so we can emit attribute-level changes
                 Client before = new Client();
@@ -161,66 +161,83 @@ public class ClientService {
                         body.append("Client ");
                         body.append(saved.getClientId());
                         body.append(" profile has been updated. The following attributes may have changed:\n\n");
-                        if (before.getFirstName() != null && !before.getFirstName().equals(saved.getFirstName())) body.append("- firstName\n");
-                        if (before.getLastName() != null && !before.getLastName().equals(saved.getLastName())) body.append("- lastName\n");
-                        if (before.getDob() != null && !before.getDob().equals(saved.getDob())) body.append("- dob\n");
-                        if (before.getGender() != null && !before.getGender().equals(saved.getGender())) body.append("- gender\n");
-                        if (before.getEmail() != null && !before.getEmail().equals(saved.getEmail())) body.append("- email\n");
-                        if (before.getPhoneNo() != null && !before.getPhoneNo().equals(saved.getPhoneNo())) body.append("- phoneNo\n");
-                        if (before.getAddress() != null && !before.getAddress().equals(saved.getAddress())) body.append("- address\n");
-                        if (before.getCity() != null && !before.getCity().equals(saved.getCity())) body.append("- city\n");
-                        if (before.getCountry() != null && !before.getCountry().equals(saved.getCountry())) body.append("- country\n");
-                        if (before.getPostalCode() != null && !before.getPostalCode().equals(saved.getPostalCode())) body.append("- postalCode\n");
+                        if (before.getFirstName() != null && !before.getFirstName().equals(saved.getFirstName()))
+                                body.append("- firstName\n");
+                        if (before.getLastName() != null && !before.getLastName().equals(saved.getLastName()))
+                                body.append("- lastName\n");
+                        if (before.getDob() != null && !before.getDob().equals(saved.getDob()))
+                                body.append("- dob\n");
+                        if (before.getGender() != null && !before.getGender().equals(saved.getGender()))
+                                body.append("- gender\n");
+                        if (before.getEmail() != null && !before.getEmail().equals(saved.getEmail()))
+                                body.append("- email\n");
+                        if (before.getPhoneNo() != null && !before.getPhoneNo().equals(saved.getPhoneNo()))
+                                body.append("- phoneNo\n");
+                        if (before.getAddress() != null && !before.getAddress().equals(saved.getAddress()))
+                                body.append("- address\n");
+                        if (before.getCity() != null && !before.getCity().equals(saved.getCity()))
+                                body.append("- city\n");
+                        if (before.getCountry() != null && !before.getCountry().equals(saved.getCountry()))
+                                body.append("- country\n");
+                        if (before.getPostalCode() != null && !before.getPostalCode().equals(saved.getPostalCode()))
+                                body.append("- postalCode\n");
                         body.append("\nIf you did not request this change, please contact support.");
 
-                        // Send notification to the acting user (actorEmail) instead of the client
-                        if (actorEmail != null && !actorEmail.isBlank()) {
-                                emailService.sendSimple(actorEmail, "Client " + saved.getClientId() + " profile was updated", body.toString());
-                                long latencyMs = (System.nanoTime() - start) / 1_000_000L;
-                                commPublisher.publish("communication.sent", saved.getClientId(), commId, "SUCCESS", latencyMs, saved.getClientId());
-                        } else {
-                                System.err.println("Actor email not provided; skipping update notification for clientId=" + saved.getClientId());
-                        }
+                        // Send notification to the client
+                        emailService.sendSimple(saved.getEmail(),
+                                        "Client " + saved.getClientId()
+                                                        + " profile was updated in the Scrooge Bank CRM system",
+                                        body.toString());
+                        long latencyMs = (System.nanoTime() - start) / 1_000_000L;
+                        commPublisher.publish("communication.sent", saved.getClientId(), commId, "SUCCESS", latencyMs,
+                                        saved.getClientId());
                 } catch (Exception e) {
                         long latencyMs = (System.nanoTime() - start) / 1_000_000L;
-                        commPublisher.publish("communication.failed", saved.getClientId(), commId, "FAILURE", latencyMs, saved.getClientId());
+                        commPublisher.publish("communication.failed", saved.getClientId(), commId, "FAILURE", latencyMs,
+                                        saved.getClientId());
                         System.err.println("Failed to send update notification email: " + e.getMessage());
                 }
                 return saved;
-                
+
         }
 
-        public void deleteClient(String clientId, String actorEmail) {
+        public void deleteClient(String clientId) {
                 // fetch the client state before deleting so we can log the deletion
                 Client beforeDel = clientRepository.findById(clientId).orElse(null);
                 clientRepository.deleteById(clientId);
                 try {
                         eventPublisher.publishDeleted(clientId);
-                                                if (beforeDel != null) {
-                                                        eventPublisher.publishCrud("DELETE", "ALL", beforeDel.getClientId(), "", clientId, clientId, java.time.Instant.now().toString());
-                                                } else {
-                                                        // No prior client snapshot available; emit a DELETE structured log with empty before/after
-                                                        eventPublisher.publishCrud("DELETE", "ALL", "", "", clientId, clientId, java.time.Instant.now().toString());
-                                                }
+                        if (beforeDel != null) {
+                                eventPublisher.publishCrud("DELETE", "ALL", beforeDel.getClientId(), "", clientId,
+                                                clientId, java.time.Instant.now().toString());
+                        } else {
+                                // No prior client snapshot available; emit a DELETE structured log with empty
+                                // before/after
+                                eventPublisher.publishCrud("DELETE", "ALL", "", "", clientId, clientId,
+                                                java.time.Instant.now().toString());
+                        }
                 } catch (Exception e) {
                         System.err.println("Failed to publish client.deleted event: " + e.getMessage());
                 }
-                // Send deletion notification to the acting user (actorEmail) instead of the client
-                if (actorEmail != null && !actorEmail.isBlank()) {
-                        String commId = UUID.randomUUID().toString();
-                        long start = System.nanoTime();
-                        try {
-                                String body = String.format("You deleted client %s (id=%s). If this was unexpected, contact support.", beforeDel != null ? beforeDel.getClientId() : clientId, beforeDel != null ? beforeDel.getClientId() : clientId);
-                                emailService.sendSimple(actorEmail, "Client " + (beforeDel != null ? beforeDel.getClientId() : clientId) + " profile was deleted", body);
-                                long latencyMs = (System.nanoTime() - start) / 1_000_000L;
-                                commPublisher.publish("communication.sent", clientId, commId, "SUCCESS", latencyMs, clientId);
-                        } catch (Exception e) {
-                                long latencyMs = (System.nanoTime() - start) / 1_000_000L;
-                                commPublisher.publish("communication.failed", clientId, commId, "FAILURE", latencyMs, clientId);
-                                System.err.println("Failed to send deletion notification to actor: " + e.getMessage());
-                        }
-                } else {
-                        System.err.println("Actor email not provided; skipping deletion notification for clientId=" + clientId);
+
+                // Send deletion notification to the client and publish communication event
+                String commId = UUID.randomUUID().toString();
+                long start = System.nanoTime();
+                try {
+                        String body = String.format(
+                                        "You deleted client %s (id=%s). If this was unexpected, contact support.",
+                                        beforeDel != null ? beforeDel.getClientId() : clientId,
+                                        beforeDel != null ? beforeDel.getClientId() : clientId);
+                        emailService.sendSimple(beforeDel.getEmail(),
+                                        "Client " + (beforeDel != null ? beforeDel.getClientId() : clientId)
+                                                        + " profile was deleted",
+                                        body);
+                        long latencyMs = (System.nanoTime() - start) / 1_000_000L;
+                        commPublisher.publish("communication.sent", clientId, commId, "SUCCESS", latencyMs, clientId);
+                } catch (Exception e) {
+                        long latencyMs = (System.nanoTime() - start) / 1_000_000L;
+                        commPublisher.publish("communication.failed", clientId, commId, "FAILURE", latencyMs, clientId);
+                        System.err.println("Failed to send deletion notification to actor: " + e.getMessage());
                 }
         }
 

@@ -24,7 +24,7 @@ app.add_middleware(
     allow_headers=["*"],  # Allow all headers
 )
 
-BACKEND_SERVICE = os.getenv("https://" + "BACKEND_SERVICE", "http://localhost:8080")
+BACKEND_SERVICE = os.getenv("BACKEND_SERVICE", "http://localhost:8080")
 CLIENT_SERVICE = BACKEND_SERVICE + "/api/client"
 USER_SERVICE = BACKEND_SERVICE + "/api/users"
 
