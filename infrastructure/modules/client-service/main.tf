@@ -182,19 +182,19 @@ locals {
     SQS_QUEUE_URL    = var.sqs_queue_url,
     SES_SENDER_EMAIL = var.ses_sender_email,
     # ARN used only for IAM scoping (passed for completeness)
-    SQS_QUEUE_ARN = var.sqs_queue_arn,
-    AWS_REGION    = var.region,
-    AWS_ACCESS_KEY_ID = var.client_service_access_key,
+    SQS_QUEUE_ARN         = var.sqs_queue_arn,
+    AWS_REGION            = var.region,
+    AWS_ACCESS_KEY_ID     = var.client_service_access_key,
     AWS_SECRET_ACCESS_KEY = var.client_service_secret_key
   })
 }
 
 resource "aws_launch_template" "client_service" {
-  name_prefix            = "client-service-"
-  key_name               = "client-service-key"
-  image_id               = data.aws_ami.ubuntu.id
-  instance_type          = "t3.micro"
-  
+  name_prefix   = "client-service-"
+  key_name      = "client-service-key"
+  image_id      = data.aws_ami.ubuntu.id
+  instance_type = "t3.micro"
+
   iam_instance_profile {
     name = aws_iam_instance_profile.client_service_profile.name
   }

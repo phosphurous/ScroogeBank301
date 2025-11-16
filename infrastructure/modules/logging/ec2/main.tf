@@ -149,7 +149,7 @@ resource "aws_launch_template" "logging_service" {
   }
 
   network_interfaces {
-    security_groups = [aws_security_group.logging_sg.id]
+    security_groups             = [aws_security_group.logging_sg.id]
     associate_public_ip_address = true
   }
 
@@ -191,7 +191,7 @@ resource "aws_launch_template" "logging_service" {
       -e SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect \
       ghcr.io/cs301-itsa/g4t2-logging-service:latest
     EOF
-    )
+  )
 
   tags = {
     Name = "logging-service"

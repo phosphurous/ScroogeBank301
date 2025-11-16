@@ -9,7 +9,7 @@ module "ec2" {
   github_username = var.github_username
   github_token    = var.github_token
   tags            = var.tags
-  queue_arn = var.queue_arn
+  queue_arn       = var.queue_arn
 
   db_host             = module.rds.db_address
   db_name             = module.rds.db_name
