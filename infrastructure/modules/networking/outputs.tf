@@ -26,7 +26,7 @@ output "alb_dns_name" {
 
 output "alb_arn" {
   description = "arn of alb"
-  value       = aws_lb.alb.arn  
+  value       = aws_lb.alb.arn
 }
 
 output "api_gateway_endpoint" {

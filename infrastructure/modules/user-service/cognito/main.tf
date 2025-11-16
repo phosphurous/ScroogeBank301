@@ -4,8 +4,8 @@ resource "aws_cognito_user_pool" "user_pool" {
 
   email_verification_subject = "Your verification code"
   email_verification_message = "Your verification code is {####}."
-  auto_verified_attributes = ["email"]
-  mfa_configuration = var.environment == "production" ? "ON" : "OFF"
+  auto_verified_attributes   = ["email"]
+  mfa_configuration          = var.environment == "production" ? "ON" : "OFF"
   dynamic "software_token_mfa_configuration" {
     for_each = var.environment == "production" ? [1] : []
     content {
@@ -16,7 +16,7 @@ resource "aws_cognito_user_pool" "user_pool" {
   email_configuration {
     email_sending_account = "COGNITO_DEFAULT"
   }
-  username_attributes      = ["email"]
+  username_attributes = ["email"]
 
   account_recovery_setting {
     recovery_mechanism {
@@ -46,7 +46,7 @@ resource "aws_cognito_user_pool" "user_pool" {
 
   # MFA
   device_configuration {
-    challenge_required_on_new_device      = true 
+    challenge_required_on_new_device      = true
     device_only_remembered_on_user_prompt = false
   }
 }
@@ -63,12 +63,12 @@ resource "aws_cognito_user_pool_client" "user_pool_client" {
     "ALLOW_ADMIN_USER_PASSWORD_AUTH"
   ]
 
-  allowed_oauth_flows        = ["code"]
-  allowed_oauth_scopes       = ["openid", "email", "profile"]
+  allowed_oauth_flows                  = ["code"]
+  allowed_oauth_scopes                 = ["openid", "email", "profile"]
   allowed_oauth_flows_user_pool_client = true
-  callback_urls              = ["${var.frontend_domain}/auth/callback", "http://localhost:5173/auth/callback", "https://example.com"]
-  logout_urls                = ["${var.frontend_domain}/auth/logout", "http://localhost:5173/auth/logout",   "https://example.com"]
-  supported_identity_providers = ["COGNITO"]
+  callback_urls                        = ["${var.frontend_domain}/auth/callback", "http://localhost:5173/auth/callback", "https://example.com"]
+  logout_urls                          = ["${var.frontend_domain}/auth/logout", "http://localhost:5173/auth/logout", "https://example.com"]
+  supported_identity_providers         = ["COGNITO"]
 }
 resource "aws_cognito_user_pool_domain" "domain" {
   domain       = "scrooge-bank"
@@ -99,10 +99,10 @@ resource "aws_cognito_user" "superadmin" {
   user_pool_id = aws_cognito_user_pool.user_pool.id
   username     = var.admin_email
   attributes = {
-    email          = var.admin_email
+    email = var.admin_email
     # email_verified = "true"
   }
-  temporary_password = var.admin_default_password
+  temporary_password   = var.admin_default_password
   force_alias_creation = false
 
   depends_on = [

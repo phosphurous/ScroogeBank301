@@ -66,7 +66,7 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
-  depends_on = [aws_s3_bucket.frontend]
+  depends_on              = [aws_s3_bucket.frontend]
 }
 
 # ============================================================================
@@ -197,15 +197,15 @@ resource "aws_cloudfront_distribution" "frontend" {
 resource "null_resource" "build_frontend" {
   # Rebuild when ALB DNS changes or frontend code changes
   triggers = {
-    alb_dns_name     = var.alb_dns_name
-    package_json     = filemd5("${var.frontend_source_path}/package.json")
-    package_lock     = fileexists("${var.frontend_source_path}/package-lock.json") ? filemd5("${var.frontend_source_path}/package-lock.json") : ""
+    alb_dns_name = var.alb_dns_name
+    package_json = filemd5("${var.frontend_source_path}/package.json")
+    package_lock = fileexists("${var.frontend_source_path}/package-lock.json") ? filemd5("${var.frontend_source_path}/package-lock.json") : ""
     # Add trigger for source code changes (optional, can be expensive for large projects)
     # src_hash = sha256(join("", [for f in fileset("${var.frontend_source_path}/src", "**/*") : filemd5("${var.frontend_source_path}/src/${f}")]))
   }
 
   provisioner "local-exec" {
-      command = <<-EOF
+    command = <<-EOF
         cd ${var.frontend_source_path}
         
         # Create .env file with Terraform variables
@@ -227,7 +227,7 @@ resource "null_resource" "build_frontend" {
         
         echo "Frontend build complete!"
       EOF
-    
+
     # Use bash for better compatibility
     # interpreter = ["/bin/bash", "-c"]
   }
@@ -284,7 +284,7 @@ resource "aws_s3_object" "frontend" {
     "max-age=3600"
   )
 
-   depends_on = [
+  depends_on = [
     null_resource.build_frontend,
     aws_s3_bucket.frontend,
     aws_s3_bucket_ownership_controls.frontend,

@@ -32,7 +32,7 @@ variable "bucket_name" {
 variable "build_path" {
   description = "Path to the frontend build directory (e.g., ./frontend/out or ./frontend/.next)"
   type        = string
-  default = "../../../frontend/dist"
+  default     = "../../../frontend/dist"
 }
 
 variable "alb_dns_name" {

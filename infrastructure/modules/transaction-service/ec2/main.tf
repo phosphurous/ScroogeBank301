@@ -32,9 +32,9 @@ resource "aws_security_group" "transaction_sg" {
   }
 
   ingress {
-    from_port   = 8080
-    to_port     = 8080
-    protocol    = "tcp"
+    from_port = 8080
+    to_port   = 8080
+    protocol  = "tcp"
     #cidr_blocks = ["0.0.0.0/0"]
     security_groups = [var.alb_sg_id]
   }
@@ -95,14 +95,14 @@ resource "aws_iam_instance_profile" "ec2_transSvc_profile" {
 }
 
 resource "aws_autoscaling_group" "transaction_service" {
-  name                = "transaction-service-asg"
-  desired_capacity    = 1
-  min_size            = 1
-  max_size            = 3
-  vpc_zone_identifier = [var.subnet_az1, var.subnet_az2]
-  health_check_type   = "ELB"
+  name                      = "transaction-service-asg"
+  desired_capacity          = 1
+  min_size                  = 1
+  max_size                  = 3
+  vpc_zone_identifier       = [var.subnet_az1, var.subnet_az2]
+  health_check_type         = "ELB"
   health_check_grace_period = 300
-  target_group_arns   = [var.target_group_arn]
+  target_group_arns         = [var.target_group_arn]
 
   launch_template {
     id      = aws_launch_template.transaction_service.id
@@ -119,17 +119,17 @@ resource "aws_autoscaling_group" "transaction_service" {
 #Scaling Up (Custom because have more control to utilize the alarm)
 resource "aws_autoscaling_policy" "scale_up" {
   name                   = "scale-up-policy"
-  scaling_adjustment     = 1              # Add 1 instance
+  scaling_adjustment     = 1 # Add 1 instance
   adjustment_type        = "ChangeInCapacity"
-  cooldown              = 300
+  cooldown               = 300
   autoscaling_group_name = aws_autoscaling_group.transaction_service.name
 }
 #Scale Down Policy (Custom because have more control to utilize the alarm)
 resource "aws_autoscaling_policy" "scale_down" {
   name                   = "scale-down-policy"
-  scaling_adjustment     = -1             # Remove 1 instance
+  scaling_adjustment     = -1 # Remove 1 instance
   adjustment_type        = "ChangeInCapacity"
-  cooldown              = 300
+  cooldown               = 300
   autoscaling_group_name = aws_autoscaling_group.transaction_service.name
 }
 
@@ -145,7 +145,7 @@ resource "aws_launch_template" "transaction_service" {
   }
 
   network_interfaces {
-    security_groups             = [aws_security_group.transaction_sg.id]
+    security_groups = [aws_security_group.transaction_sg.id]
     # associate_public_ip_address = true
   }
 
@@ -207,7 +207,7 @@ resource "aws_launch_template" "transaction_service" {
     EOF
   )
   tags = {
-    Name        = "transaction-service"
+    Name = "transaction-service"
     #Environment = var.environment
   }
 }

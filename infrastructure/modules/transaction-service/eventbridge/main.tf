@@ -12,11 +12,11 @@ resource "aws_cloudwatch_event_connection" "api_key_auth" {
 
 # API Destination
 resource "aws_cloudwatch_event_api_destination" "sync_api" {
-  name                = "transactions-sync-api"
+  name = "transactions-sync-api"
   #connection_arn      = aws_cloudwatch_event_connection.no_auth.arn
-  connection_arn      = aws_cloudwatch_event_connection.api_key_auth.arn
-  invocation_endpoint = "${var.api_gateway_endpoint}/api/transactions/automated-sync" 
-  http_method         = "GET"
+  connection_arn                   = aws_cloudwatch_event_connection.api_key_auth.arn
+  invocation_endpoint              = "${var.api_gateway_endpoint}/api/transactions/automated-sync"
+  http_method                      = "GET"
   invocation_rate_limit_per_second = 1
 }
 
@@ -29,12 +29,12 @@ resource "aws_cloudwatch_event_rule" "sync_schedule" {
 
 # Target (link rule → API destination)
 resource "aws_cloudwatch_event_target" "sync_target" {
-  rule      = aws_cloudwatch_event_rule.sync_schedule.name
-  arn       = aws_cloudwatch_event_api_destination.sync_api.arn
-  role_arn  = var.eventbridge_role_arn
+  rule     = aws_cloudwatch_event_rule.sync_schedule.name
+  arn      = aws_cloudwatch_event_api_destination.sync_api.arn
+  role_arn = var.eventbridge_role_arn
   http_target {
-    path_parameter_values = []
-    header_parameters     = {}
+    path_parameter_values   = []
+    header_parameters       = {}
     query_string_parameters = {}
   }
 }

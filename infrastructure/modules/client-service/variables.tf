@@ -18,24 +18,24 @@ variable "alb_sg_id" {
 
 variable "client_service_access_key" {
   description = "AWS access key for client service"
-  type = string
-  sensitive = true
+  type        = string
+  sensitive   = true
 }
 
 variable "client_service_secret_key" {
   description = "AWS secrets key for client service"
-  type = string
-  sensitive = true
+  type        = string
+  sensitive   = true
 }
 
 variable "clientdb_username" {
   description = "Username for Postgres client db"
-  type = string
-  sensitive = true
+  type        = string
+  sensitive   = true
 }
 
 variable "clientdb_password" {
   description = "Password for Postgres client db"
-  type = string
-  sensitive = true
+  type        = string
+  sensitive   = true
 }
