@@ -21,7 +21,7 @@ resource "aws_security_group" "chatbot_sg" {
 }
 
 resource "aws_iam_role" "chatbot_ec2_role" {
-  name = "ChatbotServiceEC2S3ReadRoleProd-${var.env}" # This is the name your profile expects
+  name = "ChatbotServiceEC2S3ReadRoleProd" # This is the name your profile expects
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
