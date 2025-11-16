@@ -61,7 +61,7 @@ public class AuthFilter extends OncePerRequestFilter {
             // forbid a user if they have admin role
             boolean isAdmin = groups != null && groups.contains("admin");
             boolean isSuperadmin = groups != null && groups.contains("superadmin");
-            if (isAdmin && isSuperadmin) {
+            if (isAdmin || isSuperadmin) {
                 response.setStatus(HttpStatus.FORBIDDEN.value());
                 return;
             }
