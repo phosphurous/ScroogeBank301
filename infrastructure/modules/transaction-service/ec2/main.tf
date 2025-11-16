@@ -203,6 +203,8 @@ resource "aws_launch_template" "transaction_service" {
       -e SPRING_JPA_HIBERNATE_DDL_AUTO=create \
       -e SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT=org.hibernate.dialect.PostgreSQLDialect \
       -e EVENTBRIDGE_API_KEY=${var.eventbridge_api_key} \
+      -e SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://example.com \
+      -e APP_AUTH_EXPECTED_AUDIENCE=mock-audience \
       ghcr.io/cs301-itsa/g4t2-transactions-service:latest
     EOF
   )
