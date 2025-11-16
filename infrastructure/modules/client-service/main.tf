@@ -176,7 +176,14 @@ locals {
     cloudwatch_agent_config = "${path.module}/cloudwatch-agent-config.json",
     # Optional wiring from Terraform: inject SQS queue URL and SES sender into the instance .env
     sqs_queue_url    = var.sqs_queue_url,
-    ses_sender_email = var.ses_sender_email
+    ses_sender_email = var.ses_sender_email,
+    # Also provide uppercase keys so literal ${SQS_QUEUE_URL} placeholders in the template
+    # are satisfied by templatefile() (avoids templatefile errors).
+    SQS_QUEUE_URL    = var.sqs_queue_url,
+    SES_SENDER_EMAIL = var.ses_sender_email,
+    # ARN used only for IAM scoping (passed for completeness)
+    SQS_QUEUE_ARN = var.sqs_queue_arn,
+    AWS_REGION    = var.region
   })
 }
 
