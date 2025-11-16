@@ -48,19 +48,19 @@ class ClientUser(HttpUser):
 
         self.client.get(f"/api/client/clients/{client_id}", headers=self.headers)
 
-    @task(2)
-    def get_client_accounts(self):
-        with shared_client_ids_lock:
-            if shared_client_ids:
-                client_id = random.choice(shared_client_ids)
-            else:
-                client_id = f"C{random.randint(1,50):03d}"
+    # @task(2)
+    # def get_client_accounts(self):
+    #     with shared_client_ids_lock:
+    #         if shared_client_ids:
+    #             client_id = random.choice(shared_client_ids)
+    #         else:
+    #             client_id = f"C{random.randint(1,50):03d}"
 
-        self.client.get(
-            f"/api/client/clients/{client_id}/accounts",
-            params={"page": 0, "size": 5},
-            headers=self.headers,
-        )
+    #     self.client.get(
+    #         f"/api/client/clients/{client_id}/accounts",
+    #         params={"page": 0, "size": 5},
+    #         headers=self.headers,
+    #     )
 
     # ---------------------------
     #       WRITE OPERATIONS

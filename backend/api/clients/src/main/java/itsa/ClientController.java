@@ -14,6 +14,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -27,10 +29,11 @@ public class ClientController {
     }
 
     @GetMapping("/api/client/health")
-    public String getHello() {
-        return "Hello, World!";
+    public String health() throws UnknownHostException {
+        InetAddress ip = InetAddress.getLocalHost();
+        return "Hello, World! From IP: " + ip.getHostAddress();
     }
-
+    
     // sample request GET /api/client/clients?page=0&size=5
     @GetMapping("/api/client/clients")
     public PaginatedResponse<Client> getAllClients(
