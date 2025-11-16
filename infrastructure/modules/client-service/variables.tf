@@ -76,3 +76,8 @@ variable "api_gateway_endpoint" {
   description = "api gateway"
   type = string
 }
+
+variable "environment" {
+  type = string
+  default = "dev"
+}

@@ -1,5 +1,5 @@
 resource "aws_wafv2_web_acl" "waf" {
-  name  = "web-acl"
+  name  = "web-acl-"
   scope = "REGIONAL"
 
   default_action {

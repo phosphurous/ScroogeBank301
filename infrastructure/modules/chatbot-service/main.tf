@@ -21,7 +21,7 @@ resource "aws_security_group" "chatbot_sg" {
 }
 
 resource "aws_iam_role" "chatbot_ec2_role" {
-  name = "ChatbotServiceEC2S3ReadRoleProd" # This is the name your profile expects
+  name = "ChatbotServiceEC2S3ReadRoleProd-${var.env}" # This is the name your profile expects
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -47,7 +47,7 @@ resource "aws_iam_role_policy" "s3_read_policy" {
 }
 
 resource "aws_iam_instance_profile" "chatbot_ec2_profile" {
-  name = "ChatbotEC2InstanceProfileProd"
+  name = "ChatbotEC2InstanceProfileProd-${var.env}"
   role = "ChatbotServiceEC2S3ReadRoleProd"
 }
 
@@ -73,7 +73,7 @@ resource "aws_launch_template" "chatbot_service" {
 }
 
 resource "aws_autoscaling_group" "chatbot_asg" {
-  name             = "chatbot-service-asg"
+  name             = "chatbot-service-asg-${var.env}"
   max_size         = 3
   min_size         = 2
   desired_capacity = 2

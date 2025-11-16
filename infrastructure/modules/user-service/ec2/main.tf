@@ -61,7 +61,7 @@ data "aws_iam_policy_document" "user_service_permissions" {
 }
 
 resource "aws_iam_role" "user_service_role" {
-  name               = "user-service-ec2-role"
+  name               = "user-service-ec2-role-${var.environment}"
   assume_role_policy = data.aws_iam_policy_document.assume_role.json
   tags               = var.service_tags
 }
@@ -73,7 +73,7 @@ resource "aws_iam_role_policy" "user_service_policy" {
 }
 
 resource "aws_iam_instance_profile" "user_service_ec2_profile" {
-  name = "UserServiceEC2InstanceProfile"
+  name = "UserServiceEC2InstanceProfile-${var.environment}"
   role = aws_iam_role.user_service_role.name
 }
 
@@ -120,7 +120,7 @@ resource "aws_launch_template" "user_service" {
 }
 
 resource "aws_autoscaling_group" "user_service" {
-  name             = "user-service-asg"
+  name             = "user-service-asg-${var.environment}"
   max_size         = var.max_size
   min_size         = 2
   desired_capacity = 2

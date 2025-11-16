@@ -17,7 +17,7 @@ public class AuthenticatedResponse {
     }
 
     public class UserData {
-        private String id;
+        private String id;  // user id
         private String username;
         private List<String> groups;  // user roles
         private Attributes attributes;

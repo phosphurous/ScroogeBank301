@@ -47,7 +47,7 @@ module "rds" {
 #      EventBridge IAM Role
 # -------------------------------
 resource "aws_iam_role" "eventbridge_role" {
-  name = "eventbridge-api-destination-role"
+  name = "eventbridge-api-destination-role-${var.env}"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"

@@ -48,6 +48,6 @@ module "rds" {
 }
 
 resource "aws_iam_instance_profile" "logging_profile" {
-  name = "logging-instance-profile"
+  name = "logging-instance-profile-${var.environment}"
   role = aws_iam_role.logging_role.name
 }

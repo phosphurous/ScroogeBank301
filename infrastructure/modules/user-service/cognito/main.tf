@@ -71,7 +71,7 @@ resource "aws_cognito_user_pool_client" "user_pool_client" {
   supported_identity_providers         = ["COGNITO"]
 }
 resource "aws_cognito_user_pool_domain" "domain" {
-  domain       = "scrooge-bank"
+  domain       = "scrooge-bank-${var.environment}"
   user_pool_id = aws_cognito_user_pool.user_pool.id
 }
 

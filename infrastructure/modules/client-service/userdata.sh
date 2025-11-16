@@ -69,6 +69,8 @@ docker run -d --name clients-service -p 8080:8080 \
   -e SES_SENDER_EMAIL=${SES_SENDER_EMAIL} \
   -e AWS_REGION=${AWS_REGION} \
   -e API_GATEWAY_ENDPOINT=${API_GATEWAY_ENDPOINT} \
+  -e AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID} \
+  -e AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY} \
   ghcr.io/cs301-itsa/g4t2-clients-service:latest
 
 ######################################

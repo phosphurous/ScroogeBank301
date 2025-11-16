@@ -46,6 +46,7 @@ variable "vpc_name" {
 variable "environment" {
   description = "Deployment environment"
   type        = string
+  default = "dev"
 }
 variable "base_tag" {
   description = "resource base tag"

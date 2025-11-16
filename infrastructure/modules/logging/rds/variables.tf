@@ -30,3 +30,8 @@ variable "subnet_az2" {
   description = "Private subnet ID for AZ2"
   type        = string
 }
+
+variable "environment" {
+  type = string
+  default = "dev"
+}

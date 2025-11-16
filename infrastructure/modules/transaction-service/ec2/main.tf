@@ -49,7 +49,7 @@ resource "aws_security_group" "transaction_sg" {
 
 #Custom IAM Policy
 resource "aws_iam_policy" "SFTP_S3ReadOnlyAccessPolicy" {
-  name        = "SFTP_S3ReadOnlyAccessPolicy"
+  name        = "SFTP_S3ReadOnlyAccessPolicy-${var.environment}"
   description = "Allow read access to specific S3 objects"
   policy = jsonencode({
     Version = "2012-10-17"
@@ -69,7 +69,7 @@ resource "aws_iam_policy" "SFTP_S3ReadOnlyAccessPolicy" {
 }
 #Create Role
 resource "aws_iam_role" "EC2_SFTP_Role" {
-  name = "SFTP_S3Role_ReadOnlyAccess"
+  name = "SFTP_S3Role_ReadOnlyAccess-${var.environment}"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -90,12 +90,12 @@ resource "aws_iam_role_policy_attachment" "attachPolicy" {
   policy_arn = aws_iam_policy.SFTP_S3ReadOnlyAccessPolicy.arn
 }
 resource "aws_iam_instance_profile" "ec2_transSvc_profile" {
-  name = "SFTP_S3Role_ReadOnlyAccess"
+  name = "SFTP_S3Role_ReadOnlyAccess-${var.environment}"
   role = aws_iam_role.EC2_SFTP_Role.name
 }
 
 resource "aws_autoscaling_group" "transaction_service" {
-  name                      = "transaction-service-asg"
+  name                      = "transaction-service-asg-${var.environment}"
   desired_capacity          = 1
   min_size                  = 1
   max_size                  = 3
@@ -135,7 +135,7 @@ resource "aws_autoscaling_policy" "scale_down" {
 
 # Multi EC2 Instance
 resource "aws_launch_template" "transaction_service" {
-  name_prefix   = "transaction-service-"
+  name_prefix   = "transaction-service"
   image_id      = data.aws_ami.amazon_linux_2023.id
   instance_type = var.instance_type
   key_name      = "km-ec2-access"

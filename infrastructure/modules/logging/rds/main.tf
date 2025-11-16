@@ -22,7 +22,7 @@ resource "aws_security_group" "rds_sg" {
 
 # RDS Subnet Group using default subnets
 resource "aws_db_subnet_group" "logging_db" {
-  name       = "logging-db-subnet-group"
+  name       = "logging-db-subnet-group-${var.environment}"
   subnet_ids = [var.subnet_az1, var.subnet_az2]
 
   tags = {
@@ -32,7 +32,7 @@ resource "aws_db_subnet_group" "logging_db" {
 
 # RDS Instance
 resource "aws_db_instance" "postgres" {
-  identifier              = "logging-db"
+  identifier              = "logging-db-${var.environment}"
   engine                  = "postgres"
   engine_version          = "15.14"
   instance_class          = "db.t3.micro"

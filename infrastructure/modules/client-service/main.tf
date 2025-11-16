@@ -1,5 +1,5 @@
 resource "aws_iam_role" "client_service_ec2_role" {
-  name = "client-service-ec2-role-prod"
+  name = "client-service-ec2-role-${var.environment}"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -65,7 +65,7 @@ resource "aws_iam_role_policy_attachment" "cw_agent_attach" {
 }
 
 resource "aws_iam_instance_profile" "client_service_profile" {
-  name = "client-service-instance-profile-prod"
+  name = "client-service-instance-profile-${var.environment}"
   role = aws_iam_role.client_service_ec2_role.name
 }
 
@@ -131,12 +131,12 @@ resource "aws_security_group" "rds_sg" {
 ########################
 
 resource "aws_db_subnet_group" "rds_subnets" {
-  name       = "client-service-rds-subnets"
+  name       = "client-service-rds-subnets-${var.environment}"
   subnet_ids = var.private_subnet_ids # VPC module's private subnets
 }
 
 resource "aws_db_instance" "postgres" {
-  identifier        = "client-service-postgres"
+  identifier        = "client-service-postgres-${var.environment}"
   engine            = "postgres"
   engine_version    = "15"
   instance_class    = "db.t3.micro"
@@ -185,6 +185,8 @@ locals {
     SQS_QUEUE_ARN = var.sqs_queue_arn,
     AWS_REGION    = var.region
     API_GATEWAY_ENDPOINT = var.api_gateway_endpoint
+    AWS_ACCESS_KEY_ID = var.client_service_access_key
+    AWS_SECRET_ACCESS_KEY = var.client_service_secret_key
   })
 }
 
@@ -201,7 +203,7 @@ resource "aws_launch_template" "client_service" {
 }
 
 resource "aws_autoscaling_group" "client_service_asg" {
-  name             = "client-service-asg"
+  name             = "client-service-asg-${var.environment}"
   max_size         = 3
   min_size         = 1
   desired_capacity = 1
@@ -231,7 +233,7 @@ resource "aws_autoscaling_group" "client_service_asg" {
 
 # Scale-up policy (triggered by high CPU alarm)
 resource "aws_autoscaling_policy" "client_scale_up" {
-  name                   = "client-service-scale-up"
+  name                   = "client-service-scale-up-${var.environment}"
   autoscaling_group_name = aws_autoscaling_group.client_service_asg.name
   adjustment_type        = "ChangeInCapacity"
   scaling_adjustment     = 1   # add 1 instance
@@ -240,7 +242,7 @@ resource "aws_autoscaling_policy" "client_scale_up" {
 
 # Scale-down policy (triggered by low CPU alarm)
 resource "aws_autoscaling_policy" "client_scale_down" {
-  name                   = "client-service-scale-down"
+  name                   = "client-service-scale-down-${var.environment}"
   autoscaling_group_name = aws_autoscaling_group.client_service_asg.name
   adjustment_type        = "ChangeInCapacity"
   scaling_adjustment     = -1  # remove 1 instance
@@ -248,7 +250,7 @@ resource "aws_autoscaling_policy" "client_scale_down" {
 }
 
 resource "aws_cloudwatch_dashboard" "cpu_and_requests" {
-  dashboard_name = "client-cpu-and-requests"
+  dashboard_name = "client-cpu-and-requests-${var.environment}"
 
   dashboard_body = templatefile("${path.module}/dashboard.json", {
     alb_arn_suffix = var.alb_arn_suffix

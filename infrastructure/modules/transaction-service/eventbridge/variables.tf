@@ -13,3 +13,8 @@ variable "api_key" {
   type        = string
   sensitive   = true
 }
+
+variable "environment" {
+  type = string
+  default = "dev"
+}

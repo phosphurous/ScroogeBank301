@@ -50,3 +50,8 @@ variable "alb_sg_id" {
   description = "id of alb's security group"
   type        = string
 }
+
+variable "environment" {
+  type = string
+  default = "dev"
+}

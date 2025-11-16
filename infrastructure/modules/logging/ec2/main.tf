@@ -49,7 +49,7 @@ resource "aws_security_group" "logging_sg" {
 
 
 resource "aws_autoscaling_group" "logging_service" {
-  name                      = "logging-service-asg"
+  name                      = "logging-service-asg-${var.environment}"
   desired_capacity          = 1
   min_size                  = 1
   max_size                  = 3

@@ -1,5 +1,5 @@
 resource "aws_cloudwatch_event_connection" "api_key_auth" {
-  name               = "api-key-connection"
+  name               = "api-key-connection-${var.environment}"
   authorization_type = "API_KEY"
 
   auth_parameters {
@@ -12,7 +12,7 @@ resource "aws_cloudwatch_event_connection" "api_key_auth" {
 
 # API Destination
 resource "aws_cloudwatch_event_api_destination" "sync_api" {
-  name = "transactions-sync-api"
+  name = "transactions-sync-api-${var.environment}"
   #connection_arn      = aws_cloudwatch_event_connection.no_auth.arn
   connection_arn                   = aws_cloudwatch_event_connection.api_key_auth.arn
   invocation_endpoint              = "${var.api_gateway_endpoint}/api/transactions/automated-sync"
