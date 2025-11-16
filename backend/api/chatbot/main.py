@@ -72,6 +72,13 @@ client = genai.Client()
 tools = types.Tool(function_declarations=[get_all_clients_function, generate_draft_function])
 config = types.GenerateContentConfig(tools=[tools])
 
+def get_task_info():
+    metadata_uri = os.getenv("ECS_CONTAINER_METADATA_URI_V4")
+    if metadata_uri:
+        md = requests.get(metadata_uri).json()
+        ip = md["Networks"][0]["IPv4Addresses"][0]
+        return ip
+    return "unknown"
 
 @app.get("/api/chatbot")
 async def root():
@@ -108,10 +115,8 @@ async def health():
     if not checks["ok"]:
         raise HTTPException(status_code=503, detail=checks)
     
-    hostname = socket.gethostname()
-    ip = socket.gethostbyname(hostname)
 
-    return {"status": "healthy", "checks": checks, "ip": ip, "client_service": CLIENT_SERVICE, "user_service": USER_SERVICE}
+    return {"status": "healthy", "checks": checks, "ip": get_task_info(), "client_service": CLIENT_SERVICE, "user_service": USER_SERVICE}
 
 def verify_token(authorization: str = Header(...)):
     """Verify bearer token with User Service"""
