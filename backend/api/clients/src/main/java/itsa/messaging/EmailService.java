@@ -26,6 +26,7 @@ public class EmailService {
     private String defaultRecipient;
 
     public EmailService(SesV2Client ses) {
+        System.out.println("Sender email: " + sender + ", Default recipient email: " + defaultRecipient);
         this.ses = ses;
     }
 

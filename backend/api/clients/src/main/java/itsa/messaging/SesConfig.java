@@ -24,6 +24,8 @@ public class SesConfig {
 
     @Bean
     public SesV2Client sesV2Client() {
+        System.out.println("AWS Endpoint: " + awsEndpoint + ", AWS Region: " + awsRegion);
+
         SesV2ClientBuilder b = SesV2Client.builder()
                 .region(Region.of(awsRegion))
                 .credentialsProvider(DefaultCredentialsProvider.create());
