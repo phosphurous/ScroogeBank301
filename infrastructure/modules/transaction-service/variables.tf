@@ -75,3 +75,9 @@ variable "eventbridge_api_key" {
   type        = string
   sensitive   = true
 }
+
+variable "sftp_password" {
+  description = "Password for SFTP server"
+  type        = string
+  sensitive   = true
+}

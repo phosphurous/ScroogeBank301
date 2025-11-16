@@ -215,7 +215,7 @@ resource "aws_autoscaling_group" "client_service_asg" {
   target_group_arns   = [var.target_group_arn]
 
   # Optional health checks & termination policies
-  health_check_type         = "EC2"
+  health_check_type         = "ELB"
   health_check_grace_period = 300
   force_delete              = true
   wait_for_capacity_timeout = "0"

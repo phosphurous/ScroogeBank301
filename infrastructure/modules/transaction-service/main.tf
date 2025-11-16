@@ -20,6 +20,7 @@ module "ec2" {
   target_group_arn    = var.target_group_arn
 
   depends_on = [module.rds]
+  sftp_password = var.sftp_password
 }
 
 module "rds" {

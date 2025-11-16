@@ -104,7 +104,7 @@ resource "aws_autoscaling_group" "logging_service" {
   min_size                  = 1
   max_size                  = 3
   vpc_zone_identifier       = [var.subnet_az1, var.subnet_az2]
-  health_check_type         = "EC2"
+  health_check_type         = "ELB"
   health_check_grace_period = 300
   target_group_arns         = [var.target_group_arn]
 

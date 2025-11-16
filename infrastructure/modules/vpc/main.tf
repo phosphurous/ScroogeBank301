@@ -91,7 +91,7 @@ resource "aws_network_acl_rule" "public_web_in_deny_all" {
 # Outbound rules
 resource "aws_network_acl_rule" "public_web_out_http" {
   network_acl_id = aws_network_acl.public_web.id
-  rule_number    = 100
+  rule_number    = 101
   egress         = true
   protocol       = "tcp"
   rule_action    = "allow"
@@ -102,7 +102,7 @@ resource "aws_network_acl_rule" "public_web_out_http" {
 
 resource "aws_network_acl_rule" "public_web_out_https" {
   network_acl_id = aws_network_acl.public_web.id
-  rule_number    = 100
+  rule_number    = 110
   egress         = true
   protocol       = "tcp"
   rule_action    = "allow"
