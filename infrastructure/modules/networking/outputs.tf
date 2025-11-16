@@ -6,6 +6,10 @@ output "clients_tg_arn" {
   value = aws_lb_target_group.clients_tg.arn
 }
 
+output "clients_tg_arn_suffix" {
+  value = aws_lb_target_group.clients_tg.arn_suffix
+}
+
 output "transactions_tg_arn" {
   value = aws_lb_target_group.transactions_tg.arn
 }
@@ -27,6 +31,10 @@ output "alb_dns_name" {
 output "alb_arn" {
   description = "arn of alb"
   value       = aws_lb.alb.arn  
+}
+
+output "alb_arn_suffix" {
+  value = aws_lb.alb.arn_suffix
 }
 
 output "api_gateway_endpoint" {

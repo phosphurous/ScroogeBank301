@@ -5,7 +5,7 @@ resource "aws_iam_role" "client_service_ec2_role" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect = "Allow"
+        Effect    = "Allow"
         Principal = { Service = "ec2.amazonaws.com" }
         Action    = "sts:AssumeRole"
       }
@@ -67,10 +67,10 @@ resource "aws_security_group" "ec2_sg" {
   }
 
   ingress {
-    description = "Allow ALB"
-    from_port   = 8080
-    to_port     = 8080
-    protocol    = "tcp"
+    description     = "Allow ALB"
+    from_port       = 8080
+    to_port         = 8080
+    protocol        = "tcp"
     security_groups = [var.alb_sg_id]
   }
 
@@ -112,24 +112,24 @@ resource "aws_security_group" "rds_sg" {
 
 resource "aws_db_subnet_group" "rds_subnets" {
   name       = "client-service-rds-subnets"
-  subnet_ids = var.private_subnet_ids   # VPC module's private subnets
+  subnet_ids = var.private_subnet_ids # VPC module's private subnets
 }
 
 resource "aws_db_instance" "postgres" {
-  identifier             = "client-service-postgres"
-  engine                 = "postgres"
-  engine_version         = "15"
-  instance_class         = "db.t3.micro"
-  allocated_storage      = 20
-  storage_type           = "gp3"
+  identifier        = "client-service-postgres"
+  engine            = "postgres"
+  engine_version    = "15"
+  instance_class    = "db.t3.micro"
+  allocated_storage = 20
+  storage_type      = "gp3"
 
-  db_name                = "clientdb"
-  username               = var.clientdb_username
-  password               = var.clientdb_password
+  db_name  = "clientdb"
+  username = var.clientdb_username
+  password = var.clientdb_password
 
   vpc_security_group_ids = [aws_security_group.rds_sg.id]
   db_subnet_group_name   = aws_db_subnet_group.rds_subnets.name
-  publicly_accessible    = false          # stays private
+  publicly_accessible    = false # stays private
   skip_final_snapshot    = true
 
   tags = { Name = "client-service-postgres" }
@@ -149,21 +149,19 @@ data "aws_ami" "ubuntu" {
 }
 
 locals {
-  userdata = templatefile("${path.module}/userdata.sh",{
-    aws_db_instance = aws_db_instance.postgres.address,
-    DB_USER = var.clientdb_username,
-    DB_PASS = var.clientdb_password,
+  userdata = templatefile("${path.module}/userdata.sh", {
+    aws_db_instance         = aws_db_instance.postgres.address,
+    DB_USER                 = var.clientdb_username,
+    DB_PASS                 = var.clientdb_password,
     cloudwatch_agent_config = "${path.module}/cloudwatch-agent-config.json"
   })
-
-  cloudwatch_agent_config = file("${path.module}/cloudwatch-agent-config.json")
 }
 
 resource "aws_launch_template" "client_service" {
-  name_prefix   = "client-service-"
-  key_name = "ec2-access"
-  image_id      = data.aws_ami.ubuntu.id
-  instance_type = "t3.micro"
+  name_prefix            = "client-service-"
+  key_name               = "ec2-access"
+  image_id               = data.aws_ami.ubuntu.id
+  instance_type          = "t3.micro"
   vpc_security_group_ids = [aws_security_group.ec2_sg.id]
   iam_instance_profile {
     name = aws_iam_instance_profile.client_service_profile.name
@@ -171,18 +169,18 @@ resource "aws_launch_template" "client_service" {
   user_data = base64encode(local.userdata)
 }
 
-resource "aws_autoscaling_group" "client_service" {
-  name                      = "client-service-asg"
-  max_size                  = 3
-  min_size                  = 1
-  desired_capacity          = 1
+resource "aws_autoscaling_group" "client_service_asg" {
+  name             = "client-service-asg"
+  max_size         = 3
+  min_size         = 1
+  desired_capacity = 1
   launch_template {
     id      = aws_launch_template.client_service.id
     version = "$Latest"
   }
 
   vpc_zone_identifier = var.private_subnet_ids
-  target_group_arns = [var.target_group_arn]
+  target_group_arns   = [var.target_group_arn]
 
   # Optional health checks & termination policies
   health_check_type         = "ELB"
@@ -196,24 +194,35 @@ resource "aws_autoscaling_group" "client_service" {
     propagate_at_launch = true
   }
 
-# plus your other tags
+  # plus your other tags
 
 }
 
 # Scale-up policy (triggered by high CPU alarm)
 resource "aws_autoscaling_policy" "client_scale_up" {
-  name = "client-service-scale-up"
-  autoscaling_group_name = aws_autoscaling_group.client_service.name
-  adjustment_type = "ChangeInCapacity"
-  scaling_adjustment = 1 # add 1 instance
-  cooldown = 300 # 5 minutes
+  name                   = "client-service-scale-up"
+  autoscaling_group_name = aws_autoscaling_group.client_service_asg.name
+  adjustment_type        = "ChangeInCapacity"
+  scaling_adjustment     = 1   # add 1 instance
+  cooldown               = 300 # 5 minutes
 }
 
 # Scale-down policy (triggered by low CPU alarm)
 resource "aws_autoscaling_policy" "client_scale_down" {
-  name = "client-service-scale-down"
-  autoscaling_group_name = aws_autoscaling_group.client_service.name
-  adjustment_type = "ChangeInCapacity"
-  scaling_adjustment = -1 # remove 1 instance
-  cooldown = 300 # 5 minutes
+  name                   = "client-service-scale-down"
+  autoscaling_group_name = aws_autoscaling_group.client_service_asg.name
+  adjustment_type        = "ChangeInCapacity"
+  scaling_adjustment     = -1  # remove 1 instance
+  cooldown               = 300 # 5 minutes
+}
+
+resource "aws_cloudwatch_dashboard" "cpu_and_requests" {
+  dashboard_name = "client-cpu-and-requests"
+
+  dashboard_body = templatefile("${path.module}/dashboard.json", {
+    alb_arn_suffix     = var.alb_arn_suffix
+    tg_arn_suffix      = var.clients_tg_arn_suffix
+    asg_name           = aws_autoscaling_group.client_service_asg.name
+    region             = var.region
+  })
 }

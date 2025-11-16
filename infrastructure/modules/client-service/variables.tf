@@ -1,3 +1,7 @@
+variable "region" {
+  type = string
+}
+
 variable "vpc_id" {
   type = string
 }
@@ -38,4 +42,14 @@ variable "clientdb_password" {
   description = "Password for Postgres client db"
   type = string
   sensitive = true
+}
+
+variable "alb_arn_suffix" {
+  description = "ARN suffix of the ALB used for CloudWatch metrics"
+  type        = string
+}
+
+variable "clients_tg_arn_suffix" {
+  description = "ARN suffix of the target group for clients service"
+  type        = string
 }

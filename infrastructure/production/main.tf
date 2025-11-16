@@ -90,7 +90,7 @@ module "user-service" {
 }
 
 # -- CLIENT SERVICE --
-module "client_service" {
+module "client-service" {
   source            = "../modules/client-service"
   vpc_id            = module.vpc.vpc_id
   private_subnet_ids= module.vpc.private_subnet_ids
@@ -100,6 +100,18 @@ module "client_service" {
   client_service_secret_key = var.client_service_secret_key
   clientdb_username = var.clientdb_username
   clientdb_password = var.clientdb_password
+  alb_arn_suffix = module.networking.alb_arn_suffix
+  clients_tg_arn_suffix = module.networking.clients_tg_arn_suffix
+  region = var.region
+}
+
+module "cloudwatch_client" {
+  source = "../modules/monitoring"
+  teams_webhook_url = var.teams_webhook_url
+
+  asg_name = module.client-service.asg_name
+  scale_up_policy_arn = module.client-service.scale_up_policy_arn
+  scale_down_policy_arn = module.client-service.scale_down_policy_arn
 }
 
 # -- TRANSACTION SERVICE --

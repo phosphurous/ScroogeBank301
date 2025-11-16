@@ -1,0 +1,58 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 6,
+      "properties": {
+        "title": "ASG Average CPU Utilization",
+        "view": "timeSeries",
+        "stacked": false,
+        "region": "${region}",
+        "metrics": [
+          [
+            "AWS/EC2",
+            "CPUUtilization",
+            "AutoScalingGroupName",
+            "${asg_name}",
+            { "stat": "Average", "label": "ASG Avg CPU (%)" }
+          ]
+        ],
+        "period": 60,
+        "yAxis": {
+          "left": { "label": "CPU (%)", "min": 0, "max": 100 }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 24,
+      "height": 6,
+      "properties": {
+        "title": "Requests per Instance (RequestCountPerTarget)",
+        "view": "timeSeries",
+        "stacked": false,
+        "region": "${region}",
+        "metrics": [
+          [
+            "AWS/ApplicationELB",
+            "RequestCountPerTarget",
+            "TargetGroup",
+            "${tg_arn_suffix}",
+            "LoadBalancer",
+            "${alb_arn_suffix}",
+            { "stat": "Sum", "label": "Requests per instance", "period": 60 }
+          ]
+        ],
+        "period": 60,
+        "yAxis": {
+          "left": { "label": "Requests / instance / 60s" }
+        }
+      }
+    }
+  ]
+}
