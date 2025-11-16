@@ -149,7 +149,7 @@ resource "aws_launch_template" "logging_service" {
   }
 
   network_interfaces {
-    security_groups             = [aws_security_group.logging_sg.id]
+    security_groups = [aws_security_group.logging_sg.id]
     # associate_public_ip_address = true
   }
 

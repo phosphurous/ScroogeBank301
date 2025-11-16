@@ -156,7 +156,7 @@ module "transaction-service" {
 
   api_gateway_endpoint = module.networking.api_gateway_endpoint
   eventbridge_api_key  = var.eventbridge_api_key
-  sftp_password = var.sftp_password
+  sftp_password        = var.sftp_password
 
   depends_on = [module.networking]
 }
