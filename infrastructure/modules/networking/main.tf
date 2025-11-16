@@ -212,13 +212,13 @@ resource "aws_lb_target_group" "chatbot_tg" {
 }
 
 resource "aws_lb_target_group" "logging_tg" {
-  name    = "logging-tg-${var.environment}"
-  port    = 8080
+  name     = "logging-tg-${var.environment}"
+  port     = 8080
   protocol = "HTTP"
   vpc_id   = var.vpc_id
   health_check {
-    path     = "/api/logging/health"
-    port     = 8080
+    path = "/api/logging/health"
+    port = 8080
   }
 }
 
@@ -277,7 +277,7 @@ resource "aws_lb_listener_rule" "chatbot" {
 resource "aws_lb_listener_rule" "logging" {
   listener_arn = aws_lb_listener.http.arn
   action {
-    type = "forward"
+    type             = "forward"
     target_group_arn = aws_lb_target_group.logging_tg.arn
   }
   condition {
