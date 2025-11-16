@@ -256,7 +256,7 @@ resource "aws_lb_listener_rule" "transactions" {
   }
   condition {
     path_pattern {
-      values = ["/api/transactions*"]
+      values = ["/api/transactions/*"]
     }
   }
 }
@@ -269,7 +269,7 @@ resource "aws_lb_listener_rule" "chatbot" {
   }
   condition {
     path_pattern {
-      values = ["/api/chatbot*"]
+      values = ["/api/chatbot/*"]
     }
   }
 }
@@ -282,7 +282,7 @@ resource "aws_lb_listener_rule" "logging" {
   }
   condition {
     path_pattern {
-      values = ["/api/logging*"]
+      values = ["/api/logging/*"]
     }
   }
 }
