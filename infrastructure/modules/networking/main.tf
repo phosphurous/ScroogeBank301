@@ -256,7 +256,7 @@ resource "aws_lb_listener_rule" "transactions" {
   }
   condition {
     path_pattern {
-      values = ["/api/transactions/*"]
+      values = ["/api/transactions*"]
     }
   }
 }
