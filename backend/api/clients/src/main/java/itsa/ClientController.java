@@ -14,8 +14,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
+import com.amazonaws.util.EC2MetadataUtils;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -31,8 +30,8 @@ public class ClientController {
     @GetMapping("/api/client/health")
     public String health() {
         try {
-            InetAddress ip = InetAddress.getLocalHost();
-            return "Hello, World! From IP: " + ip.getHostAddress();
+            String privateIp = EC2MetadataUtils.getInstanceInfo().getPrivateIp();
+            return "Hello, World! From IP: " + privateIp;
         } catch (Exception e) {
             return "Hello, World!";
         }
