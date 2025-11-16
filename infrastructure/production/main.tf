@@ -174,7 +174,7 @@ module "chatbot-service" {
   vpc_id          = module.vpc.vpc_id
   frontend_domain = module.frontend-s3.website_url
 
-  backend_service_domain = module.networking.alb_dns_name
+  backend_service_domain = module.networking.api_gateway_endpoint
 
   subnet_az1       = module.vpc.private_subnet_ids[0]
   subnet_az2       = module.vpc.private_subnet_ids[1]

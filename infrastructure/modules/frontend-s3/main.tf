@@ -181,6 +181,7 @@ resource "aws_cloudfront_distribution" "frontend" {
         "Origin",
         "Access-Control-Request-Headers",
         "Access-Control-Request-Method",
+        "Access-Control-Allow-Origin",
         "Authorization",
         "Content-Type",
         "Accept",
@@ -239,7 +240,7 @@ resource "aws_cloudfront_distribution" "frontend" {
 resource "null_resource" "build_frontend" {
   # Rebuild when ALB DNS changes or frontend code changes
   triggers = {
-    always_run   = timestamp() # force rebuild
+    # always_run   = timestamp() # force rebuild
     alb_dns_name = var.alb_dns_name
     bucket_name  = var.bucket_name
     package_json = filemd5("${var.frontend_source_path}/package.json")
