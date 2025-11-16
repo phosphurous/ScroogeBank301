@@ -91,31 +91,31 @@ module "user-service" {
 
 # -- CLIENT SERVICE --
 module "client-service" {
-  source            = "../modules/client-service"
-  vpc_id            = module.vpc.vpc_id
-  private_subnet_ids= module.vpc.private_subnet_ids
-  target_group_arn = module.networking.clients_tg_arn
-  alb_sg_id = module.networking.alb_sg_id
+  source                    = "../modules/client-service"
+  vpc_id                    = module.vpc.vpc_id
+  private_subnet_ids        = module.vpc.private_subnet_ids
+  target_group_arn          = module.networking.clients_tg_arn
+  alb_sg_id                 = module.networking.alb_sg_id
   client_service_access_key = var.client_service_access_key
   client_service_secret_key = var.client_service_secret_key
-  clientdb_username = var.clientdb_username
-  clientdb_password = var.clientdb_password
-  alb_arn_suffix = module.networking.alb_arn_suffix
-  clients_tg_arn_suffix = module.networking.clients_tg_arn_suffix
-  region = var.region
+  clientdb_username         = var.clientdb_username
+  clientdb_password         = var.clientdb_password
+  alb_arn_suffix            = module.networking.alb_arn_suffix
+  clients_tg_arn_suffix     = module.networking.clients_tg_arn_suffix
+  region                    = var.region
   # Wire SQS queue URL and SES sender from top-level modules/vars so userdata can inject them
-  sqs_queue_url = module.SQS.queue_url
+  sqs_queue_url    = module.SQS.queue_url
   ses_sender_email = var.ses_email
   # Pass the SQS queue ARN so the module can scope IAM permissions
   sqs_queue_arn = module.SQS.queue_arn
 }
 
 module "cloudwatch_client" {
-  source = "../modules/monitoring"
+  source            = "../modules/monitoring"
   teams_webhook_url = var.teams_webhook_url
 
-  asg_name = module.client-service.asg_name
-  scale_up_policy_arn = module.client-service.scale_up_policy_arn
+  asg_name              = module.client-service.asg_name
+  scale_up_policy_arn   = module.client-service.scale_up_policy_arn
   scale_down_policy_arn = module.client-service.scale_down_policy_arn
 }
 
