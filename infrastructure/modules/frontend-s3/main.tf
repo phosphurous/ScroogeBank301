@@ -1,12 +1,12 @@
-provider "aws" {
-  access_key                  = var.frontend_access_key
-  secret_key                  = var.frontend_secret_key
-  region                      = var.aws_region
-  s3_use_path_style           = false
-  skip_credentials_validation = true
-  skip_metadata_api_check     = true
-  skip_requesting_account_id  = true
-}
+# provider "aws" {
+#   access_key                  = var.frontend_access_key
+#   secret_key                  = var.frontend_secret_key
+#   region                      = var.aws_region
+#   s3_use_path_style           = false
+#   skip_credentials_validation = true
+#   skip_metadata_api_check     = true
+#   skip_requesting_account_id  = true
+# }
 
 # ============================================================================
 # S3 BUCKET
@@ -66,7 +66,7 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
-  depends_on = [aws_s3_bucket.frontend]
+  depends_on              = [aws_s3_bucket.frontend]
 }
 
 # ============================================================================
@@ -124,17 +124,29 @@ resource "aws_cloudfront_distribution" "frontend" {
   default_root_object = "index.html"
   price_class         = var.cloudfront_price_class
 
-  # Aliases (custom domain names)
   aliases = var.domain_names
 
-  # S3 Origin
+  # S3 Origin for frontend static files
   origin {
     domain_name              = aws_s3_bucket.frontend.bucket_regional_domain_name
     origin_id                = "S3-${var.bucket_name}"
     origin_access_control_id = aws_cloudfront_origin_access_control.frontend.id
   }
 
-  # Default Cache Behavior
+  # ALB Origin for API requests
+  origin {
+    domain_name = regex("^(?:https?://)?([^:/]+)", var.alb_dns_name)[0]
+    origin_id   = "ALB-Backend"
+    
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "http-only"  # Change to "https-only" if ALB has HTTPS
+      origin_ssl_protocols   = ["TLSv1.2"]
+    }
+  }
+
+  # Default: Serve frontend from S3
   default_cache_behavior {
     allowed_methods  = ["GET", "HEAD", "OPTIONS"]
     cached_methods   = ["GET", "HEAD"]
@@ -154,7 +166,39 @@ resource "aws_cloudfront_distribution" "frontend" {
     compress               = true
   }
 
-  # Custom Error Responses (for SPA routing)
+  # Route /api/* requests to ALB
+  ordered_cache_behavior {
+    path_pattern     = "/api/*"
+    target_origin_id = "ALB-Backend"
+    
+    allowed_methods  = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
+    cached_methods   = ["GET", "HEAD"]
+    
+    forwarded_values {
+      query_string = true
+      
+      headers = [
+        "Origin",
+        "Access-Control-Request-Headers",
+        "Access-Control-Request-Method",
+        "Authorization",
+        "Content-Type",
+        "Accept",
+        "Referer"
+      ]
+
+      cookies {
+        forward = "all"
+      }
+    }
+    
+    viewer_protocol_policy = "redirect-to-https"
+    min_ttl                = 0
+    default_ttl            = 0  # Don't cache API responses
+    max_ttl                = 0
+    compress               = true
+  }
+
   custom_error_response {
     error_code            = 403
     response_code         = 200
@@ -169,14 +213,12 @@ resource "aws_cloudfront_distribution" "frontend" {
     error_caching_min_ttl = 300
   }
 
-  # Restrictions
   restrictions {
     geo_restriction {
       restriction_type = "none"
     }
   }
 
-  # SSL Certificate
   viewer_certificate {
     cloudfront_default_certificate = var.use_custom_domain ? false : true
     acm_certificate_arn            = var.use_custom_domain ? var.acm_certificate_arn : null
@@ -197,39 +239,51 @@ resource "aws_cloudfront_distribution" "frontend" {
 resource "null_resource" "build_frontend" {
   # Rebuild when ALB DNS changes or frontend code changes
   triggers = {
-    alb_dns_name     = var.alb_dns_name
-    package_json     = filemd5("${var.frontend_source_path}/package.json")
-    package_lock     = fileexists("${var.frontend_source_path}/package-lock.json") ? filemd5("${var.frontend_source_path}/package-lock.json") : ""
+    always_run = timestamp() # force rebuild
+    alb_dns_name = var.alb_dns_name
+    bucket_name  = var.bucket_name
+    package_json = filemd5("${var.frontend_source_path}/package.json")
+    package_lock = fileexists("${var.frontend_source_path}/package-lock.json") ? filemd5("${var.frontend_source_path}/package-lock.json") : ""
     # Add trigger for source code changes (optional, can be expensive for large projects)
     # src_hash = sha256(join("", [for f in fileset("${var.frontend_source_path}/src", "**/*") : filemd5("${var.frontend_source_path}/src/${f}")]))
   }
 
   provisioner "local-exec" {
-      command = <<-EOF
+    command = <<-EOF
         cd ${var.frontend_source_path}
-        
+
         # Create .env file with Terraform variables
-        cat > .env << 'ENVFILE'
-  VITE_CLIENT_SERVICE=http://${var.alb_dns_name}/api/client
-  VITE_CHATBOT_SERVICE=http://${var.alb_dns_name}/api/chatbot
-  VITE_USER_SERVICE=http://${var.alb_dns_name}/api/users
-  VITE_TRANSACTIONS_SERVICE=http://${var.alb_dns_name}/api/transactions
-  ENVFILE
+        cat > .env << ENVFILE
+VITE_CLIENT_SERVICE=${var.alb_dns_name}/api/client
+VITE_CHATBOT_SERVICE=${var.alb_dns_name}/api/chatbot
+VITE_USER_SERVICE=${var.alb_dns_name}/api/users
+VITE_TRANSACTIONS_SERVICE=${var.alb_dns_name}/api/transactions
+ENVFILE
         
+        # Create .env.production file with Terraform variables
+        cat > .env.production << ENVFILE
+VITE_CLIENT_SERVICE=${var.alb_dns_name}/api/client
+VITE_CHATBOT_SERVICE=${var.alb_dns_name}/api/chatbot
+VITE_USER_SERVICE=${var.alb_dns_name}/api/users
+VITE_TRANSACTIONS_SERVICE=${var.alb_dns_name}/api/transactions
+ENVFILE
+
         echo "Environment variables written to .env:"
         cat .env
+        
+        echo "Environment variables written to .env.production:"
+        cat .env.production
         
         echo "Installing dependencies..."
         npm ci
         
         echo "Building frontend..."
-        npm run build
-        
+        npm run build 
+
         echo "Frontend build complete!"
       EOF
-    
-    # Use bash for better compatibility
-    # interpreter = ["/bin/bash", "-c"]
+
+    interpreter = ["/bin/bash", "-c"]
   }
 }
 
@@ -284,7 +338,7 @@ resource "aws_s3_object" "frontend" {
     "max-age=3600"
   )
 
-   depends_on = [
+  depends_on = [
     null_resource.build_frontend,
     aws_s3_bucket.frontend,
     aws_s3_bucket_ownership_controls.frontend,
