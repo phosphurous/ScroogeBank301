@@ -58,7 +58,7 @@ variable "bucket_name" {
 
 variable "frontend_source_path" {
   description = "absolute path to frontend source code"
-  type = string
+  type        = string
 }
 
 variable "admin_email" {
@@ -149,23 +149,23 @@ variable "teams_webhook_url" {
 }
 
 variable "client_service_access_key" {
-  type = string
+  type      = string
   sensitive = true
 }
 
 variable "client_service_secret_key" {
-  type = string
+  type      = string
   sensitive = true
 }
 
 variable "clientdb_username" {
   description = "Username for Postgres client db"
-  type = string
-  sensitive = true
+  type        = string
+  sensitive   = true
 }
 
 variable "clientdb_password" {
   description = "Password for Postgres client db"
-  type = string
-  sensitive = true
+  type        = string
+  sensitive   = true
 }
