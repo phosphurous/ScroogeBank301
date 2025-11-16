@@ -81,8 +81,6 @@ async def root():
 
 @app.get("/api/chatbot/health")
 async def health():
-    raise HTTPException(status_code=503, details="Unhealthy")
-
     """
     Health check:
     - verifies GEMINI_API_KEY presence
@@ -111,7 +109,6 @@ async def health():
 
     if not checks["ok"]:
         raise HTTPException(status_code=503, detail=checks)
-    
 
     return {"status": "healthy", "checks": checks, "id": INSTANCE_ID, "client_service": CLIENT_SERVICE, "user_service": USER_SERVICE}
 
