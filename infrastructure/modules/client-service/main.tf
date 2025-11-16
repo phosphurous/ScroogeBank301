@@ -190,18 +190,13 @@ locals {
 }
 
 resource "aws_launch_template" "client_service" {
-  name_prefix   = "client-service-"
-  key_name      = "client-service-key"
-  image_id      = data.aws_ami.ubuntu.id
-  instance_type = "t3.micro"
-
+  name_prefix            = "client-service-"
+  key_name               = "ec2-access"
+  image_id               = data.aws_ami.ubuntu.id
+  instance_type          = "t3.micro"
+  vpc_security_group_ids = [aws_security_group.ec2_sg.id]
   iam_instance_profile {
     name = aws_iam_instance_profile.client_service_profile.name
-  }
-  network_interfaces {
-    device_index                = 0
-    associate_public_ip_address = true
-    security_groups             = [aws_security_group.ec2_sg.id]
   }
   user_data = base64encode(local.userdata)
 }
@@ -216,7 +211,7 @@ resource "aws_autoscaling_group" "client_service_asg" {
     version = "$Latest"
   }
 
-  vpc_zone_identifier = var.public_subnet_ids
+  vpc_zone_identifier = var.private_subnet_ids
   target_group_arns   = [var.target_group_arn]
 
   # Optional health checks & termination policies

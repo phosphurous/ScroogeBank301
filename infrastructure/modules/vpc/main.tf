@@ -89,12 +89,35 @@ resource "aws_network_acl_rule" "public_web_in_deny_all" {
 }
 
 # Outbound rules
-resource "aws_network_acl_rule" "public_web_out_allow_all" {
+resource "aws_network_acl_rule" "public_web_out_http" {
   network_acl_id = aws_network_acl.public_web.id
   rule_number    = 100
   egress         = true
-  protocol       = "-1"
+  protocol       = "tcp"
   rule_action    = "allow"
+  cidr_block     = "0.0.0.0/0"
+  from_port      = 80
+  to_port        = 80
+}
+
+resource "aws_network_acl_rule" "public_web_out_https" {
+  network_acl_id = aws_network_acl.public_web.id
+  rule_number    = 100
+  egress         = true
+  protocol       = "tcp"
+  rule_action    = "allow"
+  cidr_block     = "0.0.0.0/0"
+  from_port      = 443
+  to_port        = 443
+}
+
+
+resource "aws_network_acl_rule" "public_web_out_deny_all" {
+  network_acl_id = aws_network_acl.public_web.id
+  rule_number    = 130
+  egress         = true
+  protocol       = "-1"
+  rule_action    = "deny"
   cidr_block     = "0.0.0.0/0"
   from_port      = 0
   to_port        = 0

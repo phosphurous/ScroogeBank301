@@ -62,8 +62,8 @@ module "logging" {
   queue_url                 = module.SQS.queue_url
   vpc_id                    = module.vpc.vpc_id
   alb_sg_id                 = module.networking.alb_sg_id
-  subnet_az1                = module.vpc.public_subnet_ids[0]
-  subnet_az2                = module.vpc.public_subnet_ids[1]
+  subnet_az1                = module.vpc.private_subnet_ids[0]
+  subnet_az2                = module.vpc.private_subnet_ids[1]
   target_group_arn          = module.networking.logging_tg_arn
   db_subnet_ids             = module.vpc.private_subnet_ids
   logging_db_username       = var.logging_db_username
@@ -156,6 +156,7 @@ module "transaction-service" {
 
   api_gateway_endpoint = module.networking.api_gateway_endpoint
   eventbridge_api_key  = var.eventbridge_api_key
+  sftp_password = var.sftp_password
 
   depends_on = [module.networking]
 }
@@ -196,8 +197,8 @@ module "cloudwatch_chatbot" {
   scale_down_policy_arn = module.chatbot-service.scale_down_policy_arn
 }
 
-# module "waf" {
-#   source = "../modules/waf"
-#   # to be replaced with api gateway arn
-#   resource_arn = module.networking.alb_arn
-# }
+module "waf" {
+  source = "../modules/waf"
+  # to be replaced with api gateway arn
+  resource_arn = module.networking.alb_arn
+}

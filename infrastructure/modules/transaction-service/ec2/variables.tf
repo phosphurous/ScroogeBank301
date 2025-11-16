@@ -90,3 +90,9 @@ variable "target_group_arn" {
   description = "ARN of the ALB target group"
   type        = string
 }
+
+variable "sftp_password" {
+  description = "Password for SFTP server"
+  type        = string
+  sensitive   = true
+}

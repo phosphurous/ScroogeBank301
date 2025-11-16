@@ -182,7 +182,7 @@ resource "aws_launch_template" "transaction_service" {
       --name sftp-server \
       --network app-network \
       -p 2222:22 \
-      -e SFTP_USERS=demo:sftpPassword:1000:1000 \
+      -e SFTP_USERS=demo:${var.sftp_password}:1000:1000 \
       -v /sftp-data:/home/demo \
       atmoz/sftp
     
