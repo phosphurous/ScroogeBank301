@@ -167,7 +167,7 @@ class ClientControllerTest {
 
     @Test
     void addClient_withValidClient_shouldReturnCreatedStatus() throws Exception {
-        when(clientService.addClient(any(Client.class), anyString())).thenReturn(testClient);
+        when(clientService.addClient(any(Client.class))).thenReturn(testClient);
 
         mockMvc.perform(post("/api/client/clients")
                         .header("X-User-Email", "tester@example.com")
@@ -177,12 +177,12 @@ class ClientControllerTest {
                 .andExpect(jsonPath("$.clientId").value("C001"))
                 .andExpect(jsonPath("$.firstName").value("John"));
 
-        verify(clientService).addClient(any(Client.class), anyString());
+        verify(clientService).addClient(any(Client.class));
     }
 
     @Test
     void addClient_withException_shouldReturnInternalServerError() throws Exception {
-        when(clientService.addClient(any(Client.class), anyString()))
+        when(clientService.addClient(any(Client.class)))
                 .thenThrow(new RuntimeException("Database error"));
 
         mockMvc.perform(post("/api/client/clients")
@@ -192,7 +192,7 @@ class ClientControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Something went wrong")));
 
-        verify(clientService).addClient(any(Client.class), anyString());
+        verify(clientService).addClient(any(Client.class));
     }
 
     @Test
@@ -232,7 +232,7 @@ class ClientControllerTest {
     @Test
     void updateClient_withValidClient_shouldReturnCreatedStatus() throws Exception {
         testClient.setFirstName("Jane");
-        when(clientService.updateClient(eq("C001"), any(Client.class), anyString())).thenReturn(testClient);
+        when(clientService.updateClient(eq("C001"), any(Client.class))).thenReturn(testClient);
 
         mockMvc.perform(put("/api/client/clients/C001")
                         .header("X-User-Email", "tester@example.com")
@@ -242,12 +242,12 @@ class ClientControllerTest {
                 .andExpect(jsonPath("$.clientId").value("C001"))
                 .andExpect(jsonPath("$.firstName").value("Jane"));
 
-        verify(clientService).updateClient(eq("C001"), any(Client.class), anyString());
+        verify(clientService).updateClient(eq("C001"), any(Client.class));
     }
 
     @Test
     void updateClient_withException_shouldReturnInternalServerError() throws Exception {
-        when(clientService.updateClient(eq("C001"), any(Client.class), anyString()))
+        when(clientService.updateClient(eq("C001"), any(Client.class)))
                 .thenThrow(new RuntimeException("Update failed"));
 
         mockMvc.perform(put("/api/client/clients/C001")
@@ -257,32 +257,32 @@ class ClientControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Something went wrong")));
 
-        verify(clientService).updateClient(eq("C001"), any(Client.class), anyString());
+        verify(clientService).updateClient(eq("C001"), any(Client.class));
     }
 
     @Test
     void deleteClient_shouldReturnOk() throws Exception {
-        doNothing().when(clientService).deleteClient(eq("C001"), anyString());
+        doNothing().when(clientService).deleteClient(eq("C001"));
 
         mockMvc.perform(delete("/api/client/clients/C001")
                         .header("X-User-Email", "tester@example.com"))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Client deleted"));
 
-        verify(clientService).deleteClient(eq("C001"), anyString());
+        verify(clientService).deleteClient(eq("C001"));
     }
 
     @Test
     void deleteClient_withException_shouldReturnInternalServerError() throws Exception {
         doThrow(new RuntimeException("Delete failed"))
-                .when(clientService).deleteClient(eq("C001"), anyString());
+                .when(clientService).deleteClient(eq("C001"));
 
         mockMvc.perform(delete("/api/client/clients/C001")
                         .header("X-User-Email", "tester@example.com"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Something went wrong")));
 
-        verify(clientService).deleteClient(eq("C001"), anyString());
+        verify(clientService).deleteClient(eq("C001"));
     }
 
     @Test

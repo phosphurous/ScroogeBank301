@@ -58,7 +58,7 @@ public class ClientController {
     public ResponseEntity<?> addClient(@Valid @RequestBody Client client,
                                        @org.springframework.web.bind.annotation.RequestHeader(value = "X-User-Email", required = false) String userEmail) {
         try {
-            Client saved = clientService.addClient(client, userEmail);
+            Client saved = clientService.addClient(client);
             return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -85,7 +85,7 @@ public class ClientController {
                                           @RequestBody Client client,
                                           @org.springframework.web.bind.annotation.RequestHeader(value = "X-User-Email", required = false) String userEmail) {
         try {
-            Client updated = clientService.updateClient(clientId, client, userEmail);
+            Client updated = clientService.updateClient(clientId, client);
             return ResponseEntity.status(HttpStatus.CREATED).body(updated);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -97,7 +97,7 @@ public class ClientController {
     public ResponseEntity<?> deleteClient(@PathVariable String clientId,
                                           @org.springframework.web.bind.annotation.RequestHeader(value = "X-User-Email", required = false) String userEmail) {
         try {
-            clientService.deleteClient(clientId, userEmail);
+            clientService.deleteClient(clientId);
             return ResponseEntity.ok("Client deleted");
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

@@ -28,7 +28,7 @@ public class ClientServiceTest {
         c.setEmail("alice@example.com");
 
         // call with actor email (service sends notifications to the actor)
-        svc.addClient(c, "alice@example.com");
+        svc.addClient(c);
 
         verify(clientRepo, times(1)).save(any(Client.class));
         verify(publisher, times(1)).publishCreated(any(Client.class));
