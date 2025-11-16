@@ -62,8 +62,8 @@ module "logging" {
   queue_url            = module.SQS.queue_url
   vpc_id               = module.vpc.vpc_id
   alb_sg_id            = module.networking.alb_sg_id
-  subnet_az1           = module.vpc.private_subnet_ids[0]
-  subnet_az2           = module.vpc.private_subnet_ids[1]
+  subnet_az1           = module.vpc.public_subnet_ids[0]
+  subnet_az2           = module.vpc.public_subnet_ids[1]
   target_group_arn     = module.networking.logging_tg_arn
   db_subnet_ids        = module.vpc.private_subnet_ids
   logging_db_username  = var.logging_db_username
@@ -72,6 +72,8 @@ module "logging" {
   github_token         = var.github_token
   api_gateway_endpoint = module.networking.api_gateway_endpoint
   region               = var.region
+  client_service_access_key = var.client_service_access_key
+  client_service_secret_key = var.client_service_secret_key
 }
 
 # -- USER SERVICE --
