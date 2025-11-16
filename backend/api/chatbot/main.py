@@ -65,7 +65,7 @@ generate_draft_function = {
 
 FUNCTION_MAP = {
     "get_all_clients": lambda args: requests.get(
-        f"{CLIENT_SERVICE}/api/clients",
+        f"{CLIENT_SERVICE}/api/client/clients",
         params={
             "page": args.get("page", 0),
             "size": args.get("size", 10),
