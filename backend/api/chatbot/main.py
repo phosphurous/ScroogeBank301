@@ -66,18 +66,6 @@ generate_draft_function = {
     }
 }
 
-FUNCTION_MAP = {
-    "get_all_clients": lambda args: requests.get(
-        f"{CLIENT_SERVICE}/clients",
-        params={
-            "page": args.get("page", 0),
-            "size": args.get("size", 10),
-            "q": args.get("q", ""),
-        },
-    ).json(),
-    "generate_draft": lambda args: args.get("message")
-}
-
 # Configure the client and tools
 client = genai.Client()
 tools = types.Tool(function_declarations=[get_all_clients_function, generate_draft_function])
@@ -185,6 +173,19 @@ async def chat(req: ChatRequest, authorization: str = Header(...),):
 
         print(f"Function to call: {func_name}")
         print(f"Arguments: {func_args}")
+
+        FUNCTION_MAP = {
+            "get_all_clients": lambda args: requests.get(
+                f"{CLIENT_SERVICE}/clients",
+                headers={"Authorization": authorization},
+                params={
+                    "page": args.get("page", 0),
+                    "size": args.get("size", 10),
+                    "q": args.get("q", ""),
+                },
+            ).json(),
+            "generate_draft": lambda args: args.get("message")
+        }
 
         if func_name in FUNCTION_MAP:
             result = FUNCTION_MAP[func_name](func_args)
