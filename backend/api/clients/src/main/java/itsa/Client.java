@@ -74,6 +74,8 @@ public class Client {
 	@OneToMany(mappedBy = "client", cascade = CascadeType.ALL, orphanRemoval = true)
 	@JsonManagedReference
 	private List<Account> accounts = new ArrayList<>();
+
+	private String createdByUserId;  // authenticated user Id from security
 	
 	public Client() { }
 
@@ -214,6 +216,14 @@ public class Client {
 	public void removeAccount(Account account) {
 		account.setClient(null);
 		this.accounts.remove(account);
+	}
+
+	public String getCreatedByUserId() {
+		return createdByUserId;
+	}
+
+	public void setCreatedByUserId(String createdByUserId) {
+		this.createdByUserId = createdByUserId;
 	}
 
 	@Override

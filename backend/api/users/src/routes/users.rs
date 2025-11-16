@@ -49,7 +49,6 @@ pub fn authenticated_scope(jwks: Jwks, client_id: String, issuer: String) -> act
         .service(authenticate)
 }
 
-
 #[post("/create")]
 async fn create_user(
     req: HttpRequest,

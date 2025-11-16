@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.List;
 
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import itsa.messaging.ClientEventPublisher;
 import itsa.messaging.EmailService;
@@ -29,10 +30,13 @@ public class ClientService {
         }
 
         public PaginatedResponse<Client> getAllClients(int page, int size, Optional<String> q) {
+                // filter clients by the agent (requester) user Id
+                String agentId = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
                 // Extract query in lowercase, or empty string if not provided
                 String query = q.map(String::toLowerCase).orElse("");
 
                 List<Client> filtered = clientRepository.findAll().stream()
+                                .filter(client -> client.getCreatedByUserId().equals(agentId))  // only return the agent's own clients
                                 .filter(client -> query.isEmpty()
                                                 || client.getFirstName().toLowerCase().contains(query)
                                                 || client.getLastName().toLowerCase().contains(query))
@@ -49,9 +53,14 @@ public class ClientService {
         }
 
         public PaginatedResponse<Account> getClientAccounts(String clientId, int page, int size) {
+                // filter clients by the agent (requester) user Id
+                String agentId = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
                 Client client = clientRepository.findById(clientId).orElse(null);
                 if (client == null)
                         throw new NoSuchElementException("Client not found: " + clientId);
+                if (!client.getCreatedByUserId().equals(agentId)) {
+                        throw new SecurityException("Cannot access accounts for this client: " + clientId);
+                }
                 List<Account> allAccounts = client.getAccounts();
                 int total = allAccounts.size();
                 List<Account> paged = allAccounts.stream()
@@ -62,11 +71,22 @@ public class ClientService {
         }
 
         public Client getClient(String id) {
-                return clientRepository.findById(id)
-                                .orElse(null);
+                String agentId = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+                Client client = clientRepository.findById(id).orElse(null);
+                if (client == null) {
+                        return null;
+                }
+                if (!client.getCreatedByUserId().equals(agentId)) {
+                        throw new SecurityException("Cannot access accounts for this client: " + id);
+                }
+                return client;
         }
 
         public Client addClient(Client client) {
+                // attach the authenticated user id to the client
+                String userId = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+                client.setCreatedByUserId(userId);
+
                 if (client.getClientId() == null || client.getClientId().isEmpty()) {
                         client.setClientId(UUID.randomUUID().toString());
                 }
