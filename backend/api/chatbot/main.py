@@ -8,7 +8,6 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel
 from fastapi import Header, HTTPException, status
-from httpx import AsyncClient
 
 app = FastAPI()
 

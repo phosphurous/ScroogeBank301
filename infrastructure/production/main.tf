@@ -63,7 +63,7 @@ module "logging" {
   alb_sg_id            = module.networking.alb_sg_id
   subnet_az1           = module.vpc.private_subnet_ids[0]
   subnet_az2           = module.vpc.private_subnet_ids[1]
-  target_group_arn     = module.networking.users_tg_arn
+  target_group_arn     = module.networking.logging_tg_arn
   db_subnet_ids        = module.vpc.private_subnet_ids
   logging_db_username  = var.logging_db_username
   logging_db_password  = var.logging_db_password
